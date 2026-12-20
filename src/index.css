@@ -58,3 +58,19 @@ body {
 @utility btn-ghost {
   @apply btn bg-white/10 hover:bg-white/20 border border-white/20;
 }
+
+@keyframes cheer {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.crowd-cheer .crowd-row { animation: cheer 0.32s ease-in-out infinite; }
+.crowd-cheer .crowd-row:nth-child(2n) { animation-delay: 0.14s; }
+
+@keyframes goal-text {
+  0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+  55% { transform: scale(1.25) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.animate-goal { animation: goal-text 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }

@@ -1,8 +1,11 @@
 import type { Grade, Question, Topic } from '../data/topics'
-import { pickFresh, planSession, poolFor } from './generate'
-import type { RecentQuestions } from './storage'
+import { TOPICS } from '../data/topics'
+import { pickFresh, planSession, poolFor, remember } from './generate'
+import type { FixCard, RecentQuestions } from './storage'
+import { REVIEW_ROUND } from './today'
 
-export type Mode = 'topic' | 'blitz' | 'mix'
+export type SessionMode = 'topic' | 'blitz' | 'mix'
+export type Mode = SessionMode | 'review' | 'boss'
 
 export type PlayItem = {
   topic: Topic
@@ -49,7 +52,7 @@ export function buildWarmup(topic: Topic): PlayItem[] {
 }
 
 export function buildSession(
-  mode: Mode,
+  mode: SessionMode,
   grade: Grade,
   topicId?: string,
   recent?: RecentQuestions,
@@ -58,6 +61,43 @@ export function buildSession(
   return {
     items: planned.picked.map((item) => toItem(item.topic, item.question, item.sig)),
     recent: planned.recent,
+  }
+}
+
+export function buildReview(cards: FixCard[]): PlayItem[] {
+  return shuffle(cards)
+    .slice(0, REVIEW_ROUND)
+    .flatMap((card) => {
+      const topic = TOPICS.find((t) => t.id === card.topicId)
+      return topic ? [toItem(topic, card.question, card.sig)] : []
+    })
+}
+
+export const BOSS_SIZE = 15
+export const BOSS_LIVES = 3
+
+export function buildBoss(grade: Grade, recent?: RecentQuestions): { items: PlayItem[]; recent: RecentQuestions } {
+  const pool = TOPICS.filter((topic) => topic.grade === grade).flatMap((topic) => poolFor(topic))
+  const history = recent?.global ?? []
+  const picked = pickFresh(pool, history, Math.min(BOSS_SIZE, pool.length))
+  return {
+    items: picked.map((item) => toItem(item.topic, item.question, item.sig)),
+    recent: { ...recent, global: remember(history, picked.map((item) => item.sig)) },
+  }
+}
+
+export const PENALTY_KICKS = 10
+export const PENALTY_EXTRA = 6
+
+export function buildPenalty(grade: Grade, recent?: RecentQuestions): { items: PlayItem[]; recent: RecentQuestions } {
+  const pool = TOPICS.filter((topic) => topic.grade <= grade)
+    .flatMap((topic) => poolFor(topic))
+    .filter((item) => item.question.t === 'c')
+  const history = recent?.global ?? []
+  const picked = pickFresh(pool, history, Math.min(PENALTY_KICKS + PENALTY_EXTRA, pool.length))
+  return {
+    items: picked.map((item) => toItem(item.topic, item.question, item.sig)),
+    recent: { ...recent, global: remember(history, picked.slice(0, PENALTY_KICKS).map((item) => item.sig)) },
   }
 }
 

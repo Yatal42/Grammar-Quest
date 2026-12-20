@@ -21,11 +21,13 @@ type Props = {
   avatar?: string
   finishLabel?: string
   onMiss?: (item: PlayItem) => void
+  /** Boss rounds: the round ends when the lives run out. */
+  lives?: number
 }
 
 const SPEED_WINDOW_MS = 15000
 
-export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabel, onMiss }: Props) {
+export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabel, onMiss, lives: maxLives }: Props) {
   const blitz = mode === 'blitz'
   const [idx, setIdx] = useState(0)
   const [score, setScore] = useState(0)
@@ -37,6 +39,8 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
   const [timeLeft, setTimeLeft] = useState(BLITZ_SECONDS)
   const [done, setDone] = useState(false)
   const [showTip, setShowTip] = useState(false)
+  const [lives, setLives] = useState(maxLives ?? 0)
+  const outOfLives = !!maxLives && lives <= 0
   const startedAt = useRef(Date.now())
   const finished = useRef(false)
 
@@ -66,14 +70,14 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
   }, [blitz, done])
 
   const next = useCallback(() => {
-    if (idx + 1 >= items.length) {
+    if (idx + 1 >= items.length || outOfLives) {
       setDone(true)
       return
     }
     setIdx((i) => i + 1)
     setAnswered(null)
     startedAt.current = Date.now()
-  }, [idx, items.length])
+  }, [idx, items.length, outOfLives])
 
   const answer = useCallback(
     (value: string) => {
@@ -90,13 +94,14 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
         sfx.correct()
       } else {
         setStreak(0)
+        if (maxLives) setLives((l) => l - 1)
         setMistakes((m) => [...m, { item, given: value }])
         onMiss?.(item)
         sfx.wrong()
       }
       setAnswered({ value, ok, points })
     },
-    [answered, done, item, blitz, streak, onMiss],
+    [answered, done, item, blitz, streak, onMiss, maxLives],
   )
 
   useEffect(() => {
@@ -156,6 +161,15 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
         <div className="font-bold">
           <span className="text-amber-300">{score.toLocaleString()}</span> נק'
         </div>
+        {!!maxLives && (
+          <div className="text-xl tracking-wider" title="חיים">
+            {Array.from({ length: maxLives }, (_, i) => (
+              <span key={i} className={i < lives ? '' : 'opacity-25 grayscale'}>
+                ❤️
+              </span>
+            ))}
+          </div>
+        )}
         <div className={`font-bold transition ${streak >= 3 ? 'scale-110 text-orange-300' : 'text-white/60'}`}>
           🔥 {streak}
           {streak >= 3 && <span className="mr-1 text-sm">On fire!</span>}
@@ -230,7 +244,7 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
       {dock && (
         <div className="-mx-4 shrink-0 border-t border-white/15 bg-indigo-950/90 px-4 pt-3 backdrop-blur-md pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button autoFocus onClick={next} className="btn-primary min-h-12 w-full text-lg">
-            {idx + 1 >= items.length ? (finishLabel ?? 'לתוצאות 🏁') : 'הבא ←'}
+            {outOfLives ? 'נגמרו החיים 💔 לתוצאות' : idx + 1 >= items.length ? (finishLabel ?? 'לתוצאות 🏁') : 'הבא ←'}
           </button>
         </div>
       )}
