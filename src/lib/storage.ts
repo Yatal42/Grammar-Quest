@@ -5,7 +5,7 @@ export type RecentQuestions = {
   global?: string[]
 }
 
-export type TodayKind = 'blitz' | 'topic' | 'words'
+export type TodayKind = 'blitz' | 'topic' | 'words' | 'penalty'
 
 export type TodayCard = {
   date: string
@@ -18,7 +18,12 @@ export type FixCard = {
   sig: string
   topicId: string
   question: Question
+  /** Spaced review: box 0 = just missed; each right answer moves it up a box and further out. */
+  box?: number
+  due?: string
 }
+
+export type Stats = { rounds?: number; perfect?: number; mastered?: number }
 
 export type Profile = {
   name: string
@@ -34,6 +39,17 @@ export type Profile = {
   today?: TodayCard
   playedDays?: string[]
   fixes?: FixCard[]
+  daily?: { date: string; xp: number; celebrated?: boolean; chest?: string }
+  streak?: { count: number; last: string; best: number }
+  freezes?: number
+  frozenDays?: string[]
+  lessonsSeen?: string[]
+  penaltyLeague?: number
+  /** Avatars worn at some point stay available, even if their rule isn't met. */
+  ownedAvatars?: string[]
+  bosses?: Grade[]
+  stats?: Stats
+  badges?: string[]
 }
 
 const KEY = 'grammar-quest-profile'

@@ -3,6 +3,8 @@ import confetti from 'canvas-confetti'
 import type { Grade } from '../data/topics'
 import { pointsFor } from '../lib/game'
 import { sfx } from '../lib/sound'
+import type { Profile } from '../lib/storage'
+import RoundProgress from './RoundProgress'
 import { WORD_SECONDS, drawPrompt, wordsForGrade, type VocabPrompt } from '../lib/vocabRound'
 
 export type WordResult = {
@@ -17,8 +19,11 @@ type Props = {
   avatar: string
   onFinish: (result: WordResult) => void
   onAgain: () => void
+  onNext: () => void
   onHome: () => void
-  todayDone?: boolean
+  onQuit: (score: number) => void
+  prev: Profile
+  profile: Profile
 }
 
 function speak(text: string) {
@@ -39,7 +44,7 @@ function beatFor(ok: boolean, streak: number) {
   return Math.max(240, 480 - Math.min(streak, 8) * 30)
 }
 
-export default function WordGame({ grade, avatar, onFinish, onAgain, onHome, todayDone }: Props) {
+export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onHome, onQuit, prev, profile }: Props) {
   const pool = useMemo(() => wordsForGrade(grade), [grade])
   const used = useRef(new Set<string>())
   const [prompt, setPrompt] = useState<VocabPrompt | null>(() => drawPrompt(pool, used.current))
@@ -149,12 +154,15 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onHome, tod
           <p className="text-lg text-white/80">
             נאספו {correct} כוכבים · <span dir="ltr">+{score.toLocaleString()} XP</span> עלו לפס
           </p>
-          {todayDone && <p className="font-bold text-amber-100">היום סגור, מחר מחכה משהו חדש</p>}
+          <RoundProgress prev={prev} profile={profile} />
           <button onClick={onAgain} autoFocus className="btn-primary w-full py-5 text-2xl">
             🔁 עוד סיבוב
           </button>
-          <button onClick={onHome} className="btn-ghost w-full">
-            🏠 לתפריט
+          <button onClick={onNext} className="btn-ghost w-full">
+            ממשיכים במסלול ←
+          </button>
+          <button onClick={onHome} className="min-h-11 w-full text-sm text-white/60 hover:text-white">
+            🏠 למסך הבית
           </button>
         </div>
       </div>
@@ -171,7 +179,7 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onHome, tod
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center gap-3">
-        <button onClick={onHome} className="btn-ghost px-3 py-2" title="יציאה">
+        <button onClick={() => onQuit(score)} className="btn-ghost px-3 py-2" title="יציאה">
           ✕
         </button>
         <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/15">

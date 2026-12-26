@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { GRADE_LABELS, GRADES, type Grade } from '../data/topics'
 import type { Profile } from '../lib/storage'
+import { AVATAR_RULES, STARTER_AVATARS, ruleLabel } from '../lib/journey'
 
-export const AVATARS = ['🦉', '🦊', '🐼', '🐯', '🐸', '🦄', '🐙', '🐲', '🤖', '👾', '🦁', '🐧']
 
 export default function Onboarding({ onDone }: { onDone: (p: Profile) => void }) {
   const [name, setName] = useState('')
-  const [avatar, setAvatar] = useState(AVATARS[0])
+  const [avatar, setAvatar] = useState(STARTER_AVATARS[0])
   const [grade, setGrade] = useState<Grade>(7)
 
   const submit = () =>
@@ -38,17 +38,23 @@ export default function Onboarding({ onDone }: { onDone: (p: Profile) => void })
           </div>
 
           <div>
-            <p className="text-sm font-medium text-white/80">בחרו דמות</p>
+            <p className="text-sm font-medium text-white/80">בחרו דמות <span className="text-white/50">· עוד דמויות נפתחות כשמתקדמים</span></p>
             <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
-              {AVATARS.map((a) => (
-                <button
-                  key={a}
-                  onClick={() => setAvatar(a)}
-                  className={`min-h-11 cursor-pointer rounded-2xl p-2 text-3xl transition ${a === avatar ? 'bg-amber-400/30 ring-2 ring-amber-400' : 'bg-white/5 hover:bg-white/15'}`}
-                >
-                  {a}
-                </button>
-              ))}
+              {AVATAR_RULES.map((rule) => {
+                const open = STARTER_AVATARS.includes(rule.avatar)
+                return (
+                  <button
+                    key={rule.avatar}
+                    disabled={!open}
+                    title={open ? undefined : `נפתח ב${ruleLabel(rule)}`}
+                    onClick={() => setAvatar(rule.avatar)}
+                    className={`relative min-h-11 cursor-pointer rounded-2xl p-2 text-3xl transition disabled:cursor-default ${rule.avatar === avatar ? 'bg-amber-400/30 ring-2 ring-amber-400' : open ? 'bg-white/5 hover:bg-white/15' : 'bg-black/20'}`}
+                  >
+                    <span className={open ? '' : 'opacity-25 grayscale'}>{rule.avatar}</span>
+                    {!open && <span className="absolute right-1 bottom-0.5 text-xs">🔒</span>}
+                  </button>
+                )
+              })}
             </div>
           </div>
 

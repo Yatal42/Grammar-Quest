@@ -1,10 +1,14 @@
 import { useEffect } from 'react'
 import confetti from 'canvas-confetti'
-import { levelFor, titleFor, type Mode } from '../lib/game'
+import { BOSS_LIVES, levelFor, type Mode } from '../lib/game'
+import { GRADE_LABELS, type Grade } from '../data/topics'
 import type { Profile } from '../lib/storage'
 import { sfx } from '../lib/sound'
 import type { GameResult } from './Game'
 import Stars from './Stars'
+import RoundProgress from './RoundProgress'
+import { DAILY_GOAL, dailyXp } from '../lib/today'
+import { PASS_STARS, newlyUnlocked } from '../lib/journey'
 
 type Props = {
   mode: Mode
@@ -12,14 +16,21 @@ type Props = {
   prev: Profile
   profile: Profile
   onAgain: () => void
+  onNext: () => void
   onHome: () => void
-  todayDone?: boolean
+  grade?: Grade
+  canReview?: boolean
 }
 
-export default function Results({ mode, result, prev, profile, onAgain, onHome, todayDone }: Props) {
+export default function Results({ mode, result, prev, profile, onAgain, onNext, onHome, grade, canReview }: Props) {
+  const boss = mode === 'boss'
+  const bossWon = boss && result.mistakes.length < BOSS_LIVES
+  const unlocked = newlyUnlocked(prev, profile)
+  const goalJustDone = dailyXp(profile) >= DAILY_GOAL && dailyXp(prev) < DAILY_GOAL
+  const retry = (mode === 'topic' && result.stars < PASS_STARS) || (boss && !bossWon)
   const levelUp = levelFor(profile.xp).level > levelFor(prev.xp).level
   const newBlitzRecord = mode === 'blitz' && result.score > prev.blitzBest && result.score > 0
-  const great = result.stars >= 2 || levelUp || newBlitzRecord
+  const great = bossWon || (!boss && result.stars >= 2) || levelUp || newBlitzRecord || goalJustDone || unlocked.length > 0
   const pct = result.total ? Math.round((result.correct / result.total) * 100) : 0
 
   useEffect(() => {
@@ -34,15 +45,22 @@ export default function Results({ mode, result, prev, profile, onAgain, onHome, 
     frame()
   }, [great])
 
-  const headline =
-    result.stars === 3 ? 'מושלם! 🏆' : result.stars === 2 ? 'עבודה מצוינת! 🌟' : result.stars === 1 ? 'יפה מאוד! 👍' : 'ממשיכים להתאמן! 💪'
+  const headline = boss
+    ? bossWon
+      ? `ניצחת את הבוס של כיתה ${grade ? GRADE_LABELS[grade] : ''}! 🐉👑`
+      : 'הבוס ניצח הפעם 🐉'
+    : mode === 'review'
+      ? result.mistakes.length === 0
+        ? 'כל הטעויות תוקנו! 🧹'
+        : 'חזרה טובה! 🔁'
+      : result.stars === 3 ? 'מושלם! 🏆' : result.stars === 2 ? 'עבודה מצוינת! 🌟' : result.stars === 1 ? 'יפה מאוד! 👍' : 'ממשיכים להתאמן! 💪'
 
   return (
     <div className="animate-pop mx-auto max-w-2xl space-y-5">
       <div className="card p-8 text-center">
         <div className="animate-float text-7xl">{profile.avatar}</div>
         <h1 className="mt-3 text-3xl font-extrabold">{mode === 'blitz' ? 'נגמר הזמן! ⏱' : headline}</h1>
-        {mode !== 'blitz' && <Stars value={result.stars} className="mt-3 justify-center text-4xl" />}
+        {mode !== 'blitz' && !boss && mode !== 'review' && <Stars value={result.stars} className="mt-3 justify-center text-4xl" />}
 
         <div className="mt-6 grid grid-cols-3 gap-3">
           <Box label="נקודות" value={result.score.toLocaleString()} />
@@ -54,23 +72,43 @@ export default function Results({ mode, result, prev, profile, onAgain, onHome, 
           {newBlitzRecord && (
             <div className="rounded-2xl bg-amber-400/20 p-3 font-bold text-amber-200">⚡ שיא בליץ חדש!</div>
           )}
-          {levelUp && (
-            <div className="rounded-2xl bg-emerald-400/20 p-3 font-bold text-emerald-200">
-              🎖️ עלית לרמה {levelFor(profile.xp).level} - {titleFor(levelFor(profile.xp).level)}!
-            </div>
-          )}
           <div className="text-white/70" dir="ltr">
             +{result.score.toLocaleString()} XP
           </div>
-          {todayDone && <div className="rounded-2xl bg-amber-300/15 p-3 font-bold text-amber-100">היום סגור, מחר מחכה משהו חדש</div>}
+          {boss && (
+            <div className={`rounded-2xl p-3 font-bold ${bossWon ? 'bg-amber-400/20 text-amber-100' : 'bg-white/10 text-white/80'}`}>
+              {bossWon ? '👑 הכתר של הכיתה שלך! הוא מחכה במסלול' : `אפשר עד ${BOSS_LIVES - 1} טעויות. חוזרים לנושאים החלשים ומנסים שוב`}
+            </div>
+          )}
+          <RoundProgress prev={prev} profile={profile} />
         </div>
 
         <div className="mt-6 space-y-3">
-          <button onClick={onAgain} autoFocus className="btn-primary w-full py-4 text-xl">
-            🔁 עוד סיבוב
-          </button>
-          <button onClick={onHome} className="btn-ghost w-full">
-            🏠 לתפריט
+          {retry ? (
+            <>
+              <button onClick={onAgain} autoFocus className="btn-primary w-full py-4 text-xl">
+                {boss ? '🐉 עוד ניסיון מול הבוס' : `🔁 עוד ניסיון ל-${PASS_STARS} כוכבים`}
+              </button>
+              {!boss && (
+                <button onClick={onNext} className="btn-ghost w-full">
+                  ממשיכים במסלול ←
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <button onClick={onNext} autoFocus className="btn-primary w-full py-4 text-xl">
+                ממשיכים ←
+              </button>
+              {(mode === 'review' ? canReview : !boss) && (
+                <button onClick={onAgain} className="btn-ghost w-full">
+                  {mode === 'review' ? '🔁 עוד חזרה' : '🔁 עוד סיבוב'}
+                </button>
+              )}
+            </>
+          )}
+          <button onClick={onHome} className="w-full py-2 text-sm text-white/60 hover:text-white">
+            🏠 למסך הבית
           </button>
         </div>
       </div>
