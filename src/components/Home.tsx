@@ -6,7 +6,7 @@ import { WORD_SECONDS } from '../lib/vocabRound'
 import type { Profile } from '../lib/storage'
 import { DAILY_GOAL, MAX_FREEZES, dailyXp, dueFixes, openChest, streakNow, todayFor, weekDots } from '../lib/today'
 import { ACHIEVEMENTS, earned } from '../lib/achievements'
-import { AVATAR_RULES, PASS_STARS, bossBeaten, bossReady, isUnlocked, nextStep, nextTopic, pathFor, ruleLabel } from '../lib/journey'
+import { AVATAR_RULES, PASS_STARS, bossBeaten, bossReady, isUnlocked, nextStep, pathFor, ruleLabel } from '../lib/journey'
 import { sfx } from '../lib/sound'
 import Stars from './Stars'
 
@@ -34,7 +34,7 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
   const xpToday = dailyXp(profile)
   const goalDone = xpToday >= DAILY_GOAL
   const step = nextStep(profile)
-  const current = nextTopic(profile)
+  const current = step.kind === 'lesson' || step.kind === 'topic' ? step.topic : undefined
   const path = pathFor(profile)
   const passed = path.filter((t) => (profile.stars[t.id] ?? 0) >= PASS_STARS).length
   const today = todayFor(profile)
@@ -62,12 +62,18 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
 
   const openToday = () => {
     if (today.kind === 'words') onWords()
+    else if (today.kind === 'penalty') onPenalty()
     else if (today.kind === 'topic' && todayTopic) onStart('topic', todayTopic.id)
     else onStart('blitz')
   }
-  const todayTitle =
-    today.kind === 'blitz' ? `בליץ ${BLITZ_SECONDS} שניות` : today.kind === 'words' ? 'משחק מילים' : (todayTopic?.he ?? 'נושא לחיזוק')
-  const todayEmoji = today.kind === 'blitz' ? '⚡' : today.kind === 'words' ? '🏃' : (todayTopic?.emoji ?? '🎯')
+  const [todayEmoji, todayTitle] =
+    today.kind === 'blitz'
+      ? ['⚡', `בליץ ${BLITZ_SECONDS} שניות`]
+      : today.kind === 'words'
+        ? ['🏃', 'משחק מילים']
+        : today.kind === 'penalty'
+          ? ['⚽', `פנדלים · ליגה ${profile.penaltyLeague ?? 1}`]
+          : [todayTopic?.emoji ?? '🎯', todayTopic?.he ?? 'נושא לחיזוק']
 
   const nextLabel =
     step.kind === 'lesson'
@@ -122,14 +128,20 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         {showAvatars && (
           <div className="animate-pop mt-4 border-t border-white/10 pt-4">
             <p className="mb-2 text-sm font-bold text-white/80">האוסף שלך · בחרו דמות</p>
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-12">
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-7">
               {AVATAR_RULES.map((rule) => {
                 const open = isUnlocked(rule, profile)
                 return (
                   <button
                     key={rule.avatar}
                     disabled={!open}
-                    onClick={() => onUpdate({ ...profile, avatar: rule.avatar })}
+                    onClick={() =>
+                      onUpdate({
+                        ...profile,
+                        avatar: rule.avatar,
+                        ownedAvatars: [...new Set([...(profile.ownedAvatars ?? []), profile.avatar])],
+                      })
+                    }
                     className={`relative flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-2xl p-1 transition disabled:cursor-default ${rule.avatar === profile.avatar ? 'bg-amber-400/30 ring-2 ring-amber-400' : open ? 'bg-white/10 hover:bg-white/20' : 'bg-black/20'}`}
                   >
                     <span className={`text-3xl ${open ? '' : 'opacity-25 grayscale'}`}>{rule.avatar}</span>
@@ -284,7 +296,8 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
           return (
             <div key={g}>
               <h3 className="mb-2 text-sm font-semibold text-white/60">
-                כיתה {GRADE_LABELS[g]} {bossBeaten(profile, g) && <span title="ניצחת את הבוס">👑</span>}
+                כיתה {GRADE_LABELS[g]} · {topics.filter((t) => (profile.stars[t.id] ?? 0) >= PASS_STARS).length}/{topics.length}{' '}
+                {bossBeaten(profile, g) && <span title="ניצחת את הבוס">👑</span>}
               </h3>
               {topics.length === 0 ? (
                 <p className="text-sm text-white/50">עדיין אין נושאים בכיתה הזו</p>

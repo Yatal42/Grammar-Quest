@@ -54,7 +54,7 @@ export function nextStep(profile: Profile): NextStep {
   return topic ? topicStep(profile, topic) : { kind: 'mix' }
 }
 
-export type AvatarRule = { avatar: string; level?: number; streak?: number }
+export type AvatarRule = { avatar: string; level?: number; streak?: number; league?: number }
 
 export const AVATAR_RULES: AvatarRule[] = [
   { avatar: '🦉' },
@@ -64,19 +64,22 @@ export const AVATAR_RULES: AvatarRule[] = [
   { avatar: '🐯', level: 2 },
   { avatar: '🐧', level: 3 },
   { avatar: '🦄', streak: 3 },
+  { avatar: '🦈', league: 3 },
   { avatar: '🦁', level: 4 },
   { avatar: '🐙', level: 5 },
   { avatar: '🐲', streak: 7 },
   { avatar: '🤖', level: 6 },
+  { avatar: '🦖', league: 6 },
   { avatar: '👾', level: 8 },
 ]
 
-export const STARTER_AVATARS = AVATAR_RULES.filter((r) => !r.level && !r.streak).map((r) => r.avatar)
+export const STARTER_AVATARS = AVATAR_RULES.filter((r) => !r.level && !r.streak && !r.league).map((r) => r.avatar)
 
 export function isUnlocked(rule: AvatarRule, profile: Profile) {
-  if (rule.avatar === profile.avatar) return true
+  if (rule.avatar === profile.avatar || profile.ownedAvatars?.includes(rule.avatar)) return true
   if (rule.level && levelFor(profile.xp).level < rule.level) return false
   if (rule.streak && (profile.streak?.best ?? 0) < rule.streak) return false
+  if (rule.league && (profile.penaltyLeague ?? 1) < rule.league) return false
   return true
 }
 
@@ -92,5 +95,6 @@ export function newlyUnlocked(prev: Profile, next: Profile) {
 export function ruleLabel(rule: AvatarRule) {
   if (rule.level) return `רמה ${rule.level}`
   if (rule.streak) return `רצף ${rule.streak} ימים`
+  if (rule.league) return `ליגה ${rule.league} ⚽`
   return ''
 }

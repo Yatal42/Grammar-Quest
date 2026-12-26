@@ -21,6 +21,7 @@ export const KEEPER_LEN = 50
 export const DIVE_MS = 240
 export const SHOT_BONUS = 50
 export const WIN_BONUS = 300
+export const FIRE_EVERY = 3
 
 const KEEPER_BASE: Pt = { x: 200, y: 140 }
 

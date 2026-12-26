@@ -5,9 +5,16 @@ export function setSoundEnabled(v: boolean) {
   enabled = v
 }
 
+/** Phones suspend audio when the app goes to the background, so wake it before every sound. */
+function audio() {
+  ctx ??= new AudioContext()
+  if (ctx.state !== 'running') void ctx.resume().catch(() => {})
+  return ctx
+}
+
 function tone(freq: number, start: number, duration: number, type: OscillatorType = 'sine', gain = 0.15) {
   if (!enabled) return
-  ctx ??= new AudioContext()
+  const ctx = audio()
   const t0 = ctx.currentTime + start
   const osc = ctx.createOscillator()
   const g = ctx.createGain()
@@ -22,8 +29,7 @@ function tone(freq: number, start: number, duration: number, type: OscillatorTyp
 
 function noise(start: number, duration: number, freq: number, gain: number, q = 0.8) {
   if (!enabled) return
-  ctx ??= new AudioContext()
-  const c = ctx
+  const c = audio()
   const length = Math.floor(c.sampleRate * duration)
   const buffer = c.createBuffer(1, length, c.sampleRate)
   const data = buffer.getChannelData(0)

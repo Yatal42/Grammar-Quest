@@ -5,6 +5,7 @@ import {
   CROWD,
   DIVE_KEYS,
   DIVE_MS,
+  FIRE_EVERY,
   GOAL,
   KEEPER_GUESSES,
   KEEPER_REST,
@@ -25,6 +26,8 @@ import {
   type Pt,
 } from '../lib/penalty'
 import { sfx } from '../lib/sound'
+import type { Profile } from '../lib/storage'
+import RoundProgress from './RoundProgress'
 
 export type PenaltyResult = {
   score: number
@@ -43,7 +46,11 @@ type Props = {
   onMiss: (item: PlayItem) => void
   onFinish: (result: PenaltyResult) => void
   onAgain: () => void
+  onNext: () => void
   onHome: () => void
+  onQuit: (score: number) => void
+  prev: Profile
+  profile: Profile
 }
 
 type Phase = 'ask' | 'aim' | 'flight' | 'result' | 'done'
@@ -61,6 +68,10 @@ type Shot = {
   hint: Pt | null
   kicked: boolean
   outcome: 'goal' | 'save' | null
+}
+
+function buzz(pattern: number | number[]) {
+  navigator.vibrate?.(pattern)
 }
 
 const KICKER_REST: Pt = { x: 168, y: 240 }
@@ -94,7 +105,7 @@ function ballAt(shot: Shot | null, t: number) {
   return { x: bx, y: by, r: 5 + 3 * q, sx: bx, sy: lerp(GOAL.bottom + 1, GOAL.bottom + 60, q), spin: 720 + q * 540, ripple: 0 }
 }
 
-export default function Penalty({ items, avatar, league: startLeague, onMiss, onFinish, onAgain, onHome }: Props) {
+export default function Penalty({ items, avatar, league: startLeague, onMiss, onFinish, onAgain, onNext, onHome, onQuit, prev, profile }: Props) {
   const [league] = useState(startLeague)
   const rival = rivalFor(league, avatar)
   const [idx, setIdx] = useState(0)
@@ -121,6 +132,9 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
   const mine = kicks.filter((k) => k.mine && k.scored).length
   const theirs = kicks.filter((k) => !k.mine && k.scored).length
   const won = mine > theirs
+  // Every third right answer in a row charges a fire shot, or fire gloves when keeping.
+  const fire = ok && streak > 0 && streak % FIRE_EVERY === 0
+  const charge = fire ? FIRE_EVERY : streak % FIRE_EVERY
   const aimSpeed = (0.9 + d * 1.3) * focus
 
   useEffect(() => {
@@ -134,8 +148,31 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
     return () => cancelAnimationFrame(id)
   }, [phase])
 
+  // Pause the clocks while the phone is on another app.
+  useEffect(() => {
+    let hiddenAt = document.hidden ? performance.now() : 0
+    const onVisibility = () => {
+      if (document.hidden) {
+        hiddenAt = performance.now()
+        return
+      }
+      if (!hiddenAt) return
+      const away = performance.now() - hiddenAt
+      hiddenAt = 0
+      setAskAt((at) => at + away)
+      aimAt.current += away
+      const s = shot.current
+      if (s && !s.outcome) {
+        s.start += away
+        if (s.hand) s.handAt += away
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
   const startGoalie = useCallback(
-    (t: number, f: number, frozen: boolean) => {
+    (t: number, f: number, frozen: boolean, fireGloves = false) => {
       const side = Math.random() < 0.5 ? -1 : 1
       const target = { x: 200 + side * rand(d > 0.4 ? 55 : 30, 96), y: rand(72, 132) }
       const hintScale = f < 0.6 ? 1.25 : f < 0.9 ? 1 : 0.8
@@ -146,7 +183,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
         flight: 760 - d * 260,
         hand: null,
         handAt: 0,
-        reach: 21 - d * 5,
+        reach: 21 - d * 5 + (fireGloves ? 14 : 0),
         frozen,
         weak: false,
         hint: frozen ? null : { x: target.x + rand(-1, 1) * d * 18, y: target.y + rand(-1, 1) * d * 12 },
@@ -180,7 +217,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
           sfx.whistle()
           setPhase('aim')
         } else {
-          startGoalie(t, f, false)
+          startGoalie(t, f, false, (streak + 1) % FIRE_EVERY === 0)
         }
       } else {
         sfx.wrong()
@@ -227,7 +264,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
       flight: 560,
       hand,
       handAt: t + 260,
-      reach: 12 + d * 6,
+      reach: (12 + d * 6) * (fire ? 0.35 : 1),
       frozen: false,
       weak: false,
       hint: null,
@@ -235,7 +272,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
       outcome: null,
     }
     setPhase('flight')
-  }, [phase, aimSpeed, d])
+  }, [phase, aimSpeed, d, fire])
 
   const dive = useCallback(
     (p: Pt) => {
@@ -261,6 +298,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
     if (!s.kicked && now >= kickAt) {
       s.kicked = true
       sfx.kick()
+      buzz(25)
     }
     if (s.outcome || now < kickAt + s.flight) return
     const pose = keeperPose(handAt(s, kickAt + s.flight))
@@ -272,12 +310,19 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
       setScore((v) => v + SHOT_BONUS)
       setGained((v) => v + SHOT_BONUS)
       sfx.cheer()
-      confetti({ particleCount: 60, spread: 70, origin: { y: 0.25 }, scalar: 0.8 })
+      buzz([40, 40, 90])
+      confetti({
+        particleCount: fire ? 130 : 60,
+        spread: fire ? 100 : 70,
+        origin: { y: 0.25 },
+        scalar: 0.8,
+        ...(fire && { colors: ['#f97316', '#fbbf24', '#ef4444'] }),
+      })
     } else {
       sfx.groan()
     }
     setPhase('result')
-  }, [phase, now, kicking])
+  }, [phase, now, kicking, fire])
 
   const next = useCallback(() => {
     if (phase !== 'result') return
@@ -383,11 +428,15 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
           <p className="text-white/80">
             {correct} תשובות נכונות מתוך {kicks.length}
           </p>
+          <RoundProgress prev={prev} profile={profile} />
           <button onClick={onAgain} autoFocus className="btn-primary w-full py-5 text-2xl">
             ⚽ {won ? 'למשחק הבא' : 'עוד משחק'}
           </button>
-          <button onClick={onHome} className="btn-ghost w-full">
-            🏠 לתפריט
+          <button onClick={onNext} className="btn-ghost w-full">
+            ממשיכים במסלול ←
+          </button>
+          <button onClick={onHome} className="min-h-11 w-full text-sm text-white/60 hover:text-white">
+            🏠 למסך הבית
           </button>
         </div>
       </div>
@@ -420,16 +469,16 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
     ? null
     : kicking
       ? outcome === 'goal'
-        ? { en: 'GOAL!', he: 'בעיטה מושלמת' }
+        ? { en: 'GOAL!', he: fire ? '🔥 בעיטת אש!' : 'בעיטה מושלמת' }
         : { en: 'SAVED', he: s?.weak ? 'תשובה שגויה = בעיטה חלשה' : 'השוער ניחש נכון' }
       : outcome === 'save'
-        ? { en: 'SAVE!', he: 'איזו הצלה!' }
+        ? { en: 'SAVE!', he: fire ? '🔥 כפפות אש!' : 'איזו הצלה!' }
         : { en: 'GOAL', he: s?.frozen ? 'תשובה שגויה = השוער קפא' : 'ליריב, הפעם' }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-2 sm:gap-3">
       <div className="flex items-center gap-2 sm:gap-3">
-        <button onClick={onHome} className="btn-ghost min-h-11 min-w-11 px-3" title="יציאה">
+        <button onClick={() => onQuit(score)} className="btn-ghost min-h-11 min-w-11 px-3" title="יציאה">
           ✕
         </button>
         <div dir="ltr" className="flex flex-1 items-center justify-center gap-3 rounded-2xl bg-white/10 px-3 py-1.5">
@@ -538,6 +587,12 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
             <rect x="-10" y="-35" width="20" height="21" rx="5" fill={keeperColor} />
             <line x1="-8" y1="-32" x2="-15" y2="-49" stroke={keeperColor} strokeWidth="4.5" strokeLinecap="round" />
             <line x1="8" y1="-32" x2="15" y2="-49" stroke={keeperColor} strokeWidth="4.5" strokeLinecap="round" />
+            {fire && !kicking && (
+              <g fill="#f97316" opacity="0.65">
+                <circle cx="-15" cy="-51" r={9 + Math.sin(now / 60)} />
+                <circle cx="15" cy="-51" r={9 + Math.cos(now / 60)} />
+              </g>
+            )}
             <circle cx="-15" cy="-50" r="4.2" fill="white" stroke="#0f172a" strokeWidth="0.8" />
             <circle cx="15" cy="-50" r="4.2" fill="white" stroke="#0f172a" strokeWidth="0.8" />
             <text y="-42" textAnchor="middle" dominantBaseline="central" fontSize="17">
@@ -584,6 +639,23 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
             </text>
           </g>
 
+          {fire && kicking && (
+            <g>
+              {[5, 4, 3, 2, 1, 0].map((i) => {
+                const b = ballAt(s, now - i * 28)
+                return (
+                  <circle
+                    key={i}
+                    cx={b.x}
+                    cy={b.y}
+                    r={b.r * (1.7 - i * 0.2) + Math.sin(now / 45 + i) * 0.8}
+                    fill={i % 2 ? '#fbbf24' : '#f97316'}
+                    opacity={0.6 - i * 0.08}
+                  />
+                )
+              })}
+            </g>
+          )}
           <g transform={`translate(${ball.x} ${ball.y}) scale(${ball.r / 10}) rotate(${ball.spin})`}>
             <circle r="10" fill="white" stroke="#111827" strokeWidth="0.9" />
             <g clipPath="url(#pk-ball)" fill="#111827">
@@ -630,7 +702,25 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
           <span className="rounded-full bg-white/10 px-3 py-1 font-bold whitespace-nowrap text-white">
             {kicking ? '⚽ תורך לבעוט' : '🧤 תורך לשמור'}
           </span>
-          {phase === 'ask' && <span className="truncate">תשובה מהירה = {kicking ? 'כוונת איטית' : 'יותר זמן לקפוץ'}</span>}
+          <span
+            className={`rounded-full px-2 py-1 whitespace-nowrap ${fire ? 'animate-pulse bg-orange-500/50' : 'bg-white/10'}`}
+            title="3 נכונות ברצף = אש"
+          >
+            {Array.from({ length: FIRE_EVERY }, (_, i) => (
+              <span key={i} className={i < charge ? '' : 'opacity-25 grayscale'}>
+                🔥
+              </span>
+            ))}
+          </span>
+          {phase === 'ask' && (
+            <span className="truncate">
+              {charge === FIRE_EVERY - 1
+                ? kicking
+                  ? 'נכונה עכשיו = בעיטת אש!'
+                  : 'נכונה עכשיו = כפפות אש!'
+                : `מהר = ${kicking ? 'כוונת איטית' : 'יותר זמן לקפוץ'}`}
+            </span>
+          )}
           {gained > 0 && (
             <span dir="ltr" className="animate-pop mr-auto font-extrabold text-emerald-300">
               +{gained}
@@ -695,7 +785,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
 
       {phase === 'aim' && (
         <div className="sticky bottom-0 -mx-4 border-t border-white/15 bg-indigo-950/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
-          <p className="mb-2 text-center text-sm font-bold text-amber-200">נכון! עצרו את הכוונת בפינה, רחוק מהשוער</p>
+          <p className="mb-2 text-center text-sm font-bold text-amber-200">{fire ? '🔥 בעיטת אש! כמעט בלתי ניתנת לעצירה' : 'נכון! עצרו את הכוונת בפינה, רחוק מהשוער'}</p>
           <button autoFocus onClick={shoot} className="btn-primary min-h-14 w-full text-2xl">
             ⚽ בעיטה!
           </button>

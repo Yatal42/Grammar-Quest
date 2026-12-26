@@ -11,8 +11,8 @@ export function dayKey(date = new Date()) {
 export function rollToday(profile: Profile, date = dayKey()): TodayCard {
   const open = TOPICS.filter((topic) => topic.grade <= profile.grade && (profile.stars[topic.id] ?? 0) < 3)
   const n = [...date].reduce((sum, ch) => sum + ch.charCodeAt(0), 0)
-  let kind: TodayKind = (['blitz', 'topic', 'words'] as const)[n % 3]
-  if (kind === 'topic' && open.length === 0) kind = n % 2 ? 'blitz' : 'words'
+  let kind: TodayKind = (['blitz', 'topic', 'penalty', 'words'] as const)[n % 4]
+  if (kind === 'topic' && open.length === 0) kind = n % 2 ? 'penalty' : 'words'
   const topic = kind === 'topic' ? open[n % open.length] : undefined
   return { date, kind, topicId: topic?.id, done: false }
 }
@@ -54,9 +54,11 @@ function daysBetween(from: string, to: string) {
 }
 
 /** Count today toward the streak: once a day, when the daily goal or the bonus quest is done. */
-export function countDay(profile: Profile, date = dayKey()): Profile {
+export function countDay(before: Profile, date = dayKey()): Profile {
+  if (before.streak?.last === date) return before
+  // The app may have stayed open for days, so spend freezes on the gap first.
+  const profile = settleStreak(before, date)
   const streak = profile.streak
-  if (streak?.last === date) return profile
   const count = streak && streak.last === shiftDay(date, -1) ? streak.count + 1 : 1
   const earned = count % FREEZE_EVERY === 0 ? 1 : 0
   const playedDays = [date, ...(profile.playedDays ?? []).filter((day) => day !== date)].slice(0, 60)

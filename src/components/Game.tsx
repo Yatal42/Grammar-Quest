@@ -17,7 +17,8 @@ type Props = {
   mode: Mode
   items: PlayItem[]
   onFinish: (r: GameResult) => void
-  onQuit: () => void
+  /** Gets the points earned so far, so leaving early still counts them. */
+  onQuit: (score: number) => void
   avatar?: string
   finishLabel?: string
   onMiss?: (item: PlayItem) => void
@@ -133,7 +134,7 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
     >
       <div className="shrink-0 space-y-5">
       <div className="flex items-center gap-3">
-        <button onClick={onQuit} className="btn-ghost min-h-11 min-w-11 px-3" title="יציאה">
+        <button onClick={() => onQuit(score)} className="btn-ghost min-h-11 min-w-11 px-3" title="יציאה">
           ✕
         </button>
         <div className="relative h-7 flex-1">

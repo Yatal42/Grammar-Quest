@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import confetti from 'canvas-confetti'
-import { BOSS_LIVES, levelFor, titleFor, type Mode } from '../lib/game'
+import { BOSS_LIVES, levelFor, type Mode } from '../lib/game'
 import { GRADE_LABELS, type Grade } from '../data/topics'
 import type { Profile } from '../lib/storage'
 import { sfx } from '../lib/sound'
 import type { GameResult } from './Game'
 import Stars from './Stars'
-import { DAILY_GOAL, dailyXp, streakNow } from '../lib/today'
+import RoundProgress from './RoundProgress'
+import { DAILY_GOAL, dailyXp } from '../lib/today'
 import { PASS_STARS, newlyUnlocked } from '../lib/journey'
 
 type Props = {
@@ -17,22 +18,19 @@ type Props = {
   onAgain: () => void
   onNext: () => void
   onHome: () => void
-  topicId?: string
   grade?: Grade
   canReview?: boolean
-  todayDone?: boolean
 }
 
-export default function Results({ mode, result, prev, profile, onAgain, onNext, onHome, todayDone, grade, canReview }: Props) {
+export default function Results({ mode, result, prev, profile, onAgain, onNext, onHome, grade, canReview }: Props) {
   const boss = mode === 'boss'
   const bossWon = boss && result.mistakes.length < BOSS_LIVES
   const unlocked = newlyUnlocked(prev, profile)
-  const xpToday = dailyXp(profile)
-  const goalJustDone = xpToday >= DAILY_GOAL && xpToday - result.score < DAILY_GOAL
+  const goalJustDone = dailyXp(profile) >= DAILY_GOAL && dailyXp(prev) < DAILY_GOAL
   const retry = (mode === 'topic' && result.stars < PASS_STARS) || (boss && !bossWon)
   const levelUp = levelFor(profile.xp).level > levelFor(prev.xp).level
   const newBlitzRecord = mode === 'blitz' && result.score > prev.blitzBest && result.score > 0
-  const great = bossWon || result.stars >= 2 || levelUp || newBlitzRecord || goalJustDone || unlocked.length > 0
+  const great = bossWon || (!boss && result.stars >= 2) || levelUp || newBlitzRecord || goalJustDone || unlocked.length > 0
   const pct = result.total ? Math.round((result.correct / result.total) * 100) : 0
 
   useEffect(() => {
@@ -74,11 +72,6 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
           {newBlitzRecord && (
             <div className="rounded-2xl bg-amber-400/20 p-3 font-bold text-amber-200">⚡ שיא בליץ חדש!</div>
           )}
-          {levelUp && (
-            <div className="rounded-2xl bg-emerald-400/20 p-3 font-bold text-emerald-200">
-              🎖️ עלית לרמה {levelFor(profile.xp).level} - {titleFor(levelFor(profile.xp).level)}!
-            </div>
-          )}
           <div className="text-white/70" dir="ltr">
             +{result.score.toLocaleString()} XP
           </div>
@@ -87,27 +80,7 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
               {bossWon ? '👑 הכתר של הכיתה שלך! הוא מחכה במסלול' : `אפשר עד ${BOSS_LIVES - 1} טעויות. חוזרים לנושאים החלשים ומנסים שוב`}
             </div>
           )}
-          {goalJustDone && (
-            <div className="rounded-2xl bg-amber-300/15 p-3 font-bold text-amber-100">🎁 תיבת אוצר מחכה לך במסך הבית!</div>
-          )}
-          {todayDone && <div className="rounded-2xl bg-amber-300/15 p-3 font-bold text-amber-100">🎁 משימת הבונוס הושלמה!</div>}
-          {unlocked.map((a) => (
-            <div key={a} className="animate-pop rounded-2xl bg-fuchsia-400/20 p-3 font-bold text-fuchsia-100">
-              <span className="text-3xl">{a}</span> דמות חדשה נפתחה! בוחרים אותה בלחיצה על הדמות במסך הבית
-            </div>
-          ))}
-          <div className={`rounded-2xl p-3 text-right ${xpToday >= DAILY_GOAL ? 'bg-emerald-400/20' : 'bg-white/10'}`}>
-            <div className="flex justify-between text-sm font-bold">
-              <span>{goalJustDone ? `🎉 היעד היומי הושג! 🔥 ${streakNow(profile)}` : xpToday >= DAILY_GOAL ? `✅ היעד היומי · 🔥 ${streakNow(profile)}` : '🎯 היעד של היום'}</span>
-              <span className="tabular-nums">{Math.min(xpToday, DAILY_GOAL)}/{DAILY_GOAL}</span>
-            </div>
-            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/15">
-              <div
-                className={`h-full rounded-full ${xpToday >= DAILY_GOAL ? 'bg-emerald-400' : 'bg-gradient-to-l from-amber-300 to-orange-500'}`}
-                style={{ width: `${Math.min(100, (xpToday / DAILY_GOAL) * 100)}%` }}
-              />
-            </div>
-          </div>
+          <RoundProgress prev={prev} profile={profile} />
         </div>
 
         <div className="mt-6 space-y-3">

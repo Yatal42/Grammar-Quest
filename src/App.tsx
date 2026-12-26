@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BOSS_LIVES, buildBoss, buildPenalty, buildReview, buildSession, type Mode, type PlayItem } from './lib/game'
 import { loadProfile, saveProfile, type FixCard, type Profile } from './lib/storage'
-import { DAILY_GOAL, dueFixes, gainXp, gradeReview, markToday, matchesToday, mergeFixes, settleStreak, todayFor } from './lib/today'
+import { DAILY_GOAL, dayKey, dueFixes, gainXp, gradeReview, markToday, matchesToday, mergeFixes, settleStreak, todayFor } from './lib/today'
 import { countRound, newBadges, type Achievement } from './lib/achievements'
 import { nextStep } from './lib/journey'
 import { setSoundEnabled } from './lib/sound'
@@ -23,10 +23,15 @@ type Screen =
   | { name: 'lessons' }
   | { name: 'lesson'; topicId: string; from: 'home' | 'lessons' }
   | { name: 'game'; mode: Mode; topicId?: string; grade?: Grade; items: PlayItem[] }
-  | { name: 'results'; mode: Mode; topicId?: string; grade?: Grade; result: GameResult; prev: Profile; todayDone?: boolean }
+  | { name: 'results'; mode: Mode; topicId?: string; grade?: Grade; result: GameResult; prev: Profile }
   | { name: 'achievements' }
-  | { name: 'words'; round: number }
-  | { name: 'penalty'; items: PlayItem[]; round: number }
+  | { name: 'words'; round: number; prev: Profile }
+  | { name: 'penalty'; items: PlayItem[]; round: number; prev: Profile }
+
+/** End screens celebrate the daily goal themselves, so Home shouldn't repeat it. */
+function goalSeen(p: Profile): Profile {
+  return p.daily && p.daily.xp >= DAILY_GOAL ? { ...p, daily: { ...p.daily, celebrated: true } } : p
+}
 
 export default function App() {
   const [profile, setProfile] = useState<Profile | null>(() => loadProfile())
@@ -42,20 +47,29 @@ export default function App() {
     setSoundEnabled(profile?.sound ?? true)
   }, [profile])
 
+  // Roll the day over on load, and when a tab left open since yesterday comes back.
   useEffect(() => {
-    if (!profile || profile.today?.date === todayFor(profile).date) return
-    const next = settleStreak({ ...profile, today: todayFor(profile) })
-    saveProfile(next)
-    setProfile(next)
+    const refresh = () =>
+      setProfile((current) => {
+        if (!current || current.today?.date === dayKey()) return current
+        const next = settleStreak({ ...current, today: todayFor(current) })
+        saveProfile(next)
+        return next
+      })
+    refresh()
+    document.addEventListener('visibilitychange', refresh)
+    return () => document.removeEventListener('visibilitychange', refresh)
   }, [profile])
 
   useEffect(() => {
-    if (!profile) return
-    const fresh = newBadges(profile)
+    const fresh = profile ? newBadges(profile) : []
     if (!fresh.length) return
-    const next = { ...profile, badges: [...(profile.badges ?? []), ...fresh.map((a) => a.id)] }
-    saveProfile(next)
-    setProfile(next)
+    setProfile((current) => {
+      if (!current) return current
+      const next = { ...current, badges: [...new Set([...(current.badges ?? []), ...fresh.map((a) => a.id)])] }
+      saveProfile(next)
+      return next
+    })
     setToast(fresh)
   }, [profile])
 
@@ -103,17 +117,28 @@ export default function App() {
   const startPenalty = (round = 0) => {
     const built = buildPenalty(profile.grade, profile.recent)
     setProfile({ ...profile, recent: built.recent })
-    setScreen({ name: 'penalty', items: built.items, round })
+    setScreen({ name: 'penalty', items: built.items, round, prev: profile })
+  }
+
+  const startWords = (round = 0) => setScreen({ name: 'words', round, prev: profile })
+
+  /** Leaving mid-round keeps the points already earned. */
+  const quit = (score: number) => {
+    if (score > 0) storeProfile(gainXp(profile, score))
+    setScreen({ name: 'home' })
   }
 
   const finishPenalty = (result: PenaltyResult) => {
     setProfile((current) => {
       if (!current) return current
-      const next: Profile = {
-        ...countRound(gainXp(current, result.score)),
+      const perfect = result.answered > 0 && result.correct === result.answered
+      let next: Profile = {
+        ...countRound(gainXp(current, result.score), perfect),
         bestStreak: Math.max(current.bestStreak, result.bestStreak),
         penaltyLeague: (current.penaltyLeague ?? 1) + (result.won ? 1 : 0),
       }
+      if (matchesToday(current, 'penalty')) next = markToday(next)
+      next = goalSeen(next)
       saveProfile(next)
       return next
     })
@@ -130,9 +155,6 @@ export default function App() {
   }
 
   const finish = (mode: Mode, topicId: string | undefined, grade: Grade | undefined, items: PlayItem[], result: GameResult) => {
-    const todayDone =
-      (mode === 'blitz' && matchesToday(profile, 'blitz')) ||
-      (mode === 'topic' && !!topicId && matchesToday(profile, 'topic', topicId))
     const cards: FixCard[] = result.mistakes.map((miss) => ({
       sig: miss.item.sig,
       topicId: miss.item.topic.id,
@@ -166,12 +188,11 @@ export default function App() {
       ) {
         next = markToday(next)
       }
-      // Results shows the goal celebration, so Home shouldn't repeat it.
-      if (next.daily && next.daily.xp >= DAILY_GOAL) next = { ...next, daily: { ...next.daily, celebrated: true } }
+      next = goalSeen(next)
       saveProfile(next)
       return next
     })
-    setScreen({ name: 'results', mode, topicId, grade, result, prev: profile, todayDone })
+    setScreen({ name: 'results', mode, topicId, grade, result, prev: profile })
   }
 
   const finishWords = (result: WordResult) => {
@@ -182,6 +203,7 @@ export default function App() {
         bestStreak: Math.max(current.bestStreak, result.bestStreak),
       }
       if (matchesToday(current, 'words')) next = markToday(next)
+      next = goalSeen(next)
       saveProfile(next)
       return next
     })
@@ -194,7 +216,7 @@ export default function App() {
           profile={profile}
           onStart={start}
           onDictionary={() => setScreen({ name: 'dictionary' })}
-          onWords={() => setScreen({ name: 'words', round: 0 })}
+          onWords={() => startWords()}
           onPenalty={() => startPenalty()}
           onNext={goNext}
           onAchievements={() => setScreen({ name: 'achievements' })}
@@ -250,7 +272,7 @@ export default function App() {
           onMiss={screen.mode === 'review' ? undefined : rememberMiss}
           lives={screen.mode === 'boss' ? BOSS_LIVES : undefined}
           onFinish={(r) => finish(screen.mode, screen.topicId, screen.grade, screen.items, r)}
-          onQuit={() => setScreen({ name: 'home' })}
+          onQuit={quit}
         />
       )}
       {screen.name === 'words' && (
@@ -258,9 +280,12 @@ export default function App() {
           key={screen.round}
           grade={profile.grade}
           avatar={profile.avatar}
-          todayDone={profile.today?.kind === 'words' && !!profile.today.done}
+          prev={screen.prev}
+          profile={profile}
+          onQuit={quit}
+          onNext={goNext}
           onFinish={finishWords}
-          onAgain={() => setScreen({ name: 'words', round: screen.round + 1 })}
+          onAgain={() => startWords(screen.round + 1)}
           onHome={() => setScreen({ name: 'home' })}
         />
       )}
@@ -271,6 +296,10 @@ export default function App() {
           avatar={profile.avatar}
           league={profile.penaltyLeague ?? 1}
           onMiss={rememberMiss}
+          prev={screen.prev}
+          profile={profile}
+          onQuit={quit}
+          onNext={goNext}
           onFinish={finishPenalty}
           onAgain={() => startPenalty(screen.round + 1)}
           onHome={() => setScreen({ name: 'home' })}
@@ -282,8 +311,6 @@ export default function App() {
           result={screen.result}
           prev={screen.prev}
           profile={profile}
-          todayDone={screen.todayDone}
-          topicId={screen.topicId}
           grade={screen.grade}
           canReview={dueFixes(profile).length > 0}
           onAgain={() => start(screen.mode, screen.topicId, screen.grade)}
@@ -292,7 +319,7 @@ export default function App() {
         />
       )}
       {toast.length > 0 && (
-        <div className="animate-pop fixed inset-x-4 top-4 z-50 mx-auto max-w-sm rounded-3xl border border-amber-300/60 bg-indigo-950/95 p-4 shadow-2xl backdrop-blur-md">
+        <div className="animate-pop pointer-events-none fixed inset-x-4 top-4 z-50 mx-auto max-w-sm rounded-3xl border border-amber-300/60 bg-indigo-950/95 p-4 shadow-2xl backdrop-blur-md">
           <div className="flex items-center gap-3">
             <span className="text-4xl">{toast[0].emoji}</span>
             <div className="min-w-0 flex-1">

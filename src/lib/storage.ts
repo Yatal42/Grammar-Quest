@@ -5,7 +5,7 @@ export type RecentQuestions = {
   global?: string[]
 }
 
-export type TodayKind = 'blitz' | 'topic' | 'words'
+export type TodayKind = 'blitz' | 'topic' | 'words' | 'penalty'
 
 export type TodayCard = {
   date: string
@@ -45,6 +45,8 @@ export type Profile = {
   frozenDays?: string[]
   lessonsSeen?: string[]
   penaltyLeague?: number
+  /** Avatars worn at some point stay available, even if their rule isn't met. */
+  ownedAvatars?: string[]
   bosses?: Grade[]
   stats?: Stats
   badges?: string[]
