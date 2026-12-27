@@ -27,6 +27,8 @@ type Props = {
 }
 
 const SPEED_WINDOW_MS = 15000
+/** After a right answer the round moves on by itself; after a miss the learner reads and taps. */
+const AUTO_NEXT_MS = 1700
 
 export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabel, onMiss, lives: maxLives }: Props) {
   const blitz = mode === 'blitz'
@@ -82,7 +84,8 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
 
   const answer = useCallback(
     (value: string) => {
-      if (answered || done) return
+      // A tap meant for "next" can land just as the round moves on by itself.
+      if (answered || done || (idx > 0 && Date.now() - startedAt.current < 300)) return
       const ok = value === item.correct
       let points = 0
       if (ok) {
@@ -102,12 +105,12 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
       }
       setAnswered({ value, ok, points })
     },
-    [answered, done, item, blitz, streak, onMiss, maxLives],
+    [answered, done, idx, item, blitz, streak, onMiss, maxLives],
   )
 
   useEffect(() => {
-    if (!blitz || !answered) return
-    const id = setTimeout(next, answered.ok ? 650 : 1400)
+    if (!answered || (!blitz && !answered.ok)) return
+    const id = setTimeout(next, !blitz ? AUTO_NEXT_MS : answered.ok ? 650 : 1400)
     return () => clearTimeout(id)
   }, [blitz, answered, next])
 

@@ -45,7 +45,6 @@ type Props = {
   items: PlayItem[]
   size: number
   relaxed?: boolean
-  onChange: () => void
   avatar: string
   league: number
   onMiss: (item: PlayItem) => void
@@ -110,7 +109,7 @@ function ballAt(shot: Shot | null, t: number) {
   return { x: bx, y: by, r: 5 + 3 * q, sx: bx, sy: lerp(GOAL.bottom + 1, GOAL.bottom + 60, q), spin: 720 + q * 540, ripple: 0 }
 }
 
-export default function Penalty({ items: dealt, size, relaxed, onChange, avatar, league: startLeague, onMiss, onFinish, onAgain, onNext, onHome, onQuit, prev, profile }: Props) {
+export default function Penalty({ items: dealt, size, relaxed, avatar, league: startLeague, onMiss, onFinish, onAgain, onNext, onHome, onQuit, prev, profile }: Props) {
   const [league] = useState(startLeague)
   const [items, setItems] = useState(dealt)
   const total = kicksFor(dealt, size)
@@ -208,6 +207,8 @@ export default function Penalty({ items: dealt, size, relaxed, onChange, avatar,
     (value: string) => {
       if (!item || picked !== null || phase !== 'ask') return
       const t = performance.now()
+      // A tap meant for "next" can land just as the match moves on by itself.
+      if (idx > 0 && t - askAt < 300) return
       const secs = (t - askAt) / 1000
       setPicked(value)
       setAnswers((all) => [...all, { sig: item.sig, topicId: item.topic.id, ok: value === item.correct }])
@@ -444,15 +445,14 @@ export default function Penalty({ items: dealt, size, relaxed, onChange, avatar,
           <button onClick={onAgain} autoFocus className="btn-primary w-full py-5 text-2xl">
             ⚽ {won ? 'למשחק הבא' : 'עוד משחק'}
           </button>
-          <button onClick={onChange} className="btn-ghost w-full">
-            🎯 לשנות נושא או אורך
-          </button>
-          <button onClick={onNext} className="btn-ghost w-full">
-            ממשיכים במסלול ←
-          </button>
-          <button onClick={onHome} className="min-h-11 w-full text-sm text-white/60 hover:text-white">
-            🏠 למסך הבית
-          </button>
+          <div className="grid grid-cols-2 gap-3">
+            <button onClick={onNext} className="btn-ghost !px-2">
+              ממשיכים במסלול ←
+            </button>
+            <button onClick={onHome} className="btn-ghost !px-2">
+              🏠 נושא אחר
+            </button>
+          </div>
         </div>
       </div>
     )

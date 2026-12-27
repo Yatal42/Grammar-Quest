@@ -8,6 +8,8 @@ type Props = {
   topic: Topic
   grade: Grade
   avatar: string
+  /** Straight to the page, without the warmup questions. */
+  read?: boolean
   onPractice: () => void
   onPenalty: () => void
   onBack: () => void
@@ -124,14 +126,14 @@ function Table({ table }: { table: LessonTable }) {
   )
 }
 
-export default function Lesson({ topic, grade, avatar, onPractice, onPenalty, onBack, onOpen, onMiss, onScore }: Props) {
+export default function Lesson({ topic, grade, avatar, read, onPractice, onPenalty, onBack, onOpen, onMiss, onScore }: Props) {
   const lesson = LESSONS[topic.id]
   const visible = TOPICS.filter((t) => t.grade <= Math.max(grade, topic.grade))
   const idx = visible.findIndex((t) => t.id === topic.id)
   const prev = visible[idx - 1]
   const next = visible[idx + 1]
-  const [phase, setPhase] = useState<'play' | 'read'>('play')
-  const [round, setRound] = useState<PlayItem[]>(() => buildWarmup(topic))
+  const [phase, setPhase] = useState<'play' | 'read'>(read ? 'read' : 'play')
+  const [round] = useState<PlayItem[]>(() => buildWarmup(topic))
   const [misses, setMisses] = useState<PlayItem[]>([])
   const seenTopic = useRef(topic.id)
 
@@ -139,10 +141,8 @@ export default function Lesson({ topic, grade, avatar, onPractice, onPenalty, on
     window.scrollTo({ top: 0 })
     if (seenTopic.current !== topic.id) {
       seenTopic.current = topic.id
-      const nextRound = buildWarmup(topic)
-      setRound(nextRound)
       setMisses([])
-      setPhase(nextRound.length ? 'play' : 'read')
+      setPhase('read')
     }
     return () => {
       if ('speechSynthesis' in window) speechSynthesis.cancel()
@@ -171,14 +171,9 @@ export default function Lesson({ topic, grade, avatar, onPractice, onPenalty, on
 
   return (
     <div key={topic.id} className="animate-pop mx-auto max-w-3xl space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <button onClick={onBack} className="btn-ghost text-sm">
-          → חזרה
-        </button>
-        <button onClick={onPractice} className="btn-primary text-sm">
-          לתרגל את הנושא 🎮
-        </button>
-      </div>
+      <button onClick={onBack} className="btn-ghost text-sm">
+        → חזרה
+      </button>
 
       {misses.length > 0 ? (
         <div className="card border-amber-300/50 bg-amber-300/15 p-5">
@@ -195,17 +190,8 @@ export default function Lesson({ topic, grade, avatar, onPractice, onPenalty, on
           </ul>
         </div>
       ) : (
-        <p className="text-center font-bold text-emerald-200">שלוש נכונות. אפשר לקרוא את החוק, או ישר לתרגל.</p>
+        !read && <p className="text-center font-bold text-emerald-200">שלוש נכונות! אפשר לקרוא את החוק, או ישר לשחק.</p>
       )}
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <button onClick={onPractice} className="btn-primary text-lg">
-          לתרגל את הנושא 🎮
-        </button>
-        <button onClick={onPenalty} className="btn-ghost text-lg">
-          ⚽ פנדלים על הנושא
-        </button>
-      </div>
 
       <header className="card p-6">
         <div className="flex items-center gap-4">
@@ -334,22 +320,26 @@ export default function Lesson({ topic, grade, avatar, onPractice, onPenalty, on
         </>
       )}
 
-      <div className="space-y-3 pt-2">
-        <button onClick={onPractice} className="btn-primary w-full text-lg">
-          לתרגל את הנושא 🎮
+      <div className="flex gap-3">
+        {prev && (
+          <button onClick={() => onOpen(prev.id)} className="btn-ghost min-w-0 flex-1 text-sm">
+            → {prev.he}
+          </button>
+        )}
+        {next && (
+          <button onClick={() => onOpen(next.id)} className="btn-ghost min-w-0 flex-1 text-sm">
+            {next.he} ←
+          </button>
+        )}
+      </div>
+
+      <div className="sticky bottom-0 -mx-4 flex gap-3 border-t border-white/15 bg-indigo-950/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
+        <button onClick={onPenalty} className="btn-ghost min-h-12 flex-1 text-lg">
+          ⚽ פנדלים
         </button>
-        <div className="flex gap-3">
-          {prev && (
-            <button onClick={() => onOpen(prev.id)} className="btn-ghost min-w-0 flex-1 text-sm">
-              → {prev.he}
-            </button>
-          )}
-          {next && (
-            <button onClick={() => onOpen(next.id)} className="btn-ghost min-w-0 flex-1 text-sm">
-              {next.he} ←
-            </button>
-          )}
-        </div>
+        <button onClick={onPractice} className="btn-primary min-h-12 flex-1 text-lg">
+          📝 לתרגל
+        </button>
       </div>
     </div>
   )
