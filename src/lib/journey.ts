@@ -11,6 +11,12 @@ export function pathFor(profile: Profile): Topic[] {
   return materialFor(profile.grade).filter((t) => TOPICS.includes(t))
 }
 
+/** Chosen topics carried over to a grade: its own word list, and whatever is also taught there. */
+export function topicsIn(grade: Grade, topicIds: string[]): string[] {
+  const material = new Set(materialFor(grade).map((t) => t.id))
+  return [...new Set(topicIds.map((id) => (id.startsWith('words-') ? `words-${grade}` : id)))].filter((id) => material.has(id))
+}
+
 /** The next topic: the first one in the grade not yet passed, else the weakest one. */
 export function nextTopic(profile: Profile): Topic | undefined {
   const path = pathFor(profile)

@@ -1,6 +1,6 @@
 import type { Grade } from '../data/topics'
 import { pathFor } from './journey'
-import type { FixCard, Profile, TodayCard, TodayKind } from './storage'
+import type { Profile, TodayCard, TodayKind } from './storage'
 
 export function dayKey(date = new Date()) {
   const y = date.getFullYear()
@@ -125,45 +125,6 @@ export function weekDots(profile: Profile, now = new Date()) {
   })
 }
 
-export const REVIEW_CAP = 60
-export const REVIEW_ROUND = 8
-/** Days until the next review after a right answer from each box. Past the last box the card is mastered. */
-export const REVIEW_GAPS = [1, 2, 4, 7, 14]
-
-/** New misses go to the front, back in box 0 and due now. */
-export function mergeFixes(existing: FixCard[] | undefined, incoming: FixCard[], date = dayKey()): FixCard[] {
-  const out: FixCard[] = []
-  for (const card of [...incoming.map((c) => ({ ...c, box: 0, due: date })), ...(existing ?? [])]) {
-    if (!card.sig || out.some((item) => item.sig === card.sig)) continue
-    out.push(card)
-    if (out.length === REVIEW_CAP) break
-  }
-  return out
-}
-
-export function dueFixes(profile: Profile, date = dayKey()) {
-  return (profile.fixes ?? []).filter((card) => (card.due ?? '') <= date)
-}
-
-/** Grade a review round: right answers move up a box (or leave as mastered), misses drop to box 0 for tomorrow. */
-export function gradeReview(cards: FixCard[] | undefined, answers: { sig: string; ok: boolean }[], date = dayKey()) {
-  let mastered = 0
-  const bySig = new Map(answers.map((a) => [a.sig, a.ok]))
-  const out: FixCard[] = []
-  for (const card of cards ?? []) {
-    const ok = bySig.get(card.sig)
-    if (ok === undefined) {
-      out.push(card)
-    } else if (ok) {
-      const box = (card.box ?? 0) + 1
-      if (box > REVIEW_GAPS.length) mastered++
-      else out.push({ ...card, box, due: shiftDay(date, REVIEW_GAPS[box - 1]) })
-    } else {
-      out.push({ ...card, box: 0, due: shiftDay(date, 1) })
-    }
-  }
-  return { fixes: out, mastered }
-}
 export type ChestReward = { kind: 'xp'; amount: number } | { kind: 'freeze' }
 
 const CHEST_XP = [50, 50, 100, 100, 100, 150, 150, 250]

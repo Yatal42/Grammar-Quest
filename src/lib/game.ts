@@ -1,11 +1,10 @@
 import type { Grade, Question, Topic } from '../data/topics'
-import { TOPICS, findTopic } from '../data/topics'
+import { TOPICS } from '../data/topics'
 import { BLITZ_COUNT, pickFresh, planRound, poolFor, remember, sameRule } from './generate'
-import type { FixCard, Practice, Profile, RecentQuestions } from './storage'
-import { REVIEW_ROUND } from './today'
+import type { Practice, Profile, RecentQuestions } from './storage'
 
 export type SessionMode = 'topic' | 'blitz' | 'mix'
-export type Mode = SessionMode | 'review' | 'boss'
+export type Mode = SessionMode | 'boss'
 
 export type PlayItem = {
   topic: Topic
@@ -56,15 +55,6 @@ type Built = { items: PlayItem[]; recent: RecentQuestions }
 export function buildSession(mode: SessionMode, profile: Profile, topicIds: string[] = [], size = SESSION_SIZE): Built {
   const planned = planRound(profile, topicIds, mode === 'blitz' ? BLITZ_COUNT : size)
   return { items: planned.picked.map((item) => toItem(item.topic, item.question, item.sig)), recent: planned.recent }
-}
-
-export function buildReview(cards: FixCard[]): PlayItem[] {
-  return shuffle(cards)
-    .slice(0, REVIEW_ROUND)
-    .flatMap((card) => {
-      const topic = findTopic(card.topicId)
-      return topic ? [toItem(topic, card.question, card.sig)] : []
-    })
 }
 
 export const BOSS_SIZE = 15

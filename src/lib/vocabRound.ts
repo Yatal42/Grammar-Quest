@@ -80,14 +80,17 @@ export function wordsForGrade(grade: Grade): VocabEntry[] {
   return all
 }
 
-export function drawPrompt(pool: VocabEntry[], used: Set<string>): VocabPrompt | null {
+export function drawPrompt(pool: VocabEntry[], used: Set<string>, grade: Grade): VocabPrompt | null {
   if (pool.length === 0) return null
   let fresh = pool.filter((entry) => !used.has(`${entry.en}\n${entry.he}`))
   if (fresh.length === 0) {
     used.clear()
     fresh = pool
   }
-  const word = fresh[Math.floor(Math.random() * fresh.length)]
+  // Mostly this grade's own words, so changing grade is felt; the rest is review.
+  const own = fresh.filter((entry) => entry.level === grade)
+  const from = own.length && Math.random() < 0.65 ? own : fresh
+  const word = from[Math.floor(Math.random() * from.length)]
   used.add(`${word.en}\n${word.he}`)
   let wrong = pickWrong(word, shuffle(pool))
   if (wrong.length < 3) wrong = pickWrong(word, shuffle(flatten()))

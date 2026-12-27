@@ -5,6 +5,7 @@ import { pointsFor } from '../lib/game'
 import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
 import RoundProgress from './RoundProgress'
+import GradePicker, { GradeAgain } from './GradePicker'
 import { WORD_SECONDS, drawPrompt, wordsForGrade, type VocabPrompt } from '../lib/vocabRound'
 
 export type WordResult = {
@@ -22,6 +23,8 @@ type Props = {
   onNext: () => void
   onHome: () => void
   onQuit: (score: number) => void
+  /** Starts a new run in another grade; gets the points not yet saved. */
+  onGrade: (grade: Grade, score: number) => void
   prev: Profile
   profile: Profile
 }
@@ -44,10 +47,10 @@ function beatFor(ok: boolean, streak: number) {
   return Math.max(240, 480 - Math.min(streak, 8) * 30)
 }
 
-export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onHome, onQuit, prev, profile }: Props) {
+export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onHome, onQuit, onGrade, prev, profile }: Props) {
   const pool = useMemo(() => wordsForGrade(grade), [grade])
   const used = useRef(new Set<string>())
-  const [prompt, setPrompt] = useState<VocabPrompt | null>(() => drawPrompt(pool, used.current))
+  const [prompt, setPrompt] = useState<VocabPrompt | null>(() => drawPrompt(pool, used.current, grade))
   const [score, setScore] = useState(0)
   const [streak, setStreak] = useState(0)
   const [bestStreak, setBestStreak] = useState(0)
@@ -100,7 +103,7 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
         setPhase('done')
         return
       }
-      const next = drawPrompt(pool, used.current)
+      const next = drawPrompt(pool, used.current, grade)
       if (!next) {
         setPhase('done')
         return
@@ -110,7 +113,7 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
       setGained(0)
     }, beatFor(ok, streak))
     return () => clearTimeout(id)
-  }, [picked, phase, prompt, pool, streak])
+  }, [picked, phase, prompt, pool, streak, grade])
 
   useEffect(() => {
     if (phase !== 'done' || reported.current) return
@@ -158,6 +161,7 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
           <button onClick={onAgain} autoFocus className="btn-primary w-full py-5 text-2xl">
             🔁 עוד סיבוב
           </button>
+          <GradeAgain grade={grade} onPick={(g) => onGrade(g, 0)} />
           <button onClick={onNext} className="btn-ghost w-full">
             לנושא הבא ←
           </button>
@@ -192,7 +196,8 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
         <div className={`min-w-12 text-center font-extrabold ${hot ? 'scale-110 text-orange-300' : 'text-white/70'}`}>
           🔥 {streak}
         </div>
-        <div className="flex max-w-24 flex-wrap items-center justify-end gap-0.5">
+        <GradePicker grade={grade} onPick={(g) => onGrade(g, score)} />
+        <div className="hidden max-w-24 flex-wrap items-center justify-end gap-0.5 sm:flex">
           {correct === 0 && <span className="text-white/30">☆</span>}
           {Array.from({ length: gems }, (_, i) => (
             <span key={i} className="animate-pop text-sm">

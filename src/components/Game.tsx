@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BLITZ_SECONDS, pointsFor, starsFor, type Mode, type PlayItem } from '../lib/game'
+import type { Grade } from '../data/topics'
 import { sfx } from '../lib/sound'
+import GradePicker from './GradePicker'
 
 export type Mistake = { item: PlayItem; given: string }
 
@@ -21,16 +23,18 @@ type Props = {
   onQuit: (score: number) => void
   avatar?: string
   finishLabel?: string
-  onMiss?: (item: PlayItem) => void
   /** Boss rounds: the round ends when the lives run out. */
   lives?: number
+  grade?: Grade
+  /** Restarts the round in another grade; gets the points earned so far. */
+  onGrade?: (grade: Grade, score: number) => void
 }
 
 const SPEED_WINDOW_MS = 15000
 /** After a right answer the round moves on by itself; after a miss the learner reads and taps. */
 const AUTO_NEXT_MS = 1700
 
-export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabel, onMiss, lives: maxLives }: Props) {
+export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabel, lives: maxLives, grade, onGrade }: Props) {
   const blitz = mode === 'blitz'
   const [idx, setIdx] = useState(0)
   const [score, setScore] = useState(0)
@@ -100,12 +104,11 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
         setStreak(0)
         if (maxLives) setLives((l) => l - 1)
         setMistakes((m) => [...m, { item, given: value }])
-        onMiss?.(item)
         sfx.wrong()
       }
       setAnswered({ value, ok, points })
     },
-    [answered, done, idx, item, blitz, streak, onMiss, maxLives],
+    [answered, done, idx, item, blitz, streak, maxLives],
   )
 
   useEffect(() => {
@@ -159,6 +162,7 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
         <div className="min-w-16 text-center font-bold tabular-nums">
           {blitz ? `⏱ ${timeLeft}` : `${Math.min(idx + 1, items.length)}/${items.length}`}
         </div>
+        {grade && onGrade && <GradePicker grade={grade} onPick={(g) => onGrade(g, score)} />}
       </div>
 
       <div className="flex items-center justify-between text-lg">
