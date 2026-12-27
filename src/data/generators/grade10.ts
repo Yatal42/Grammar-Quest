@@ -621,90 +621,120 @@ function wishes(): Question[] {
   return pack('wishes', out)
 }
 
-function modalsAdvanced(): Question[] {
+function mayMight(): Question[] {
   const out: Question[] = []
-  const maybes = ['rain later', 'be late', 'snow tonight', 'be closed', 'cost more', 'take an hour', 'be noisy', 'start early']
-  for (const rest of maybes) {
-    out.push(
-      choice(
-        `Take a backup plan. It ___ ${rest}.`,
-        'might',
-        ['ought', 'is able to', 'supposed'],
-        'אולי, בלי ודאות: might ופועל בסיסי.',
-      ),
-    )
+  for (const rest of ['rain later', 'be late', 'snow tonight', 'be closed', 'cost more', 'take an hour', 'be noisy', 'start early']) {
+    out.push(choice(`I am not sure, but it ___ ${rest}.`, 'might', ['ought', 'is able', 'supposed'], 'אולי, בלי ודאות: might ופועל בסיסי.'))
   }
-  for (const act of ['play in the game', 'come to class', 'join the trip', 'run the race', 'carry the box', 'climb the hill']) {
-    out.push(
-      choice(
-        `I broke my leg, so I won't ___ ${act} next week.`,
-        'be able to',
-        ['can', 'could', 'might'],
-        'אחרי won\'t אי אפשר לשים can, ולכן be able to.',
-      ),
-    )
+  for (const place of ['in the library', 'at home', 'on the bus', 'with Maya', 'in the yard', 'at the gym']) {
+    out.push(choice(`I don't know where she is. She ___ be ${place}.`, 'may', ['must to', 'ought', 'is able'], 'אין ודאות, ולכן may.'))
   }
-  for (const advice of ['see a doctor', 'tell the teacher', 'rest at home', 'drink water']) {
-    out.push(
-      choice(
-        `You ___ to ${advice} about that.`,
-        'ought',
-        ['should', 'must', 'might'],
-        'רק ought בא לפני to מבין האפשרויות האלה: ought to.',
-      ),
-    )
+  for (const [base, s, ing, rest] of [
+    ['come', 'comes', 'coming', 'to the party'],
+    ['know', 'knows', 'knowing', 'the answer'],
+    ['need', 'needs', 'needing', 'some help'],
+    ['buy', 'buys', 'buying', 'a new phone'],
+    ['visit', 'visits', 'visiting', 'us on Friday'],
+    ['win', 'wins', 'winning', 'the race'],
+  ] as const) {
+    out.push(choice(`Dana might ___ ${rest}.`, base, [s, `to ${base}`, ing], 'אחרי may ו-might בא פועל בסיסי, בלי to ובלי s.'))
   }
-  for (const duty of ['be in class at 8', 'wear a uniform', 'bring the form', 'wait outside', 'finish by noon', 'help the coach']) {
-    out.push(
-      choice(
-        `We ___ to ${duty}, but the bus was late.`,
-        'were supposed',
-        ['supposed', 'are suppose', 'was supposed'],
-        'היינו אמורים, עם we בעבר: were supposed to.',
-      ),
-    )
+  for (const [why, act] of [
+    ['I feel sick.', 'come to school tomorrow'],
+    ['He is very busy.', 'have time to help'],
+    ['The shop is small.', 'have your size'],
+    ['It is late.', 'find a taxi'],
+    ['She is shy.', 'want to sing'],
+    ['They are tired.', 'stay until the end'],
+  ] as const) {
+    const who = why.startsWith('I ') || why.startsWith('It ') ? 'I' : why.startsWith('The shop') ? 'It' : why.split(' ')[0]
+    out.push(choice(`${why} ${who} ___ ${act}.`, 'might not', ["don't might", 'not might', 'might no'], 'בשלילה not בא אחרי might: might not (אולי לא).'))
   }
-  for (const reason of ['I was sick', 'the road was closed', 'we had a test', 'the shop was shut', 'it was too late', 'Dad needed help']) {
-    out.push(
-      choice(
-        `Yesterday I ___ stay home because ${reason}.`,
-        'had to',
-        ['must', 'have to', 'must to'],
-        'העבר של must ושל have to הוא had to.',
-      ),
-    )
+  for (const act of ['come in', 'ask a question', 'borrow your pen', 'leave the table', 'speak to Mr. Levi', 'use your phone']) {
+    out.push(choice(`Excuse me, ___ I ${act}, please?`, 'may', ['am', 'do', 'have'], 'בקשת רשות מנומסת במיוחד: May I.'))
   }
-  for (const place of ['in the library', 'at home', 'on the bus', 'with Maya']) {
-    out.push(
-      choice(
-        `I am not sure. She ___ be ${place}.`,
-        'may',
-        ['must to', 'ought', 'is able'],
-        'אין ודאות, ולכן may.',
-      ),
-    )
+  for (const rest of ['she is at home', 'they forgot', 'the bus is late', 'he is ill', 'we can go later']) {
+    out.push(choice(`___ ${rest}.`, 'Maybe', ['May be', 'Might', 'May'], 'המילה Maybe (מילה אחת) באה בתחילת המשפט, ואחריה משפט שלם.'))
   }
-  for (const task of ['open the old box', 'fix the bike', 'solve the riddle', 'reach the shelf']) {
-    out.push(
-      choice(
-        `After many tries, he ___ ${task}.`,
-        'was able to',
-        ['could to', 'can', 'might'],
-        'הצליח בסוף בעבר: was able to.',
-      ),
-    )
-  }
-  for (const act of ['say sorry', 'explain', 'listen', 'try again']) {
-    out.push(
-      choice(
-        `She ___ to ${act}, but she was too shy.`,
-        'was supposed',
-        ['supposed', 'is suppose', 'were supposed'],
-        'היא הייתה אמורה, בגוף יחיד בעבר: was supposed to.',
-      ),
-    )
+  for (const rest of ['at home', 'ill', 'late today', 'in the garden', 'angry with me']) {
+    out.push(choice(`I'm not sure, but Tom ___ ${rest}.`, 'may be', ['maybe', 'may is', 'may to be'], 'אחרי הנושא כותבים may be בשתי מילים: may ואז הפועל be.'))
   }
   return pack('modals-advanced', out)
+}
+
+function semiModals(): Question[] {
+  const out: Question[] = []
+  for (const [who, act] of [
+    ['Dana', 'wear a uniform'],
+    ['My brother', 'get up at six'],
+    ['He', 'take the bus'],
+    ['She', 'finish the project'],
+    ['Tom', 'feed the dog'],
+  ] as const) {
+    out.push(choice(`${who} ___ ${act} every day.`, 'has to', ['have to', 'must to', 'has'], 'חובה עם he / she / it: has to ואחריו פועל בסיסי.'))
+  }
+  for (const [ask, who, act] of [
+    ['Do', 'you', 'leave now'],
+    ['Does', 'she', 'work on Fridays'],
+    ['Do', 'we', 'bring a gift'],
+    ['Does', 'he', 'study tonight'],
+    ['Do', 'they', 'pay for the tickets'],
+  ] as const) {
+    out.push(
+      choice(`___ ${who} have to ${act}?`, ask, [ask === 'Do' ? 'Does' : 'Do', ask === 'Do' ? 'Are' : 'Is', 'Must'], 'שאלה עם have to נבנית עם do או does: Do you have to…?'),
+    )
+  }
+  for (const reason of ['I was sick', 'the road was closed', 'the shop was shut', 'it was too late', 'Dad needed help']) {
+    out.push(choice(`Yesterday I ___ stay home because ${reason}.`, 'had to', ['must', 'have to', 'must to'], 'העבר של must ושל have to הוא had to.'))
+  }
+  for (const act of ['get up early', 'buy a new one', 'work hard', 'wait until noon']) {
+    out.push(choice(`Tomorrow we ___ ${act}.`, 'will have to', ['will must', 'will has to', 'will had to'], 'חובה בעתיד: will have to. אחרי will אי אפשר לשים must.'))
+  }
+  for (const [base, ing, rest] of [
+    ['drink', 'drinking', 'more water'],
+    ['buy', 'buying', 'some milk'],
+    ['clean', 'cleaning', 'my room'],
+    ['call', 'calling', 'my mom'],
+    ['study', 'studying', 'for the test'],
+  ] as const) {
+    out.push(choice(`I need ___ ${rest}.`, `to ${base}`, [base, ing, `to ${ing}`], 'אחרי need בא to ופועל בסיסי: need to.'))
+  }
+  for (const act of ['bring food. We have enough', 'hurry. We have a lot of time', 'pay. It is free', 'shout. I can hear you']) {
+    out.push(choice(`You ___ to ${act}.`, "don't need", ["needn't", "mustn't", 'not need'], "אין צורך: don't need to. אחרי needn't ו-mustn't אין to."))
+  }
+  for (const act of ['play in the game', 'come to class', 'join the trip', 'run the race', 'carry the box']) {
+    out.push(choice(`I broke my leg, so I won't ___ ${act} next week.`, 'be able to', ['can', 'could', 'might'], "אחרי won't אי אפשר לשים can, ולכן be able to."))
+  }
+  for (const task of ['open the old box', 'fix the bike', 'solve the riddle', 'reach the shelf']) {
+    out.push(choice(`Yesterday, after many tries, he ___ ${task}.`, 'was able to', ['could to', 'can', 'might'], 'הצליח בסוף, בעבר: was able to.'))
+  }
+  for (const advice of ['see a doctor', 'tell the teacher', 'rest at home', 'drink more water']) {
+    out.push(choice(`You ___ to ${advice}.`, 'ought', ['should', 'must', 'might'], 'רק ought בא לפני to מבין האפשרויות האלה: ought to (כדאי).'))
+  }
+  for (const [why, act] of [
+    ["It's late.", 'go home'],
+    ["It's cold outside.", 'take a coat'],
+    ['The test is tomorrow.', 'study tonight'],
+    ['The bus is coming.', 'run'],
+    ['You look ill.', 'stay in bed'],
+  ] as const) {
+    out.push(choice(`${why} You ___ ${act}.`, 'had better', ['have better', 'had better to', 'are better'], 'עצה חזקה: had better ואחריו פועל בסיסי, בלי to. זה לא עבר.'))
+  }
+  for (const [who, be, wrong, duty] of [
+    ['We', 'were', 'was', 'be in class at 8'],
+    ['They', 'were', 'was', 'bring the form'],
+    ['She', 'was', 'were', 'call me'],
+    ['He', 'was', 'were', 'help the coach'],
+    ['You', 'were', 'was', 'wait outside'],
+  ] as const) {
+    out.push(
+      choice(`${who} ___ to ${duty}, but it didn't happen.`, `${be} supposed`, ['supposed', `${wrong} supposed`, `${be} suppose`], 'היו אמורים, אבל לא קרה: was / were supposed to.'),
+    )
+  }
+  for (const [who, act] of [['My dad', 'have long hair'], ['We', 'live in Haifa'], ['I', 'be afraid of dogs']] as const) {
+    out.push(choice(`${who} ___ ${act}, but not anymore.`, 'used to', ['use to', 'was used to', 'using to'], 'משהו שהיה פעם וכבר לא: used to ופועל בסיסי.'))
+  }
+  return pack('semi-modals', out)
 }
 
 function modalPerfects(): Question[] {
@@ -813,6 +843,7 @@ export const grade10: Record<string, () => Question[]> = {
 export const grade11: Record<string, () => Question[]> = {
   'third-conditional': thirdConditional,
   wishes,
-  'modals-advanced': modalsAdvanced,
+  'modals-advanced': mayMight,
+  'semi-modals': semiModals,
   'modal-perfects': modalPerfects,
 }

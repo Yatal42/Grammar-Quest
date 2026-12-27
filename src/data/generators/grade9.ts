@@ -330,7 +330,7 @@ function passivePast(): Question[] {
       ),
     )
   }
-  for (const agent of ['my grandfather', 'a famous artist', 'the students', 'the city', 'Marie Curie', 'the coach']) {
+  for (const agent of ['my grandfather', 'a famous writer', 'the students', 'two friends', 'Roald Dahl', 'our teacher']) {
     out.push(choice(`The story was written ___ ${agent}.`, 'by', ['from', 'with', 'of'], 'בסביל מציינים מי עשה את הפעולה עם by.'))
   }
   const future = [

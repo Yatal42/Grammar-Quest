@@ -56,6 +56,8 @@ export type Profile = {
   /** Avatars worn at some point stay available, even if their rule isn't met. */
   ownedAvatars?: string[]
   bosses?: Grade[]
+  /** Best stars on each reading or listening passage. */
+  reads?: Record<string, number>
   stats?: Stats
   badges?: string[]
 }

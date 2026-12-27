@@ -365,6 +365,12 @@ const TEMPLATES: Record<string, Template[]> = {
     },
     (g) => {
       const { S, v } = parts(g)
+      return choice(`${S} ___ ${v.b} ${v.obj} tomorrow.`, 'might not', ["don't might", 'not might', 'might no'], 'בשלילה not בא אחרי might: might not (אולי לא).')
+    },
+  ],
+  'semi-modals': [
+    (g) => {
+      const { S, v } = parts(g)
       return choice(`${S} will be able ___ ${v.obj} next week.`, `to ${v.b}`, [v.b, v.ing, `to ${v.ing}`], 'אחרי be able בא to ופועל בסיסי.')
     },
     (g) => {

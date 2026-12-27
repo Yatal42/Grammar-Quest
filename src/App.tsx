@@ -18,6 +18,7 @@ import Penalty, { type PenaltyResult } from './components/Penalty'
 import { TOPICS, type Grade } from './data/topics'
 import PracticeSetup, { DEFAULT_PRACTICE } from './components/PracticeSetup'
 import Achievements from './components/Achievements'
+import Passages, { type PassageResult } from './components/Passages'
 
 type Screen =
   | { name: 'home' }
@@ -28,6 +29,7 @@ type Screen =
   | { name: 'setup' }
   | { name: 'results'; mode: Mode; topicId?: string; grade?: Grade; practice?: Practice; result: GameResult; prev: Profile }
   | { name: 'achievements' }
+  | { name: 'passages'; kind: 'read' | 'listen' }
   | { name: 'words'; round: number; prev: Profile }
   | { name: 'penalty'; practice: Practice; items: PlayItem[]; round: number; prev: Profile }
 
@@ -247,6 +249,16 @@ export default function App() {
     })
   }
 
+  const finishPassage = ({ id, score, correct, total, bestStreak }: PassageResult) => {
+    editProfile((current) =>
+      goalSeen({
+        ...countRound(gainXp(current, score), correct === total),
+        bestStreak: Math.max(current.bestStreak, bestStreak),
+        reads: { ...current.reads, [id]: Math.max(current.reads?.[id] ?? 0, starsFor(correct, total)) },
+      }),
+    )
+  }
+
   return (
     <SaveWords profile={profile} onEdit={editProfile}>
     <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
@@ -257,6 +269,7 @@ export default function App() {
           onDictionary={() => setScreen({ name: 'dictionary' })}
           onLists={() => setScreen({ name: 'lists' })}
           onWords={() => startWords()}
+          onPassages={(kind) => setScreen({ name: 'passages', kind })}
           onQuickPenalty={() => startPenalty({ ...(profile.practice ?? DEFAULT_PRACTICE), topics: [] })}
           onSetup={() => setScreen({ name: 'setup' })}
           onAchievements={() => setScreen({ name: 'achievements' })}
@@ -271,6 +284,17 @@ export default function App() {
       {screen.name === 'achievements' && <Achievements profile={profile} onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'dictionary' && (
         <Dictionary onGrade={changeGrade} profile={profile} onUpdate={storeProfile} onBack={() => setScreen({ name: 'home' })} />
+      )}
+      {screen.name === 'passages' && (
+        <Passages
+          key={screen.kind}
+          kind={screen.kind}
+          profile={profile}
+          onFinish={finishPassage}
+          onLeave={(id, score) => editProfile((p) => ({ ...gainXp(p, score), reads: { ...p.reads, [id]: p.reads?.[id] ?? 0 } }))}
+          onGrade={changeGrade}
+          onHome={() => setScreen({ name: 'home' })}
+        />
       )}
       {screen.name === 'lists' && (
         <MyLists profile={profile} onUpdate={storeProfile} onBack={() => setScreen({ name: 'home' })} />

@@ -293,6 +293,8 @@ export const LESSONS: Record<string, Lesson> = {
       { label: 'חיובי', parts: ['נושא', 'was / were', 'V-ing'], ex: 'She was reading.' },
       { label: 'שלילי', parts: ['נושא', "wasn't / weren't", 'V-ing'], ex: "They weren't listening." },
       { label: 'שאלה', parts: ['Was / Were', 'נושא', 'V-ing', '?'], ex: 'Were you sleeping?' },
+      { label: 'תשובה קצרה', parts: ['Yes / No', 'נושא', "was / wasn't"], ex: "Yes, I was. / No, I wasn't." },
+      { label: 'שאלת מידע', parts: ['מילת שאלה', 'was / were', 'נושא', 'V-ing', '?'], ex: 'What were you doing?' },
     ],
     tables: [
       {
@@ -352,6 +354,8 @@ export const LESSONS: Record<string, Lesson> = {
       { label: 'השוואה, מילה ארוכה', parts: ['more', 'תואר', 'than'], ex: 'more beautiful than' },
       { label: 'הפלגה, מילה קצרה', parts: ['the', 'תואר + est'], ex: 'the fastest' },
       { label: 'הפלגה, מילה ארוכה', parts: ['the most', 'תואר'], ex: 'the most beautiful' },
+      { label: 'שווים', parts: ['as', 'תואר', 'as'], ex: 'as tall as' },
+      { label: 'לא שווים', parts: ['not as', 'תואר', 'as'], ex: "I'm not as tall as my brother." },
     ],
     tables: [
       {
@@ -430,6 +434,8 @@ export const LESSONS: Record<string, Lesson> = {
       { use: 'עצה: should', en: 'You should eat more vegetables.', he: 'כדאי לך לאכול יותר ירקות.' },
       { use: 'בקשה מנומסת: could', en: 'Could you open the window, please?', he: 'תוכל לפתוח את החלון, בבקשה?' },
       { use: 'הייתי רוצה: would like', en: "I'd like a glass of water, please.", he: 'הייתי רוצה כוס מים, בבקשה.' },
+      { use: 'הזמנה: Would you like', en: 'Would you like to come to my party?', he: 'תרצי לבוא למסיבה שלי?' },
+      { use: 'לבקש עצה: Should I', en: 'What should I do?', he: 'מה כדאי לי לעשות?' },
     ],
     build: [
       { label: 'חיובי', parts: ['נושא', 'מודאל', 'V1'], ex: 'You should rest.' },
@@ -549,6 +555,7 @@ export const LESSONS: Record<string, Lesson> = {
       { use: 'אזהרה', en: 'If you touch the stove, you will get burned.', he: 'אם תיגע בכיריים, תיכווה.' },
       { use: 'הבטחה', en: 'If you clean your room, I will take you to the movies.', he: 'אם תסדר את החדר, אקח אותך לסרט.' },
       { use: 'סדר הפוך, בלי פסיק', en: "We will be late if we don't hurry.", he: 'נאחר אם לא נמהר.' },
+      { use: 'הצעה מנומסת, עם can', en: 'If you like, I can help you.', he: 'אם תרצה, אני יכול לעזור לך.' },
     ],
     build: [
       { label: 'חלק התנאי', parts: ['If', 'נושא', 'V1 (הווה פשוט)'], ex: 'If you study,' },
@@ -574,6 +581,8 @@ export const LESSONS: Record<string, Lesson> = {
       { use: 'לאנשים ולחפצים: that', en: 'This is the phone that I want.', he: 'זה הטלפון שאני רוצה.' },
       { use: 'למקומות: where', en: 'This is the park where we play.', he: 'זה הפארק שבו אנחנו משחקים.' },
       { use: 'בעלות, "ש... שלו": whose', en: 'That is the boy whose sister is a singer.', he: 'זה הילד שאחותו זמרת.' },
+      { use: 'מידע נוסף, בין פסיקים', en: 'My aunt, who lives in Haifa, is a doctor.', he: 'הדודה שלי, שגרה בחיפה, היא רופאה.' },
+      { use: 'בלי מילת זיקה, כשיש נושא חדש', en: 'The movie we saw was great.', he: 'הסרט שראינו היה מצוין.' },
     ],
     build: [
       { label: 'אדם', parts: ['אדם', 'who / that', 'המשך המשפט'], ex: 'the man who lives next door' },
@@ -597,6 +606,8 @@ export const LESSONS: Record<string, Lesson> = {
       { bad: 'This is the house where I live in it.', good: 'This is the house where I live.', why: 'לא חוזרים על המקום: where כבר אומר "שבו".' },
       { bad: "The boy who's bike is red.", good: 'The boy whose bike is red.', why: "המילה who's = who is. לבעלות כותבים whose." },
       { bad: 'The girl who she sits next to me.', good: 'The girl who sits next to me.', why: 'אחרי who לא מוסיפים שוב she.' },
+      { bad: 'My car, that is old, still works.', good: 'My car, which is old, still works.', why: 'בין פסיקים לא משתמשים ב-that.' },
+      { bad: 'The book I read it was great.', good: 'The book I read was great.', why: 'לא מוסיפים it: הספר כבר הוזכר.' },
     ],
     remember: 'אדם = who, דבר = which, מקום = where, של מי = whose. ו-that מתאים גם לאנשים וגם לדברים!',
   },
@@ -650,12 +661,13 @@ export const LESSONS: Record<string, Lesson> = {
   },
 
   'passive-past': {
-    what: 'סביל בעבר ובעתיד בנוי בדיוק כמו סביל בהווה, רק משנים את be לזמן הנכון: was / were לעבר, ו-will be לעתיד.',
+    what: 'סביל בזמנים אחרים בנוי בדיוק כמו סביל בהווה, רק משנים את be לזמן הנכון: was / were לעבר, will be לעתיד, ו-has / have been להווה מושלם.',
     uses: [
       { use: 'לא יודעים מי עשה', en: 'My bike was stolen.', he: 'האופניים שלי נגנבו.' },
       { use: 'מתמקדים בתוצאה', en: 'The pyramids were built thousands of years ago.', he: 'הפירמידות נבנו לפני אלפי שנים.' },
       { use: 'משהו שייעשה בעתיד', en: 'The winners will be announced tomorrow.', he: 'הזוכים יוכרזו מחר.' },
       { use: 'רוצים לציין מי עשה, עם by', en: 'Matilda was written by Roald Dahl.', he: 'הספר "מטילדה" נכתב על ידי רואלד דאל.' },
+      { use: 'נעשה, ורואים את התוצאה עכשיו', en: 'Our school has been painted.', he: 'בית הספר שלנו נצבע.' },
     ],
     build: [
       { label: 'עבר', parts: ['נושא', 'was / were', 'V3'], ex: 'The window was broken.' },
@@ -664,6 +676,7 @@ export const LESSONS: Record<string, Lesson> = {
       { label: 'עתיד', parts: ['נושא', 'will be', 'V3'], ex: 'A new park will be built here.' },
       { label: 'עתיד, שלילי', parts: ['נושא', "won't be", 'V3'], ex: "The game won't be cancelled." },
       { label: 'מי עשה', parts: ['…', 'V3', 'by', 'מבצע'], ex: 'It was painted by Picasso.' },
+      { label: 'הווה מושלם', parts: ['נושא', 'has / have been', 'V3'], ex: 'The tickets have been sold.' },
     ],
     tables: [
       {
@@ -761,6 +774,8 @@ export const LESSONS: Record<string, Lesson> = {
       { use: 'בקשה', en: 'Can you help me, please?', he: 'אתה יכול לעזור לי, בבקשה?' },
       { use: 'רשות', en: 'Can I go out to play?', he: 'אפשר לצאת לשחק?' },
       { use: 'יכולת בעבר: could', en: 'When I was four, I could ride a bike.', he: 'כשהייתי בן ארבע, ידעתי לרכוב על אופניים.' },
+      { use: 'איסור', en: "You can't park here.", he: 'אסור לחנות כאן.' },
+      { use: 'הצעת עזרה', en: 'Can I carry that for you?', he: 'אפשר לסחוב את זה בשבילך?' },
     ],
     build: [
       { label: 'חיובי', parts: ['נושא', 'can', 'V1'], ex: 'She can dance.' },
@@ -913,6 +928,8 @@ export const LESSONS: Record<string, Lesson> = {
       { use: 'מי?', en: 'Who is your teacher?', he: 'מי המורה שלך?' },
       { use: 'למה?', en: 'Why are you sad?', he: 'למה אתה עצוב?' },
       { use: 'איך?', en: 'How do you get to school?', he: 'איך אתה מגיע לבית הספר?' },
+      { use: 'מי עשה? בלי did', en: 'Who broke the window?', he: 'מי שבר את החלון?' },
+      { use: 'מה קרה? בלי did', en: 'What happened?', he: 'מה קרה?' },
     ],
     build: [
       { label: 'עם am / is / are', parts: ['מילת שאלה', 'am / is / are', 'נושא', '?'], ex: 'Where is my phone?' },
@@ -942,6 +959,7 @@ export const LESSONS: Record<string, Lesson> = {
       { bad: 'What she likes?', good: 'What does she like?', why: 'עם she שואלים עם does, והפועל חוזר לבסיס.' },
       { bad: 'How old you are?', good: 'How old are you?', why: 'בשאלה are בא לפני הנושא.' },
       { bad: 'How many water do you drink?', good: 'How much water do you drink?', why: 'את water לא סופרים, ולכן How much.' },
+      { bad: 'Who did break the window?', good: 'Who broke the window?', why: 'כששואלים מי עשה, Who הוא הנושא, ולכן אין did.' },
     ],
     remember: 'הסדר: מילת שאלה + פועל עזר (do / does / did / is / are) + נושא + פועל. ועל Why עונים עם because.',
   },
@@ -1110,6 +1128,7 @@ export const LESSONS: Record<string, Lesson> = {
       { use: 'אחרי ש... (after)', en: 'After we ate dinner, we watched a movie.', he: 'אחרי שאכלנו ארוחת ערב, צפינו בסרט.' },
       { use: 'כאשר (when)', en: 'When I was a child, I lived in Eilat.', he: 'כשהייתי ילד, גרתי באילת.' },
       { use: 'עד ש... (until)', en: 'Wait here until I come back.', he: 'חכה כאן עד שאחזור.' },
+      { use: 'בזמן ש... (while)', en: 'I listened to music while I was running.', he: 'שמעתי מוזיקה בזמן שרצתי.' },
     ],
     build: [
       { label: 'מילת הזמן בהתחלה, עם פסיק', parts: ['When / Before / After', 'משפט 1,', 'משפט 2'], ex: 'After I finish my homework, I will call you.' },
@@ -1591,46 +1610,26 @@ export const LESSONS: Record<string, Lesson> = {
   },
 
   'modals-advanced': {
-    what: 'מלבד can, must ו-should יש עוד פעלים מודאליים. הם מדברים על אפשרות, על יכולת בזמנים שבהם אין can, על עצה, ועל מה שמצופה מאיתנו. אחרי כולם בא פועל בסיסי.',
+    what: 'may ו-might פירושם "אולי": משהו שיכול להיות, אבל לא בטוחים בו. ב-may משתמשים גם כדי לבקש רשות בנימוס.',
     uses: [
-      { use: 'אפשרות: אולי', en: 'Take an umbrella. It might rain later.', he: 'כדאי לקחת מטרייה. אולי ירד גשם אחר כך.' },
-      { use: 'יכולת בעתיד', en: "I won't be able to play next week.", he: 'לא אוכל לשחק בשבוע הבא.' },
-      { use: 'הצלחה במקרה מסוים בעבר', en: 'After many tries, he was able to open the box.', he: 'אחרי הרבה ניסיונות הוא הצליח לפתוח את הקופסה.' },
-      { use: 'כדאי, כמו should', en: 'You ought to see a doctor.', he: 'כדאי לך ללכת לרופא.' },
-      { use: 'מצופה מאיתנו', en: 'We were supposed to be in class at 8:00.', he: 'היינו אמורים להיות בכיתה בשעה שמונה.' },
-      { use: 'חובה בעבר', en: 'Yesterday I had to stay home because I was sick.', he: 'אתמול הייתי חייב להישאר בבית כי הייתי חולה.' },
+      { use: 'אולי יקרה', en: 'It might rain later.', he: 'אולי ירד גשם אחר כך.' },
+      { use: 'אולי זה נכון עכשיו', en: 'She may be at home.', he: 'אולי היא בבית.' },
+      { use: 'אולי לא', en: 'I might not come.', he: 'אולי לא אבוא.' },
+      { use: 'בקשת רשות מנומסת', en: 'May I come in?', he: 'אפשר להיכנס?' },
     ],
     build: [
-      { label: 'חיובי: אולי', parts: ['נושא', 'may / might', 'V1'], ex: 'She might come to the party.' },
-      { label: 'שלילי: אולי לא', parts: ['נושא', 'might not', 'V1'], ex: 'She might not come.' },
-      { label: 'יכולת', parts: ['נושא', 'be able to', 'V1'], ex: 'I will be able to help you tomorrow.' },
-      { label: 'כדאי', parts: ['נושא', 'ought to', 'V1'], ex: 'You ought to rest.' },
-      { label: 'אמור', parts: ['נושא', 'am / is / are', 'supposed to', 'V1'], ex: 'You are supposed to wear a uniform.' },
-      { label: 'חובה בעבר', parts: ['נושא', 'had to', 'V1'], ex: 'We had to leave early.' },
-      { label: 'שאלה', parts: ['Will', 'נושא', 'be able to', 'V1', '?'], ex: 'Will you be able to come?' },
+      { label: 'חיובי', parts: ['נושא', 'may / might', 'V1'], ex: 'She might come.' },
+      { label: 'שלילי', parts: ['נושא', 'might not', 'V1'], ex: 'She might not come.' },
+      { label: 'רשות', parts: ['May I', 'V1', '?'], ex: 'May I ask a question?' },
     ],
-    tables: [
-      {
-        title: 'איזו מילה מתאימה?',
-        head: ['משמעות', 'הצורה', 'דוגמה'],
-        rows: [
-          ['אולי', 'may / might', 'It may be true.'],
-          ['יכול, גם בעתיד ובעבר', 'be able to', 'She will be able to come.'],
-          ['כדאי', 'ought to', 'You ought to study.'],
-          ['אמור, מצופה', 'be supposed to', 'I am supposed to call her.'],
-          ['הייתי חייב', 'had to', 'I had to wait.'],
-        ],
-      },
-    ],
-    signals: ['may', 'might', 'be able to', 'ought to', 'supposed to', 'had to'],
+    signals: ['may', 'might', 'maybe', 'perhaps', 'I\'m not sure'],
     mistakes: [
-      { bad: 'It might to rain later.', good: 'It might rain later.', why: 'אחרי might ו-may אין to.' },
-      { bad: "I won't can come tomorrow.", good: "I won't be able to come tomorrow.", why: 'אחרי will אי אפשר לשים can. אומרים be able to.' },
-      { bad: 'You ought see a doctor.', good: 'You ought to see a doctor.', why: 'אחרי ought חייבים to. זה שונה מ-should, שבא בלי to.' },
-      { bad: 'We supposed to be here at 8.', good: 'We are supposed to be here at 8.', why: 'לפני supposed to צריך am, is או are. בעבר: was או were.' },
-      { bad: 'Yesterday I must stay home.', good: 'Yesterday I had to stay home.', why: 'למילה must אין עבר. על חובה בעבר אומרים had to.' },
+      { bad: 'It might to rain.', good: 'It might rain.', why: 'אחרי may ו-might אין to.' },
+      { bad: 'She might comes.', good: 'She might come.', why: 'אחרי might הפועל בלי s.' },
+      { bad: 'She maybe at home.', good: 'She may be at home.', why: 'אחרי הנושא: may be, בשתי מילים.' },
+      { bad: 'I don\'t might come.', good: 'I might not come.', why: 'בשלילה not בא אחרי might.' },
     ],
-    remember: 'אולי = may או might, בלי to. כשאי אפשר להשתמש ב-can אומרים be able to. כדאי עם to = ought to. אמור = be supposed to. חייב בעבר = had to.',
+    remember: 'אולי = may או might, ואחריהם פועל בסיסי. Maybe במילה אחת בא רק בתחילת המשפט.',
   },
 
   'modal-perfects': {
@@ -1672,5 +1671,548 @@ export const LESSONS: Record<string, Lesson> = {
     ],
     remember: 'הנוסחה תמיד: מודאל + have + V3. היה צריך = should have. בטוח = must have. אולי = might have. לא ייתכן = can\'t have.',
   },
+  'plurals': {
+    what: 'כשיש יותר מדבר אחד, משנים את שם העצם לרבים. בדרך כלל פשוט מוסיפים s, אבל יש כמה כללי כתיב ומילים חריגות.',
+    uses: [
+      { use: 'רוב המילים: s', en: 'I have two cats.', he: 'יש לי שני חתולים.' },
+      { use: 'אחרי s, x, ch, sh באה es', en: 'There are three boxes here.', he: 'יש כאן שלוש קופסאות.' },
+      { use: 'מילים חריגות', en: 'The children are outside.', he: 'הילדים בחוץ.' },
+      { use: 'מילים שלא משתנות', en: 'We saw ten sheep.', he: 'ראינו עשר כבשים.' },
+    ],
+    build: [
+      { label: 'רגיל', parts: ['שם עצם', 's'], ex: 'book – books' },
+      { label: 'אחרי s / x / ch / sh', parts: ['שם עצם', 'es'], ex: 'bus – buses' },
+    ],
+    tables: [
+      {
+        head: ['יחיד', 'רבים', 'פירוש'],
+        rows: [
+          ['child', 'children', 'ילדים'],
+          ['man', 'men', 'גברים'],
+          ['woman', 'women', 'נשים'],
+          ['person', 'people', 'אנשים'],
+          ['foot', 'feet', 'כפות רגליים'],
+          ['tooth', 'teeth', 'שיניים'],
+          ['mouse', 'mice', 'עכברים'],
+          ['sheep', 'sheep', 'כבשים'],
+        ],
+      },
+    ],
+    spelling: [
+      { rule: 'עיצור + y: ה-y הופכת ל-ies', ex: 'baby – babies, city – cities' },
+      { rule: 'תנועה + y: רק s', ex: 'boy – boys, key – keys' },
+      { rule: 'f או fe הופכות לעיתים ל-ves', ex: 'knife – knives, leaf – leaves' },
+      { rule: 'כמה מילים עם o מקבלות es', ex: 'tomato – tomatoes, potato – potatoes' },
+    ],
+    mistakes: [
+      { bad: 'I have two childs.', good: 'I have two children.', why: 'המילה child חריגה: children.' },
+      { bad: 'I have two dog\'s.', good: 'I have two dogs.', why: 'ברבים אין גרש. גרש מראה שייכות.' },
+      { bad: 'three babys', good: 'three babies', why: 'לפני ה-y יש עיצור, ולכן ies.' },
+      { bad: 'The people is here.', good: 'The people are here.', why: 'המילה people היא ברבים, ולכן are.' },
+    ],
+    remember: 'בדרך כלל s. אחרי s, x, ch, sh באה es. עיצור ו-y הופכים ל-ies. ואת החריגות, כמו children, men ו-feet, פשוט זוכרים!',
+  },
+  'imperatives': {
+    what: 'ציווי הוא משפט שאומר למישהו מה לעשות: הוראה, בקשה או אזהרה. באנגלית הוא מתחיל ישר בפועל, בלי you. עם Let\'s מציעים לעשות משהו ביחד.',
+    uses: [
+      { use: 'הוראות דרך', en: 'Turn left at the corner.', he: 'פנו שמאלה בפינה.' },
+      { use: 'בקשה', en: 'Please close the door.', he: 'סגור את הדלת, בבקשה.' },
+      { use: 'איסור או אזהרה: Don\'t', en: 'Don\'t touch that!', he: 'אל תיגע בזה!' },
+      { use: 'הצעה לעשות ביחד: Let\'s', en: 'Let\'s play outside.', he: 'בואו נשחק בחוץ.' },
+    ],
+    build: [
+      { label: 'חיובי', parts: ['V1', 'המשך המשפט'], ex: 'Open your book.' },
+      { label: 'שלילי', parts: ['Don\'t', 'V1'], ex: 'Don\'t run.' },
+      { label: 'הצעה', parts: ['Let\'s', 'V1'], ex: 'Let\'s go home.' },
+      { label: 'הצעה לא לעשות', parts: ['Let\'s not', 'V1'], ex: 'Let\'s not wait.' },
+    ],
+    signals: ['turn left', 'turn right', 'go straight', 'cross the road', 'stop', 'don\'t', 'let\'s'],
+    signalsTitle: 'מילים שימושיות',
+    mistakes: [
+      { bad: 'You open the door, please.', good: 'Open the door, please.', why: 'בציווי לא אומרים את הנושא you.' },
+      { bad: 'Dan, opens the door.', good: 'Dan, open the door.', why: 'הפועל בצורת הבסיס גם כשפונים לאדם אחד.' },
+      { bad: 'Let\'s to go.', good: 'Let\'s go.', why: 'אחרי Let\'s אין to.' },
+      { bad: 'Not touch it!', good: 'Don\'t touch it!', why: 'בשלילה תמיד Don\'t.' },
+    ],
+    remember: 'ציווי = פועל בסיסי בהתחלה, בלי you. לא לעשות = Don\'t. ביחד = Let\'s.',
+  },
+  'sequencing': {
+    what: 'מילות סדר מראות מה קורה קודם, מה אחר כך ומה בסוף. הן עוזרות לספר סיפור ולתת הוראות, למשל מתכון.',
+    uses: [
+      { use: 'קודם: First', en: 'First, wash your hands.', he: 'קודם כול, שטפו ידיים.' },
+      { use: 'אחר כך: Then', en: 'Then, cut the vegetables.', he: 'אחר כך חתכו את הירקות.' },
+      { use: 'אחרי זה: After that', en: 'After that, add some salt.', he: 'אחרי זה הוסיפו קצת מלח.' },
+      { use: 'לבסוף: Finally', en: 'Finally, serve the salad.', he: 'לבסוף הגישו את הסלט.' },
+    ],
+    build: [
+      { label: 'בתחילת המשפט, ואז פסיק', parts: ['First / Then / After that / Finally', 'משפט'], ex: 'After that, we went home.' },
+    ],
+    signals: ['first', 'first of all', 'then', 'after that', 'next', 'finally'],
+    mistakes: [
+      { bad: 'First we ate, than we left.', good: 'First we ate, then we left.', why: 'המילה then היא "אחר כך". than היא להשוואה.' },
+      { bad: 'After, we went home.', good: 'After that, we went home.', why: 'בתחילת משפט אומרים After that.' },
+      { bad: 'At finally, we won.', good: 'Finally, we won.', why: 'המילה Finally באה לבד.' },
+    ],
+    remember: 'First, Then, After that, Finally: ארבע מילים שמסדרות כל סיפור. ו-then עם e הוא זמן!',
+  },
+  'describing-nouns': {
+    what: 'באנגלית כל מה שמתאר בא לפני שם העצם: גם תארים (a red bus) וגם שמות עצם אחרים (a bus stop). זה הפוך מעברית!',
+    uses: [
+      { use: 'שם תואר לפני שם עצם', en: 'She has big eyes.', he: 'יש לה עיניים גדולות.' },
+      { use: 'שם עצם שמתאר שם עצם', en: 'We are at the bus stop.', he: 'אנחנו בתחנת האוטובוס.' },
+      { use: 'כמה תארים יחד', en: 'I saw a big black dog.', he: 'ראיתי כלב שחור גדול.' },
+      { use: 'דעה באה ראשונה', en: 'It is a beautiful old house.', he: 'זה בית ישן ויפה.' },
+    ],
+    build: [
+      { label: 'תואר', parts: ['תואר', 'שם עצם'], ex: 'a new phone' },
+      { label: 'שני שמות עצם', parts: ['שם עצם מתאר', 'שם עצם'], ex: 'a chocolate cake' },
+      { label: 'כמה תארים', parts: ['דעה', 'גודל', 'גיל', 'צבע', 'שם עצם'], ex: 'a nice small red car' },
+    ],
+    tables: [
+      {
+        head: ['סוג', 'דוגמאות'],
+        rows: [
+          ['דעה', 'nice, beautiful, strange'],
+          ['גודל', 'big, small, long'],
+          ['גיל', 'new, old, young'],
+          ['צבע', 'red, black, white'],
+        ],
+      },
+    ],
+    mistakes: [
+      { bad: 'a stop bus', good: 'a bus stop', why: 'המתאר בא לפני: תחנה של אוטובוס = bus stop.' },
+      { bad: 'a shoes shop', good: 'a shoe shop', why: 'שם העצם שמתאר נשאר ביחיד.' },
+      { bad: 'bigs eyes', good: 'big eyes', why: 'שם תואר לא מקבל s.' },
+      { bad: 'a black big dog', good: 'a big black dog', why: 'גודל בא לפני צבע.' },
+    ],
+    remember: 'המתאר תמיד לפני, והדבר עצמו בסוף. הסדר: דעה, גודל, גיל, צבע.',
+  },
+  'zero-article': {
+    what: 'לפעמים לא שמים שום תווית לפני שם העצם: לא a, לא an ולא the. זה קורה בעיקר כשמדברים על משהו באופן כללי, ולא על דבר מסוים.',
+    uses: [
+      { use: 'דבר שלא סופרים, באופן כללי', en: 'Sugar is bad for your teeth.', he: 'סוכר מזיק לשיניים.' },
+      { use: 'כל הסוג, ברבים', en: 'Dogs are friendly.', he: 'כלבים הם ידידותיים.' },
+      { use: 'ארוחות, ספורט ושפות', en: 'I play tennis after lunch.', he: 'אני משחק טניס אחרי ארוחת הצהריים.' },
+      { use: 'ביטויים קבועים', en: 'I go to school by bus.', he: 'אני נוסע לבית הספר באוטובוס.' },
+      { use: 'רוב המדינות והערים', en: 'Israel is a small country.', he: 'ישראל היא מדינה קטנה.' },
+    ],
+    build: [
+      { label: 'כללי, לא סופרים', parts: ['שם עצם'], ex: 'Water is important.' },
+      { label: 'כללי, סופרים', parts: ['שם עצם + s'], ex: 'Books are fun.' },
+      { label: 'מסוים', parts: ['the', 'שם עצם'], ex: 'The books in my bag are heavy.' },
+    ],
+    mistakes: [
+      { bad: 'The dogs are friendly animals.', good: 'Dogs are friendly animals.', why: 'מדובר בכל הכלבים, ולכן בלי the.' },
+      { bad: 'I play the football.', good: 'I play football.', why: 'לפני ספורט אין the.' },
+      { bad: 'I go to the bed at ten.', good: 'I go to bed at ten.', why: 'הביטוי הקבוע הוא go to bed.' },
+      { bad: 'She is teacher.', good: 'She is a teacher.', why: 'דבר אחד שסופרים לא עומד לבד: צריך a.' },
+    ],
+    remember: 'בעברית אומרים "הסוכר לא בריא", אבל באנגלית: Sugar is bad for you. כללי = בלי the, מסוים = עם the.',
+  },
+  'containers': {
+    what: 'מים, לחם או חלב לא סופרים באנגלית. כדי לומר כמה יש, משתמשים בכלי או ביחידה: בקבוק של, פרוסה של, חתיכה של.',
+    uses: [
+      { use: 'כלי', en: 'a bottle of water', he: 'בקבוק מים' },
+      { use: 'יחידה', en: 'a slice of bread', he: 'פרוסת לחם' },
+      { use: 'כמה כלים', en: 'two cups of coffee', he: 'שתי כוסות קפה' },
+      { use: 'קצת: a little / a bit of', en: 'I need a little help.', he: 'אני צריכה קצת עזרה.' },
+    ],
+    build: [
+      { label: 'אחד', parts: ['a', 'כלי', 'of', 'שם עצם'], ex: 'a glass of juice' },
+      { label: 'כמה', parts: ['מספר', 'כלי + s', 'of', 'שם עצם'], ex: 'three bags of rice' },
+      { label: 'שאלה', parts: ['How many', 'כלי + s', 'of', 'שם עצם', '?'], ex: 'How many bottles of water?' },
+    ],
+    tables: [
+      {
+        head: ['כלי או יחידה', 'עם מה?'],
+        rows: [
+          ['a loaf / a slice', 'bread'],
+          ['a cup', 'tea, coffee'],
+          ['a glass', 'water, juice'],
+          ['a bowl', 'soup, rice'],
+          ['a bar', 'chocolate'],
+          ['a jar', 'honey, jam'],
+          ['a piece', 'paper, cake, advice'],
+          ['a pair', 'shoes, socks'],
+        ],
+      },
+    ],
+    mistakes: [
+      { bad: 'two waters bottles', good: 'two bottles of water', why: 'קודם הכלי, אחר כך of, ואז מה שבתוכו.' },
+      { bad: 'two bottles of waters', good: 'two bottles of water', why: 'ה-s על הכלי, לא על המים.' },
+      { bad: 'a bottle water', good: 'a bottle of water', why: 'לא שוכחים of.' },
+      { bad: 'a few milk', good: 'a little milk', why: 'עם דברים שלא סופרים: a little.' },
+    ],
+    remember: 'סופרים את הכלי, לא את מה שבתוכו: two bottles of water.',
+  },
+  'semi-modals': {
+    what: 'סמי-מודאלים הם ביטויים שמתנהגים כמעט כמו must, can ו-should: גם הם מוסיפים חובה, יכולת או עצה. ההבדל: ברובם יש to, ורבים מהם משתנים לפי הגוף והזמן.',
+    uses: [
+      { use: 'חובה: have to', en: 'She has to wear a uniform.', he: 'היא חייבת ללבוש תלבושת אחידה.' },
+      { use: 'חובה בעבר: had to', en: 'I had to stay home.', he: 'הייתי חייב להישאר בבית.' },
+      { use: 'צורך: need to', en: 'I need to drink water.', he: 'אני צריכה לשתות מים.' },
+      { use: 'יכולת בכל זמן: be able to', en: 'I won\'t be able to come.', he: 'לא אוכל לבוא.' },
+      { use: 'כדאי: ought to', en: 'You ought to see a doctor.', he: 'כדאי לך ללכת לרופא.' },
+      { use: 'מוטב: had better', en: 'You\'d better hurry.', he: 'כדאי מאוד שתמהר.' },
+      { use: 'אמור: be supposed to', en: 'We were supposed to meet at 8.', he: 'היינו אמורים להיפגש בשמונה.' },
+      { use: 'היה פעם: used to', en: 'I used to live in Haifa.', he: 'פעם גרתי בחיפה.' },
+    ],
+    build: [
+      { label: 'חיובי', parts: ['נושא', 'have to / has to', 'V1'], ex: 'He has to go.' },
+      { label: 'שלילי', parts: ['נושא', 'don\'t / doesn\'t have to', 'V1'], ex: 'You don\'t have to pay.' },
+      { label: 'שאלה', parts: ['Do / Does', 'נושא', 'have to', 'V1', '?'], ex: 'Do you have to leave?' },
+      { label: 'עתיד', parts: ['נושא', 'will have to', 'V1'], ex: 'We will have to wait.' },
+      { label: 'יכולת', parts: ['נושא', 'be able to', 'V1'], ex: 'She was able to win.' },
+      { label: 'בלי to', parts: ['נושא', 'had better', 'V1'], ex: 'You had better go.' },
+    ],
+    tables: [
+      {
+        head: ['מודאל', 'סמי-מודאל', 'משמעות'],
+        rows: [
+          ['must', 'have to', 'חייב'],
+          ['can', 'be able to', 'יכול'],
+          ['should', 'ought to', 'כדאי'],
+          ['should', 'had better', 'מוטב, עצה חזקה'],
+          ['—', 'need to', 'צריך'],
+          ['—', 'be supposed to', 'אמור'],
+          ['—', 'used to', 'היה פעם'],
+        ],
+      },
+    ],
+    signals: ['have to', 'need to', 'be able to', 'ought to', 'had better', 'be supposed to', 'used to'],
+    signalsTitle: 'כל הסמי-מודאלים',
+    mistakes: [
+      { bad: 'She have to go.', good: 'She has to go.', why: 'עם he / she / it אומרים has to.' },
+      { bad: 'Yesterday I must stay home.', good: 'Yesterday I had to stay home.', why: 'ל-must אין עבר. אומרים had to.' },
+      { bad: 'I won\'t can come.', good: 'I won\'t be able to come.', why: 'אחרי will אי אפשר לשים can.' },
+      { bad: 'You ought see a doctor.', good: 'You ought to see a doctor.', why: 'אחרי ought חייבים to.' },
+      { bad: 'You had better to go.', good: 'You had better go.', why: 'דווקא אחרי had better אין to.' },
+      { bad: 'We supposed to be here.', good: 'We are supposed to be here.', why: 'לפני supposed to צריך am, is או are.' },
+    ],
+    remember: 'כמעט כולם עם to, חוץ מ-had better. חובה בעבר = had to, יכולת בעתיד = will be able to.',
+  },
+  'contrast': {
+    what: 'although ו-even though פירושם "למרות ש...". הם מחברים שני דברים שלא מצפים שיקרו יחד.',
+    uses: [
+      { use: 'הפתעה: although', en: 'Although it was raining, we played outside.', he: 'למרות שירד גשם, שיחקנו בחוץ.' },
+      { use: 'הפתעה חזקה: even though', en: 'She finished the race even though she was tired.', he: 'היא סיימה את המרוץ אף על פי שהייתה עייפה.' },
+      { use: 'ניגוד פשוט: but', en: 'It was raining, but we played outside.', he: 'ירד גשם, אבל שיחקנו בחוץ.' },
+    ],
+    build: [
+      { label: 'בהתחלה, עם פסיק באמצע', parts: ['Although', 'משפט', ',', 'משפט'], ex: 'Although he was ill, he came.' },
+      { label: 'באמצע', parts: ['משפט', 'although', 'משפט'], ex: 'He came although he was ill.' },
+    ],
+    mistakes: [
+      { bad: 'Although it rained, but we played.', good: 'Although it rained, we played.', why: 'בוחרים although או but, לא את שניהם.' },
+      { bad: 'Even it rained, we played.', good: 'Even though it rained, we played.', why: 'הביטוי המלא הוא even though.' },
+      { bad: 'Despite it rained, we played.', good: 'Although it rained, we played.', why: 'אחרי despite בא שם עצם. לפני משפט שלם: although.' },
+    ],
+    remember: 'although + משפט שלם, ובלי but. סיבה רגילה, בלי הפתעה? because.',
+  },
+  'purpose': {
+    what: 'כך מסבירים למה עושים משהו, ומה יצא מזה: מטרה (כדי), סיבה (בגלל) ותוצאה (כל כך... עד ש...).',
+    uses: [
+      { use: 'כדי ש... (משפט שלם)', en: 'I left early so that I could rest.', he: 'יצאתי מוקדם כדי שאוכל לנוח.' },
+      { use: 'כדי ל... (פועל)', en: 'She studies in order to pass the test.', he: 'היא לומדת כדי לעבור את המבחן.' },
+      { use: 'בגלל (שם עצם)', en: 'The game was cancelled because of the rain.', he: 'המשחק בוטל בגלל הגשם.' },
+      { use: 'כל כך... עד ש...', en: 'He was so tired that he fell asleep.', he: 'הוא היה כל כך עייף עד שנרדם.' },
+      { use: 'יותר מדי / מספיק', en: 'He is too young to drive.', he: 'הוא צעיר מכדי לנהוג.' },
+    ],
+    build: [
+      { label: 'מטרה עם משפט', parts: ['so that', 'נושא', 'can / could', 'V1'], ex: 'so that we could see' },
+      { label: 'מטרה עם פועל', parts: ['in order to', 'V1'], ex: 'in order to win' },
+      { label: 'תוצאה עם תואר', parts: ['so', 'תואר', 'that'], ex: 'so cold that the lake froze' },
+      { label: 'תוצאה עם שם עצם', parts: ['such a', 'תואר', 'שם עצם', 'that'], ex: 'such a nice day that we went out' },
+      { label: 'מספיק', parts: ['תואר', 'enough', 'to', 'V1'], ex: 'old enough to drive' },
+    ],
+    mistakes: [
+      { bad: 'I went to the shop for buy milk.', good: 'I went to the shop to buy milk.', why: 'מטרה עם פועל: to, לא for.' },
+      { bad: 'It was so nice day.', good: 'It was such a nice day.', why: 'כשיש שם עצם: such a.' },
+      { bad: 'We were late because of it rained.', good: 'We were late because it rained.', why: 'לפני משפט שלם: because. לפני שם עצם: because of.' },
+      { bad: 'He is enough old.', good: 'He is old enough.', why: 'המילה enough באה אחרי התואר.' },
+    ],
+    remember: 'so that + משפט, in order to + פועל, because of + שם עצם. so + תואר, such a + תואר + שם עצם.',
+  },
+  'linking-words': {
+    what: 'מילות קישור מראות לקורא איך משפט מתחבר למשפט שלפניו. בחיבור לבגרות הן הופכות רשימת משפטים לטקסט מסודר.',
+    uses: [
+      { use: 'ניגוד: However', en: 'The plan is good. However, it costs too much.', he: 'התוכנית טובה. עם זאת, היא יקרה מדי.' },
+      { use: 'תוצאה: Therefore', en: 'The road is closed. Therefore, we must turn back.', he: 'הכביש סגור. לכן עלינו לחזור.' },
+      { use: 'הוספה: Moreover', en: 'Sport keeps you healthy. Moreover, it helps you sleep.', he: 'ספורט שומר על הבריאות. יתרה מזאת, הוא עוזר לישון.' },
+      { use: 'סיום: In conclusion', en: 'In conclusion, everyone should exercise.', he: 'לסיכום, כולם צריכים להתעמל.' },
+      { use: 'למרות + שם עצם: Despite', en: 'Despite the rain, the match continued.', he: 'למרות הגשם, המשחק נמשך.' },
+    ],
+    build: [
+      { label: 'בתחילת משפט חדש', parts: ['מילת קישור', ',', 'משפט'], ex: 'However, it is noisy.' },
+      { label: 'למרות', parts: ['Despite / In spite of', 'שם עצם', ',', 'משפט'], ex: 'In spite of the noise, he slept.' },
+    ],
+    tables: [
+      {
+        head: ['מה רוצים לומר?', 'מילות קישור'],
+        rows: [
+          ['להוסיף', 'Moreover, In addition, Also'],
+          ['ניגוד', 'However, On the other hand'],
+          ['תוצאה', 'Therefore, As a result'],
+          ['דוגמה', 'For example, For instance'],
+          ['לסיים', 'In conclusion, To sum up'],
+        ],
+      },
+    ],
+    mistakes: [
+      { bad: 'Despite of the rain, we played.', good: 'Despite the rain, we played.', why: 'אומרים Despite, או In spite of.' },
+      { bad: 'Although the rain, we played.', good: 'Despite the rain, we played.', why: 'לפני שם עצם: Despite. לפני משפט שלם: Although.' },
+      { bad: 'It is cheap, however it is good.', good: 'It is cheap. However, it is good.', why: 'המילה However פותחת משפט חדש, ואחריה פסיק.' },
+    ],
+    remember: 'מילת הקישור פותחת משפט, ואחריה פסיק. בחיבור: דעה, נימוק, דוגמה, ניגוד, סיכום.',
+  },
+  'paired-connectors': {
+    what: 'אלה מילות קישור שבאות בזוגות. אם מתחילים בראשונה, חייבים להמשיך עם בת הזוג שלה.',
+    uses: [
+      { use: 'גם וגם', en: 'She speaks both English and French.', he: 'היא מדברת גם אנגלית וגם צרפתית.' },
+      { use: 'או או', en: 'You can have either tea or coffee.', he: 'אפשר לקבל תה או קפה.' },
+      { use: 'לא ולא', en: 'Neither Dan nor Tom came.', he: 'לא דן ולא תום באו.' },
+      { use: 'לא רק, אלא גם', en: 'He is not only smart but also funny.', he: 'הוא לא רק חכם, אלא גם מצחיק.' },
+    ],
+    build: [
+      { label: 'גם וגם', parts: ['both', 'שם עצם', 'and', 'שם עצם'], ex: 'both cats and dogs' },
+      { label: 'או או', parts: ['either', 'שם עצם', 'or', 'שם עצם'], ex: 'either today or tomorrow' },
+      { label: 'לא ולא', parts: ['neither', 'שם עצם', 'nor', 'שם עצם'], ex: 'neither meat nor fish' },
+      { label: 'לא רק', parts: ['not only', 'תואר', 'but also', 'תואר'], ex: 'not only cheap but also good' },
+    ],
+    mistakes: [
+      { bad: 'Neither Dan nor Tom didn\'t come.', good: 'Neither Dan nor Tom came.', why: 'המילה neither כבר שלילית.' },
+      { bad: 'Neither tea or coffee.', good: 'Neither tea nor coffee.', why: 'בת הזוג של neither היא nor.' },
+      { bad: 'Both Dan and Tom is here.', good: 'Both Dan and Tom are here.', why: 'שניים יחד: פועל ברבים.' },
+    ],
+    remember: 'both – and, either – or, neither – nor, not only – but also.',
+  },
+  'future-continuous': {
+    what: 'עתיד מתמשך מתאר פעולה שתהיה באמצע ברגע מסוים בעתיד. כמו לדמיין צילום של עצמך מחר בשמונה.',
+    uses: [
+      { use: 'באמצע פעולה בעתיד', en: 'This time tomorrow I will be flying to London.', he: 'מחר בשעה הזאת אהיה בטיסה ללונדון.' },
+      { use: 'שאלה מנומסת על תוכניות', en: 'Will you be using the computer tonight?', he: 'תשתמשו במחשב הערב?' },
+      { use: 'לא יהיה עסוק בזה', en: 'I won\'t be working tonight.', he: 'לא אעבוד הערב.' },
+    ],
+    build: [
+      { label: 'חיובי', parts: ['נושא', 'will be', 'V-ing'], ex: 'She will be sleeping.' },
+      { label: 'שלילי', parts: ['נושא', 'won\'t be', 'V-ing'], ex: 'We won\'t be playing.' },
+      { label: 'שאלה', parts: ['Will', 'נושא', 'be', 'V-ing', '?'], ex: 'Will you be driving?' },
+    ],
+    signals: ['this time tomorrow', 'at eight tonight', 'all day tomorrow', 'this time next week'],
+    mistakes: [
+      { bad: 'I will flying tomorrow.', good: 'I will be flying tomorrow.', why: 'בין will לבין ing חייבים be.' },
+      { bad: 'I will be fly.', good: 'I will be flying.', why: 'אחרי will be בא פועל עם ing.' },
+      { bad: 'While I will be cooking, you can rest.', good: 'While I am cooking, you can rest.', why: 'אחרי while לא שמים will.' },
+    ],
+    remember: 'will + be + ing. מחר בשעה הזאת אני אהיה באמצע משהו.',
+  },
+  'if-more': {
+    what: 'מלבד if יש עוד מילים שפותחות תנאי. אחרי כולן מדברים על העתיד בהווה פשוט, בלי will.',
+    uses: [
+      { use: 'אלא אם כן: unless', en: 'You will be late unless you hurry.', he: 'תאחר, אלא אם כן תמהר.' },
+      { use: 'בתנאי ש: as long as', en: 'You can borrow it as long as you give it back.', he: 'אפשר לשאול אותו, בתנאי שתחזיר.' },
+      { use: 'למקרה ש: in case', en: 'Take an umbrella in case it rains.', he: 'קח מטרייה למקרה שירד גשם.' },
+      { use: 'תוצאה עם מודאל', en: 'If it rains, we might stay inside.', he: 'אם ירד גשם, אולי נישאר בפנים.' },
+      { use: 'ברגע ש: as soon as', en: 'I will call you as soon as I arrive.', he: 'אתקשר אליך ברגע שאגיע.' },
+    ],
+    build: [
+      { label: 'עם unless', parts: ['נושא', 'will', 'V1', 'unless', 'נושא', 'V1'], ex: 'I will go unless it rains.' },
+      { label: 'עם מודאל', parts: ['If', 'נושא', 'V1', ',', 'נושא', 'can / might / should', 'V1'], ex: 'If you finish, you can go.' },
+    ],
+    mistakes: [
+      { bad: 'Unless you don\'t hurry, you will be late.', good: 'Unless you hurry, you will be late.', why: 'המילה unless כבר שלילית.' },
+      { bad: 'I will call when I will arrive.', good: 'I will call when I arrive.', why: 'אחרי when, until ו-as soon as אין will.' },
+      { bad: 'Take a coat in case of it rains.', good: 'Take a coat in case it rains.', why: 'לפני משפט שלם: in case. לפני שם עצם: in case of.' },
+    ],
+    remember: 'unless = if not. אחרי מילת התנאי או הזמן: הווה, בלי will.',
+  },
+  'comparing-more': {
+    what: 'דרכים עשירות יותר להשוות: הכי טוב שאי פעם ראיתי, במקום, מעדיף, וככל ש... כך...',
+    uses: [
+      { use: 'הכי ... שאי פעם', en: 'This is the best book I have ever read.', he: 'זה הספר הכי טוב שקראתי אי פעם.' },
+      { use: 'במקום: rather than', en: 'He walked rather than taking the bus.', he: 'הוא הלך ברגל במקום לנסוע באוטובוס.' },
+      { use: 'מעדיף: would rather', en: 'I\'d rather stay at home.', he: 'אני מעדיף להישאר בבית.' },
+      { use: 'ככל ש... כך...', en: 'The more you practice, the better you get.', he: 'ככל שמתאמנים יותר, משתפרים יותר.' },
+      { use: 'הרבה יותר: much', en: 'This phone is much better.', he: 'הטלפון הזה הרבה יותר טוב.' },
+    ],
+    build: [
+      { label: 'אי פעם', parts: ['the', 'תואר ', ' est', 'שם עצם', 'נושא', 'have ever', 'V3'], ex: 'the funniest film I have ever seen' },
+      { label: 'מעדיף', parts: ['נושא', 'would rather', 'V1'], ex: 'I\'d rather read.' },
+      { label: 'ככל ש', parts: ['The', 'השוואה', '…,', 'the', 'השוואה'], ex: 'The sooner, the better.' },
+    ],
+    mistakes: [
+      { bad: 'I\'d rather to stay.', good: 'I\'d rather stay.', why: 'אחרי would rather אין to.' },
+      { bad: 'I prefer tea than coffee.', good: 'I prefer tea to coffee.', why: 'אחרי prefer משווים עם to.' },
+      { bad: 'It is very better.', good: 'It is much better.', why: 'מחזקים השוואה עם much, לא עם very.' },
+      { bad: 'the best film I ever have seen', good: 'the best film I have ever seen', why: 'המילה ever באה בין have ל-V3.' },
+    ],
+    remember: 'would rather + פועל בלי to. prefer … to …. ולחיזוק השוואה: much.',
+  },
+  'deduction': {
+    what: 'לפעמים לא יודעים בוודאות, אבל מסיקים לפי סימנים. המודאל מראה עד כמה בטוחים.',
+    uses: [
+      { use: 'בטוח שכן', en: 'He is yawning. He must be tired.', he: 'הוא מפהק. הוא בטח עייף.' },
+      { use: 'לא ייתכן', en: 'That can\'t be Dan. He is in London.', he: 'לא ייתכן שזה דן. הוא בלונדון.' },
+      { use: 'אולי', en: 'It could be the neighbor.', he: 'אולי זה השכן.' },
+      { use: 'הצעה: We could', en: 'We could go to the beach.', he: 'אפשר ללכת לים.' },
+      { use: 'הצעה: Shall we', en: 'Shall we dance?', he: 'נרקוד?' },
+    ],
+    build: [
+      { label: 'מסקנה', parts: ['נושא', 'must / can\'t / could', 'be'], ex: 'She must be at home.' },
+      { label: 'קורה עכשיו', parts: ['נושא', 'must be', 'V-ing'], ex: 'He must be sleeping.' },
+      { label: 'הצעה', parts: ['Shall we', 'V1', '?'], ex: 'Shall we go?' },
+    ],
+    tables: [
+      {
+        head: ['כמה בטוחים?', 'מודאל'],
+        rows: [
+          ['כמעט בטוח שכן', 'must be'],
+          ['אולי', 'could / may / might be'],
+          ['כמעט בטוח שלא', 'can\'t be'],
+        ],
+      },
+    ],
+    mistakes: [
+      { bad: 'That mustn\'t be Dan.', good: 'That can\'t be Dan.', why: 'לא ייתכן = can\'t. mustn\'t פירושו אסור.' },
+      { bad: 'He must to be tired.', good: 'He must be tired.', why: 'אחרי must אין to.' },
+      { bad: 'He must knows.', good: 'He must know.', why: 'אחרי מודאל בא פועל בסיסי, בלי s.' },
+    ],
+    remember: 'בטח = must be. לא ייתכן = can\'t be. אולי = could be.',
+  },
+  'reported-past': {
+    what: 'כשמספרים בעבר מה מישהו אמר, הזמנים זזים צעד אחד אחורה. גם שאלות והוראות אפשר למסור כך.',
+    uses: [
+      { use: 'הזמן זז אחורה', en: 'He said that he wanted a bike.', he: 'הוא אמר שהוא רוצה אופניים.' },
+      { use: 'הבטחה: would', en: 'She promised that she would help.', he: 'היא הבטיחה שתעזור.' },
+      { use: 'עבר: had + V3', en: 'He said that he had lost his keys.', he: 'הוא אמר שאיבד את המפתחות.' },
+      { use: 'שאלה', en: 'She asked me where I lived.', he: 'היא שאלה אותי איפה אני גר.' },
+      { use: 'שאלת כן / לא', en: 'He asked if I was hungry.', he: 'הוא שאל אם אני רעב.' },
+      { use: 'הוראה', en: 'Mom told me not to touch it.', he: 'אמא אמרה לי לא לגעת בזה.' },
+    ],
+    build: [
+      { label: 'משפט', parts: ['נושא', 'said that', 'נושא', 'V2'], ex: 'Dan said that he was tired.' },
+      { label: 'שאלה', parts: ['נושא', 'asked', 'מילת שאלה', 'נושא', 'V2'], ex: 'He asked what I wanted.' },
+      { label: 'הוראה', parts: ['נושא', 'told', 'אדם', '(not) to', 'V1'], ex: 'She told us to wait.' },
+    ],
+    tables: [
+      {
+        head: ['נאמר', 'נמסר'],
+        rows: [
+          ['I want', 'he wanted'],
+          ['I am', 'he was'],
+          ['I will', 'he would'],
+          ['I can', 'he could'],
+          ['I lost / I have lost', 'he had lost'],
+          ['today', 'that day'],
+          ['tomorrow', 'the next day'],
+          ['yesterday', 'the day before'],
+        ],
+      },
+    ],
+    mistakes: [
+      { bad: 'She asked me where did I live.', good: 'She asked me where I lived.', why: 'בשאלה עקיפה הסדר רגיל, בלי did.' },
+      { bad: 'He told me don\'t run.', good: 'He told me not to run.', why: 'הוראה שלילית: not to.' },
+      { bad: 'He said that he will come, but he never came.', good: 'He said that he would come, but he never came.', why: 'המילה will הופכת ל-would.' },
+    ],
+    remember: 'צעד אחד אחורה: want – wanted, will – would, can – could, lost – had lost.',
+  },
+  'passive-more': {
+    what: 'סביל אפשר לבנות בכל זמן. משנים רק את הצורה של be, ובסוף תמיד V3.',
+    uses: [
+      { use: 'נעשה ממש עכשיו', en: 'The road is being repaired.', he: 'הכביש נמצא בתיקון.' },
+      { use: 'היה באמצע', en: 'The house was being painted when we came.', he: 'הבית היה באמצע צביעה כשבאנו.' },
+      { use: 'עם מודאל', en: 'Homework must be done by Sunday.', he: 'את שיעורי הבית חייבים להכין עד יום ראשון.' },
+    ],
+    build: [
+      { label: 'הווה מתמשך', parts: ['נושא', 'is / are being', 'V3'], ex: 'The rooms are being cleaned.' },
+      { label: 'עבר מתמשך', parts: ['נושא', 'was / were being', 'V3'], ex: 'We were being watched.' },
+      { label: 'מודאל', parts: ['נושא', 'must / can / should', 'be', 'V3'], ex: 'It can be fixed.' },
+    ],
+    mistakes: [
+      { bad: 'The road is repairing.', good: 'The road is being repaired.', why: 'הכביש לא מתקן, מתקנים אותו: being ו-V3.' },
+      { bad: 'It must done today.', good: 'It must be done today.', why: 'בין המודאל ל-V3 חייבים be.' },
+      { bad: 'It has being sold.', good: 'It has been sold.', why: 'אחרי have בא been.' },
+    ],
+    remember: 'being אחרי is / was, been אחרי have, be אחרי מודאל. ובסוף תמיד V3.',
+  },
+  'emphasis': {
+    what: 'כשרוצים להדגיש שמשהו כן נכון, מוסיפים do, does או did לפני הפועל. בעברית אומרים "כן": אני כן אוהב.',
+    uses: [
+      { use: 'הווה', en: 'I do like your cake!', he: 'אני כן אוהב את העוגה שלך!' },
+      { use: 'הווה, he / she / it', en: 'She does work hard.', he: 'היא באמת עובדת קשה.' },
+      { use: 'עבר', en: 'I did lock the door.', he: 'אני כן נעלתי את הדלת.' },
+      { use: 'הזמנה חמה', en: 'Do come in!', he: 'היכנסו, בבקשה!' },
+    ],
+    build: [
+      { label: 'הווה', parts: ['נושא', 'do / does', 'V1'], ex: 'He does care.' },
+      { label: 'עבר', parts: ['נושא', 'did', 'V1'], ex: 'We did win.' },
+    ],
+    mistakes: [
+      { bad: 'She does works hard.', good: 'She does work hard.', why: 'ה-s כבר ב-does.' },
+      { bad: 'I did locked it.', good: 'I did lock it.', why: 'העבר כבר ב-did, ולכן פועל בסיסי.' },
+      { bad: 'He do care.', good: 'He does care.', why: 'עם he / she / it: does.' },
+    ],
+    remember: 'do / does / did + פועל בסיסי = "כן, באמת!"',
+  },
+  'future-perfect': {
+    what: 'עתיד מושלם מתאר משהו שכבר יסתיים לפני רגע מסוים בעתיד.',
+    uses: [
+      { use: 'יסתיים עד אז', en: 'By June, I will have finished school.', he: 'עד יוני כבר אסיים את בית הספר.' },
+      { use: 'לא יסתיים עד אז', en: 'I won\'t have finished by six.', he: 'עד שש עוד לא אסיים.' },
+      { use: 'עם By the time', en: 'By the time you get home, we will have eaten.', he: 'עד שתגיע הביתה, כבר נאכל.' },
+    ],
+    build: [
+      { label: 'חיובי', parts: ['נושא', 'will have', 'V3'], ex: 'She will have left.' },
+      { label: 'שלילי', parts: ['נושא', 'won\'t have', 'V3'], ex: 'They won\'t have arrived.' },
+      { label: 'שאלה', parts: ['Will', 'נושא', 'have', 'V3', '?'], ex: 'Will you have finished?' },
+    ],
+    signals: ['by tomorrow', 'by 2050', 'by the end of', 'by then', 'by the time'],
+    mistakes: [
+      { bad: 'By June I will finished.', good: 'By June I will have finished.', why: 'חסר have.' },
+      { bad: 'She will has left.', good: 'She will have left.', why: 'אחרי will תמיד have.' },
+      { bad: 'By the time you will come, I will have left.', good: 'By the time you come, I will have left.', why: 'אחרי By the time בא הווה פשוט.' },
+    ],
+    remember: 'By + זמן, ואז will have + V3.',
+  },
+  'future-in-past': {
+    what: 'כשמספרים על העבר, לפעמים מדברים על מה שהיה אמור לקרות אחר כך: תוכנית שלא התממשה, או משהו שהתגלה בהמשך.',
+    uses: [
+      { use: 'תכננו, ולא קרה', en: 'I was going to call you, but I forgot.', he: 'התכוונתי להתקשר אליך, אבל שכחתי.' },
+      { use: 'עמד לקרות', en: 'The train was about to leave.', he: 'הרכבת עמדה לצאת.' },
+      { use: 'מה שקרה אחר כך', en: 'Nobody knew that he would become famous.', he: 'איש לא ידע שהוא יתפרסם.' },
+    ],
+    build: [
+      { label: 'תוכנית', parts: ['נושא', 'was / were going to', 'V1'], ex: 'We were going to meet.' },
+      { label: 'עוד רגע', parts: ['נושא', 'was / were about to', 'V1'], ex: 'I was about to leave.' },
+      { label: 'בהמשך', parts: ['נושא', 'would', 'V1'], ex: 'She would return years later.' },
+    ],
+    mistakes: [
+      { bad: 'Yesterday I am going to call.', good: 'Yesterday I was going to call.', why: 'התוכנית הייתה בעבר: was.' },
+      { bad: 'We was going to meet.', good: 'We were going to meet.', why: 'עם we: were.' },
+      { bad: 'She didn\'t know what was she going to say.', good: 'She didn\'t know what she was going to say.', why: 'בתוך משפט הסדר רגיל: הנושא לפני was.' },
+    ],
+    remember: 'התכוונתי = was going to. עמדתי = was about to.',
+  },
+  'fine-points': {
+    what: 'דקויות שהופכות את האנגלית לטבעית יותר. הן מתאימות בעיקר ל-5 יחידות.',
+    uses: [
+      { use: 'תלונה על הרגל', en: 'He is always losing his keys!', he: 'הוא כל הזמן מאבד את המפתחות!' },
+      { use: 'ריכוך', en: 'I would recommend the fish.', he: 'הייתי ממליץ על הדג.' },
+      { use: 'סירב', en: 'The car wouldn\'t start.', he: 'המכונית לא רצתה להתניע.' },
+      { use: 'אדם אחד, לא יודעים מי', en: 'Someone left their phone.', he: 'מישהו השאיר את הטלפון שלו.' },
+      { use: 'הרגל מהעבר', en: 'Grandpa would tell us stories.', he: 'סבא היה מספר לנו סיפורים.' },
+      { use: 'מישהו אחר עשה', en: 'I had my hair cut.', he: 'הסתפרתי (אצל ספר).' },
+    ],
+    build: [
+      { label: 'תלונה', parts: ['נושא', 'am / is / are', 'always', 'V-ing'], ex: 'You are always complaining!' },
+      { label: 'ריכוך', parts: ['I would', 'V1'], ex: 'I would say yes.' },
+      { label: 'מישהו אחר עשה', parts: ['נושא', 'had', 'דבר', 'V3'], ex: 'We had the house painted.' },
+    ],
+    mistakes: [
+      { bad: 'I would to recommend it.', good: 'I would recommend it.', why: 'אחרי would אין to.' },
+      { bad: 'Someone left they phone.', good: 'Someone left their phone.', why: 'שייכות: their.' },
+      { bad: 'I had cut my hair at the salon.', good: 'I had my hair cut at the salon.', why: 'כשמישהו אחר עשה: had, הדבר, ואז V3.' },
+    ],
+    remember: 'always עם ing = תלונה. would = ריכוך, הרגל מהעבר, או סירוב (wouldn\'t).',
+  },
 }
-

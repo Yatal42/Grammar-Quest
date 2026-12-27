@@ -19,11 +19,12 @@ import { argumentCraft, lifeScience, literatureCraft, physicalScience } from './
 import { academicPlus, civicEconomy, earthPolicy, healthScience, languageStudy, researchData } from './vocab/upper-more'
 import { school6, school9 } from './vocab/school'
 import { more } from './vocab/more'
+import { bagrutLists } from './vocab/bagrut'
 
 export type { VocabCategory, Word, VocabLevel } from './vocab/base'
 export { wordLevel, LEVEL_LABEL, VOCAB_LEVELS }
 
-export const VOCABULARY: VocabCategory[] = [
+const CATEGORIES: VocabCategory[] = [
   school6,
   school9,
   family,
@@ -83,5 +84,7 @@ export const VOCABULARY: VocabCategory[] = [
   academicPlus,
   ...more,
 ]
+
+export const VOCABULARY: VocabCategory[] = [...CATEGORIES, ...bagrutLists(CATEGORIES)]
 
 export const wordKey = (categoryId: string, word: Word) => `${categoryId}:${word.en}`
