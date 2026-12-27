@@ -6,6 +6,7 @@ import { useSaver } from '../lib/saveWords'
 import { wordsIn } from '../lib/wordLists'
 import GradePicker from './GradePicker'
 import SaveButton from './SaveButton'
+import Avatar from './Avatar'
 import Icon from './Icon'
 import TopicCreature from './TopicCreature'
 import Boss from './Boss'
@@ -165,7 +166,7 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
               className="pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-xl leading-none transition-all duration-700"
               style={{ insetInlineStart: `clamp(0px, calc(${progress * 100}% - 0.7rem), calc(100% - 1.35rem))` }}
             >
-              {avatar}
+              <Avatar id={avatar} />
             </span>
           )}
         </div>
@@ -210,9 +211,10 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
       >
         <div className="mb-4 flex items-center gap-2 text-sm text-ink-soft">
           <TopicCreature topic={item.topic} size={32} />
-          <span dir="ltr">{item.topic.title}</span>
-          <span>·</span>
-          <span>{item.question.t === 'c' ? 'השלימו את המשפט' : 'סדרו את המילים למשפט נכון'}</span>
+          <span className="leading-tight">
+            <bdi className="block font-bold text-ink">{item.topic.title}</bdi>
+            {item.question.t === 'c' ? 'השלימו את המשפט' : 'סדרו את המילים למשפט נכון'}
+          </span>
           {!blitz && (
             <button
               onClick={() => setShowTip((v) => !v)}
@@ -254,7 +256,7 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
                   <span dir="ltr" className="font-bold text-bad">
                     {answered.value}
                   </span>
-                  <span className="mx-2 text-ink-soft">·</span>
+                  <br />
                   התשובה הנכונה:{' '}
                   <span dir="ltr" className="font-bold text-good">
                     {item.correct}

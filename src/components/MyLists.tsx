@@ -64,7 +64,7 @@ export default function MyLists({ profile, onUpdate, onBack }: Props) {
           <h1 className="text-2xl font-extrabold break-words">{list ? list.name : 'הרשימות שלי'}</h1>
           {list && (
             <p className="text-sm text-ink-soft">
-              {wordsLabel(list.words.length)} · ידעתי {list.words.filter((w) => w.known).length}
+              {wordsLabel(list.words.length)}, ידעתי {list.words.filter((w) => w.known).length}
             </p>
           )}
         </div>
@@ -111,7 +111,7 @@ export default function MyLists({ profile, onUpdate, onBack }: Props) {
                       />
                     </div>
                     <div className="mt-1 text-sm text-ink-soft">
-                      {wordsLabel(l.words.length)} · ידעתי {known}
+                      {wordsLabel(l.words.length)}, ידעתי {known}
                     </div>
                   </button>
                 )
@@ -260,7 +260,7 @@ function ListEditor({ list, onChange, onDelete }: EditorProps) {
                   onClick={() => add({ en: w.en, he: w.he, example: w.example })}
                   className="min-h-11 cursor-pointer rounded-full bg-tile px-4 text-sm font-bold hover:bg-tile-edge"
                 >
-                  <bdi>{w.en}</bdi> · <span className="text-ink">{w.he}</span>
+                  <bdi>{w.en}</bdi>: <span className="text-ink">{w.he}</span>
                 </button>
               ))}
             </div>
@@ -357,7 +357,7 @@ function PasteWords({ onAdd, onNote }: { onAdd: (words: Word[]) => number; onNot
         failed.length > 0 && `לא הובנו ונשארו בתיבה: ${failed.length} (צריך אנגלית ועברית בכל שורה)`,
       ]
         .filter(Boolean)
-        .join(' · '),
+        .join(', '),
     )
   }
 
@@ -516,7 +516,7 @@ function Flashcards({ words, onAnswer, onAgain }: CardsProps) {
               </span>
             )}
             <span className="text-sm text-ink-soft">
-              {lean === 'right' ? 'מכירים' : lean === 'left' ? 'עוד לא' : flipped ? '' : 'לחיצה הופכת · מחליקים ימינה או שמאלה'}
+              {lean === 'right' ? 'מכירים' : lean === 'left' ? 'עוד לא' : flipped ? '' : 'לחיצה הופכת, מחליקים ימינה או שמאלה'}
             </span>
           </button>
           {english && <SpeakButton text={card.en} className="absolute bottom-3 left-1/2 h-11 w-11 -translate-x-1/2 text-xl" />}

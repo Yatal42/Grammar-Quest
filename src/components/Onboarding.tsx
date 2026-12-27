@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { GRADE_LABELS, GRADES, type Grade } from '../data/topics'
 import type { Profile } from '../lib/storage'
 import { STARTER_AVATARS } from '../lib/journey'
+import Avatar from './Avatar'
 import Creature from './Creature'
 
 export default function Onboarding({ onDone }: { onDone: (p: Profile) => void }) {
@@ -42,15 +43,15 @@ export default function Onboarding({ onDone }: { onDone: (p: Profile) => void })
           </div>
 
           <div>
-            <p className="text-sm font-medium text-ink">בחרו דמות <span className="text-ink-soft">· עוד דמויות נפתחות כשמתקדמים</span></p>
+            <p className="text-sm font-medium text-ink">בחרו דמות <span className="text-ink-soft">(עוד דמויות נפתחות כשמתקדמים)</span></p>
             <div className="mt-2 grid grid-cols-4 gap-2">
               {STARTER_AVATARS.map((option) => (
                 <button
                   key={option}
                   onClick={() => setAvatar(option)}
-                  className={`min-h-14 cursor-pointer rounded-xl p-2 text-3xl ${option === avatar ? 'bg-sun-soft ring-2 ring-sun-edge ring-inset' : 'bg-tile hover:bg-tile-edge'}`}
+                  className={`min-h-14 cursor-pointer rounded-xl p-2 text-5xl ${option === avatar ? 'bg-sun-soft ring-2 ring-sun-edge ring-inset' : 'bg-tile hover:bg-tile-edge'}`}
                 >
-                  {option}
+                  <Avatar id={option} />
                 </button>
               ))}
             </div>

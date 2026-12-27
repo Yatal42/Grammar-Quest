@@ -9,6 +9,7 @@ import SaveButton from './SaveButton'
 import { useSaver } from '../lib/saveWords'
 import GradePicker, { GradeAgain } from './GradePicker'
 import { WORD_SECONDS, drawPrompt, wordsForGrade, type VocabPrompt } from '../lib/vocabRound'
+import Avatar from './Avatar'
 import Icon from './Icon'
 import Scene from './Scene'
 
@@ -156,11 +157,11 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
     return (
       <div className="animate-pop mx-auto max-w-xl">
         <div className="card space-y-5 p-6 text-center sm:p-8">
-          <div className={`text-7xl ${correct > 0 ? 'animate-bounce' : 'animate-float'}`}>{avatar}</div>
+          <div className={`text-7xl ${correct > 0 ? 'animate-bounce' : 'animate-float'}`}><Avatar id={avatar} /></div>
           <h1 className="text-3xl font-extrabold">{correct > 0 ? 'איזו ריצה!' : 'הריצה מחכה לעוד סיבוב'}</h1>
           <div className="text-5xl font-extrabold text-ink">{score.toLocaleString()}</div>
           <p className="text-lg text-ink">
-            נאספו {correct} כוכבים · <span dir="ltr">+{score.toLocaleString()} XP</span> עלו לפס
+            נאספו {correct} כוכבים, ו-<bdi>{score.toLocaleString()} XP</bdi> נוספו לך
           </p>
           <RoundProgress prev={prev} profile={profile} />
           <button onClick={onAgain} autoFocus className="btn-primary w-full py-5 text-2xl">
@@ -212,7 +213,7 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
 
       <div className="card relative overflow-hidden px-4 py-3 sm:px-6 sm:py-5">
         <Scene place="garden" low className="-mx-4 -mt-3 h-32 sm:-mx-6 sm:-mt-5 sm:h-44">
-          <div className={`absolute inset-x-0 bottom-1 text-center text-6xl sm:text-7xl ${runner}`}>{avatar}</div>
+          <div className={`absolute inset-x-0 bottom-1 text-center text-6xl sm:text-7xl ${runner}`}><Avatar id={avatar} /></div>
           {picked && ok && (
             <div className="animate-pop absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-xl font-extrabold text-good">+{gained}</div>
           )}

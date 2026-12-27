@@ -97,8 +97,8 @@ export default function PracticeSetup({ profile, onStart, onBack, onGrade }: Pro
                   </span>
                   <span className="block text-xs leading-tight text-ink-soft">
                     {topic.he}
-                    {grade !== 'all' && topic.grade < grade && ' · חזרה'}
-                    {grade === 'all' && ` · כיתה ${GRADE_LABELS[topic.grade]}`}
+                    {grade !== 'all' && topic.grade < grade && ' (חזרה)'}
+                    {grade === 'all' && ` (כיתה ${GRADE_LABELS[topic.grade]})`}
                   </span>
                   {topic.id in profile.stars && <Stars value={profile.stars[topic.id]} className="text-xs" />}
                 </span>

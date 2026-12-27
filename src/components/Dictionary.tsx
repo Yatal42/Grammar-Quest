@@ -118,7 +118,7 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
             מילון מילים
             {category && !q && (
               <span className="mr-2 text-lg font-bold text-ink">
-                · {category.he}
+                {category.he}
               </span>
             )}
           </h1>
@@ -186,7 +186,7 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
                 {category.title}
               </h2>
               <p className="text-sm text-ink-soft">
-                {shownWords.length} מילים · נלמדו {shownWords.filter((w) => learned.has(wordKey(category.id, w))).length}
+                {shownWords.length} מילים, נלמדו {shownWords.filter((w) => learned.has(wordKey(category.id, w))).length}
               </p>
             </div>
             {shownWords.length > 0 && (

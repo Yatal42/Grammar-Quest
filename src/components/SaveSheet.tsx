@@ -57,7 +57,7 @@ export default function SaveSheet({ words, profile, onEdit, onClose }: Props) {
                   className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-2 text-right font-bold ${inside ? 'bg-good-soft' : 'bg-tile hover:bg-tile-edge'}`}
                 >
                   <span className="min-w-0 flex-1 break-words">{list.name}</span>
-                  <span>{inside ? '✓' : '+'}</span>
+                  <span>{inside ? <Icon name="check" /> : '+'}</span>
                 </button>
               )
             })}
@@ -95,12 +95,12 @@ export default function SaveSheet({ words, profile, onEdit, onClose }: Props) {
                     className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-2 text-right ${inside.length ? 'bg-good-soft' : 'bg-tile hover:bg-tile-edge'}`}
                   >
                     <span className="min-w-0 flex-1">
-                      <bdi className="font-extrabold">{word.en}</bdi> · <span className="text-ink">{word.he}</span>
+                      <bdi className="font-extrabold">{word.en}</bdi>: <span className="text-ink">{word.he}</span>
                       {inside.length > 0 && (
-                        <span className="block text-sm text-ink-soft">{inside.map((l) => l.name).join(', ')} · לחיצה לשינוי</span>
+                        <span className="block text-sm text-ink-soft">{inside.map((l) => l.name).join(', ')} (לחיצה לשינוי)</span>
                       )}
                     </span>
-                    <span>{inside.length ? '✓' : '+'}</span>
+                    <span>{inside.length ? <Icon name="check" /> : '+'}</span>
                   </button>
                 </li>
               )

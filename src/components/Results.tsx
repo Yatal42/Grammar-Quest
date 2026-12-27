@@ -12,6 +12,7 @@ import { GradeAgain } from './GradePicker'
 import RoundProgress from './RoundProgress'
 import { DAILY_GOAL, dailyXp } from '../lib/today'
 import { PASS_STARS, newlyUnlocked } from '../lib/journey'
+import Avatar from './Avatar'
 import Icon from './Icon'
 import Boss from './Boss'
 
@@ -61,7 +62,7 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
     <div className="animate-pop mx-auto max-w-2xl space-y-5">
       <div className="card p-8 text-center">
         <div className="flex items-end justify-center gap-4">
-          {(!boss || bossWon) && <div className="animate-float text-7xl">{profile.avatar}</div>}
+          {(!boss || bossWon) && <div className="animate-float text-7xl"><Avatar id={profile.avatar} /></div>}
           {boss && <Boss size={bossWon ? 44 : 110} />}
         </div>
         <h1 className="mt-3 text-3xl font-extrabold">{mode === 'blitz' ? 'נגמר הזמן!' : headline}</h1>
@@ -132,7 +133,7 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
                 )}
                 <p dir="ltr" className="mt-1 text-left">
                   <span className="text-bad line-through">{given}</span>
-                  <span className="mx-2 text-ink-soft">→</span>
+                  <Icon name="back" className="mx-2 text-ink-soft" />
                   <span className="font-bold text-good">{item.correct}</span>
                 </p>
                 <p className="mt-2 text-sm text-ink-soft">{item.question.e}</p>
@@ -152,7 +153,7 @@ function Box({ label, value, sub }: { label: string; value: string | number; sub
       <div className="text-2xl font-extrabold">{value}</div>
       <div className="text-xs text-ink-soft">
         {label}
-        {sub && ` · ${sub}`}
+        {sub && ` (${sub})`}
       </div>
     </div>
   )

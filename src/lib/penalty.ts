@@ -1,7 +1,6 @@
 export type Pt = { x: number; y: number }
 
 /** One keeper for every game; another face only when the learner plays as it. */
-export const ME_COLOR = '#fbbf24'
 export const SPOT: Pt = { x: 200, y: 214 }
 export const GOAL = { left: 90, right: 310, top: 62, bottom: 140 }
 export const KEEPER_REST: Pt = { x: 200, y: 90 }

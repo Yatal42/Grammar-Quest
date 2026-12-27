@@ -8,7 +8,6 @@ import {
   FIRE_EVERY,
   GOAL,
   KEEPER_REST,
-  ME_COLOR,
   SHOT_BONUS,
   SPOT,
   WIN_BONUS,
@@ -33,6 +32,7 @@ import SaveButton from './SaveButton'
 import { useSaver } from '../lib/saveWords'
 import { wordsIn } from '../lib/wordLists'
 import GradePicker, { GradeAgain } from './GradePicker'
+import Avatar from './Avatar'
 import Icon from './Icon'
 import TopicCreature from './TopicCreature'
 import Creature from './Creature'
@@ -85,8 +85,8 @@ function buzz(pattern: number | number[]) {
   navigator.vibrate?.(pattern)
 }
 
-const KICKER_REST: Pt = { x: 168, y: 240 }
-const KICKER_HIT: Pt = { x: 188, y: 236 }
+const KICKER_REST: Pt = { x: 152, y: 238 }
+const KICKER_HIT: Pt = { x: 176, y: 234 }
 
 function handAt(shot: Shot | null, t: number): Pt {
   if (!shot) return KEEPER_REST
@@ -369,7 +369,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
     return (
       <div className="animate-pop mx-auto max-w-xl">
         <div className="card space-y-5 p-6 text-center sm:p-8">
-          <div className={`text-6xl ${won ? 'animate-bounce' : ''}`}>{avatar}</div>
+          <div className={`text-6xl ${won ? 'animate-bounce' : ''}`}><Avatar id={avatar} /></div>
           <h1 className="text-3xl font-extrabold">
             {goals} שערים מתוך {kicks.length}
           </h1>
@@ -423,13 +423,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
   const ending = idx + 1 >= total
 
   const tip =
-    phase === 'ask' && idx < 2
-      ? 'קודם עונים על השאלה, ואז בוחרים לאן לבעוט'
-      : phase === 'aim'
-        ? fire
-          ? 'בעיטת אש! הקישו בשער לאן לבעוט'
-          : 'הקישו בשער לאן לבעוט, רחוק מהטעות!'
-        : null
+    phase !== 'aim' ? null : fire ? 'בעיטת אש! הקישו בשער לאן לבעוט' : 'הקישו בשער לאן לבעוט, רחוק מהטעות!'
 
   const bigText = !outcome
     ? null
@@ -550,17 +544,8 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
             </g>
           )}
 
-          <g transform={`translate(${kicker.x} ${kicker.y}) scale(1.45)`}>
-            <line x1="-3" y1="-14" x2="-4" y2="0" stroke="#f1c27d" strokeWidth="3.6" strokeLinecap="round" />
-            <g transform={`rotate(${swing} 3 -14)`}>
-              <line x1="3" y1="-14" x2="5" y2="0" stroke="#f1c27d" strokeWidth="3.6" strokeLinecap="round" />
-              <ellipse cx="6" cy="0.5" rx="3.6" ry="2" fill="#111827" />
-            </g>
-            <rect x="-7" y="-19" width="14" height="7" rx="2" fill="#1f2937" />
-            <rect x="-8" y="-34" width="16" height="17" rx="5" fill={ME_COLOR} />
-            <text y="-40" textAnchor="middle" dominantBaseline="central" fontSize="15">
-              {avatar}
-            </text>
+          <g transform={`translate(${kicker.x} ${kicker.y}) rotate(${swing * -0.25})`}>
+            <Avatar id={avatar} x={-29} y={-57} width={58} height={60} />
           </g>
 
           {fire && (
@@ -604,14 +589,8 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
             <div className="animate-pop mx-auto mt-1 w-fit rounded-full bg-white px-3 py-0.5 text-sm font-bold">{bigText.he}</div>
           </div>
         )}
-        {tip && (
-          <div className="pointer-events-none absolute inset-x-2 bottom-2 text-center">
-            <span className={`inline-block rounded-2xl px-3 py-1.5 font-bold ${phase === 'ask' ? 'bg-white text-sm text-ink' : 'bg-sun text-base text-ink'}`}>
-              {tip}
-            </span>
-          </div>
-        )}
       </div>
+      {tip && <p className="animate-pop rounded-xl bg-sun px-3 py-2 text-center font-bold">{tip}</p>}
 
       <div className="card p-4 sm:p-5">
         {phase === 'ask' && !relaxed && (
@@ -691,7 +670,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
                   </span>
                 </>
               )}
-              <span className="mx-2 text-ink-soft">·</span>
+              <br />
               התשובה הנכונה:{' '}
               <span dir="ltr" className="font-bold text-good">
                 {item.correct}
@@ -730,7 +709,7 @@ function TopicReport({ answers }: { answers: PenaltyResult['answers'] }) {
           <TopicCreature topic={topic} size={26} />
           <span className="min-w-0 flex-1 truncate">{topic.he}</span>
           <span className={`font-bold tabular-nums ${ok / all >= 0.7 ? 'text-good' : 'text-ink'}`}>
-            {ok} מתוך {all} {ok / all >= 0.7 ? '' : '· כדאי לחזור'}
+            {ok} מתוך {all} {ok / all >= 0.7 ? '' : '(כדאי לחזור)'}
           </span>
         </li>
       ))}

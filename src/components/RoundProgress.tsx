@@ -2,6 +2,7 @@ import { levelFor, titleFor } from '../lib/game'
 import { newlyUnlocked } from '../lib/journey'
 import type { Profile } from '../lib/storage'
 import { DAILY_GOAL, dailyXp, streakNow } from '../lib/today'
+import Avatar from './Avatar'
 import Icon from './Icon'
 
 /** What a finished round moved forward. Shared by every game's end screen. */
@@ -27,7 +28,7 @@ export default function RoundProgress({ prev, profile }: { prev: Profile; profil
       )}
       {unlocked.map((avatar) => (
         <div key={avatar} className="animate-pop rounded-2xl bg-tile p-3 font-bold text-ink">
-          <span className="text-3xl">{avatar}</span> דמות חדשה נפתחה! בוחרים אותה בלחיצה על הדמות במסך הבית
+          <Avatar id={avatar} className="ml-2 text-5xl" /> דמות חדשה נפתחה! בוחרים אותה בלחיצה על הדמות במסך הבית
         </div>
       ))}
       {goalJustMet && (

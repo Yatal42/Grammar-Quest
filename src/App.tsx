@@ -454,7 +454,7 @@ export default function App() {
               <div className="text-lg font-extrabold">{toast[0].title}</div>
               <div className="text-sm text-ink-soft">
                 {toast[0].desc}
-                {toast.length > 1 && ` · ועוד ${toast.length - 1}`}
+                {toast.length > 1 && ` (ועוד ${toast.length - 1})`}
               </div>
             </div>
           </div>

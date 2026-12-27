@@ -9,10 +9,11 @@ import { AVATAR_RULES, PASS_STARS, bossBeaten, bossReady, isUnlocked, nextStep, 
 import { sfx } from '../lib/sound'
 import Stars from './Stars'
 import GradePicker from './GradePicker'
+import Avatar from './Avatar'
 import Boss from './Boss'
 import Creature from './Creature'
 import Scene from './Scene'
-import { mysteryOf } from '../data/mysteries'
+import { mysteryOf, type BodyId } from '../data/mysteries'
 import Icon from './Icon'
 import TopicCreature from './TopicCreature'
 import type { IconName } from './Icon'
@@ -88,7 +89,7 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
       : today.kind === 'words'
         ? ['run', 'משחק מילים']
         : today.kind === 'penalty'
-          ? ['goal', `פנדלים · ליגה ${profile.penaltyLeague ?? 1}`]
+          ? ['goal', `פנדלים, ליגה ${profile.penaltyLeague ?? 1}`]
           : ['target', todayTopic?.he ?? 'נושא לחיזוק']
 
   return (
@@ -101,17 +102,16 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
             title="הפרופיל שלי"
             className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-right sm:gap-3"
           >
-            <span className="text-4xl sm:text-5xl">{profile.avatar}</span>
+            <span className="text-5xl"><Avatar id={profile.avatar} /></span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-lg font-extrabold sm:text-xl">היי {profile.name}!</span>
               <span className="block text-sm text-ink">
-                רמה {level} · {titleFor(level)}
+                רמה {level} <Icon name={showProfile ? 'up' : 'down'} className="text-ink-soft" />
               </span>
             </span>
             <span className={`rounded-2xl px-2 py-2 font-bold whitespace-nowrap sm:px-3 ${streak > 0 ? 'bg-sun-soft' : 'bg-tile'}`} title="ימים ברצף">
               <Icon name="flame" className="text-bad-line" /> {streak}
             </span>
-            <span className="text-ink-soft"><Icon name={showProfile ? 'up' : 'down'} /></span>
           </button>
           <GradePicker grade={profile.grade} onPick={(grade) => onUpdate(withGrade(profile, grade))} />
         </div>
@@ -158,7 +158,7 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
                 <div className="h-full rounded-full bg-go" style={{ width: `${Math.round(progress * 100)}%` }} />
               </div>
               <p className="mt-1 text-xs text-ink-soft">
-                {profile.xp.toLocaleString()} XP · עוד {toNext.toLocaleString()} לרמה הבאה
+                {titleFor(level)}. {profile.xp.toLocaleString()} XP, עוד {toNext.toLocaleString()} לרמה הבאה
               </p>
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
@@ -186,7 +186,7 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
                     }
                     className={`relative flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-2xl p-1 transition disabled:cursor-default ${rule.avatar === profile.avatar ? 'bg-sun-soft ring-2 ring-sun-edge' : open ? 'bg-tile hover:bg-tile-edge' : 'bg-tile'}`}
                   >
-                    <span className={`text-3xl ${open ? '' : 'opacity-25 grayscale'}`}>{rule.avatar}</span>
+                    <Avatar id={rule.avatar} className={`text-5xl ${open ? '' : 'opacity-25 grayscale'}`} />
                     {!open && <span className="text-[10px] leading-tight text-ink-soft"><Icon name="lock" /> {ruleLabel(rule)}</span>}
                   </button>
                 )
@@ -221,16 +221,26 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         </button>
       )}
 
-      <div className="grid grid-cols-4 gap-2">
-        <SmallCard icon="goal" color={2} title="פנדלים" onClick={onQuickPenalty} />
-        <SmallCard icon="run" color={0} title="מילים" onClick={onWords} />
-        <SmallCard icon="bolt" color={6} title="בליץ" onClick={() => onStart('blitz')} />
-        <SmallCard icon="sliders" color={4} title="בהתאמה" onClick={onSetup} />
-        <SmallCard icon="page" color={5} title="קריאה" onClick={() => onPassages('read')} />
-        <SmallCard icon="headphones" color={1} title="האזנה" onClick={() => onPassages('listen')} />
-        <SmallCard icon="book" color={3} title="מילון" onClick={onDictionary} />
-        <SmallCard icon="cards" color={2} title="רשימות" onClick={onLists} />
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <PlayCard title="פנדלים" body="mouth" color={2} onClick={onQuickPenalty} />
+        <PlayCard title="ריצת מילים" body="dash" color={3} onClick={onWords} />
+        <PlayCard title="בליץ" body="eye" color={5} onClick={() => onStart('blitz')} />
+        <PlayCard title="תרגול בהתאמה" body="chef" color={4} onClick={onSetup} />
       </div>
+      <nav aria-label="ספרייה" className="grid grid-cols-4 rounded-2xl bg-white">
+        {(
+          [
+            ['קריאה', () => onPassages('read')],
+            ['האזנה', () => onPassages('listen')],
+            ['מילון', onDictionary],
+            ['רשימות', onLists],
+          ] as const
+        ).map(([label, open]) => (
+          <button key={label} onClick={open} className="min-h-12 cursor-pointer rounded-2xl font-bold hover:bg-tile">
+            {label}
+          </button>
+        ))}
+      </nav>
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold">בוחרים נושא</h2>
@@ -265,8 +275,8 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
                     </span>
                     <span className="block text-xs leading-tight text-ink-soft">
                       {t.he}
-                      {t.grade < grade && ' · חזרה'}
-                      {t.id === current?.id && <span className="font-bold text-ink"> · הבא בתור</span>}
+                      {t.grade < grade && ' (חזרה)'}
+                      {t.id === current?.id && <span className="block font-bold text-ink">הבא בתור</span>}
                     </span>
                     {t.id in profile.stars && <Stars value={profile.stars[t.id]} className="text-xs" />}
                   </span>
@@ -327,13 +337,15 @@ function Stat({ label, icon, value }: { label: string; icon: IconName; value: st
   )
 }
 
-function SmallCard({ icon, color, title, onClick }: { icon: IconName; color: number; title: string; onClick: () => void }) {
+function PlayCard({ title, body, color, onClick }: { title: string; body: BodyId; color: number; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="card flex min-h-16 cursor-pointer flex-col items-center justify-center gap-0.5 p-2 transition hover:-translate-y-0.5 hover:bg-tile-edge sm:flex-row sm:gap-2">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl text-xl" style={{ background: TINTS[color] }}>
-        <Icon name={icon} />
-      </span>
-      <span className="text-sm font-bold">{title}</span>
+    <button
+      onClick={onClick}
+      className="relative h-24 cursor-pointer overflow-hidden rounded-2xl p-3 text-right transition hover:brightness-97 active:translate-y-0.5"
+      style={{ background: TINTS[color] }}
+    >
+      <span className="relative block max-w-[55%] font-story text-lg leading-tight">{title}</span>
+      <Creature body={body} color={color} size={88} className="absolute -bottom-4 left-1" />
     </button>
   )
 }
@@ -352,8 +364,8 @@ function BossCard(props: { grade: Grade; ready: boolean; beaten: boolean; starre
         {beaten
           ? 'אפשר להילחם שוב בשביל XP'
           : ready
-            ? `${BOSS_SIZE} שאלות · ${BOSS_LIVES} חיים`
-            : `כוכב בכל נושא חדש · ${starred}/${total}`}
+            ? `${BOSS_SIZE} שאלות, ${BOSS_LIVES} חיים`
+            : `כוכב בכל נושא חדש: ${starred}/${total}`}
       </div>
     </button>
   )

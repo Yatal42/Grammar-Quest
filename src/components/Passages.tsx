@@ -91,7 +91,7 @@ export default function Passages({ kind, profile, onFinish, onLeave, onGrade, on
                 {p.title}
               </span>
               <span className="block text-sm text-ink-soft">
-                {p.he} · כיתה {GRADE_LABELS[p.grade]}
+                {p.he}, כיתה {GRADE_LABELS[p.grade]}
               </span>
             </span>
             {p.id in (profile.reads ?? {}) && <Stars value={profile.reads![p.id]} className="text-xs" />}
@@ -224,7 +224,7 @@ function Play({ passage, prev, profile, onFinish, onAgain, onNext, onBack }: Pla
           </h2>
           <p className="text-ink">
             <span dir="ltr">+{run.score.toLocaleString()} XP</span>
-            {repeat && ' · בקטע שכבר פתרתם מקבלים פחות נקודות'}
+            {repeat && '. בקטע שכבר פתרתם מקבלים פחות נקודות'}
           </p>
           <RoundProgress prev={prev} profile={profile} />
           {onNext && (
@@ -294,12 +294,12 @@ function Text({ passage }: { passage: Passage }) {
             {asked.words.length ? (
               asked.words.map((word) => (
                 <div key={`${word.en}\n${word.he}`}>
-                  <bdi className="font-extrabold">{word.en}</bdi> · <span className="text-ink">{word.he}</span>
+                  <bdi className="font-extrabold">{word.en}</bdi>: <span className="text-ink">{word.he}</span>
                 </div>
               ))
             ) : (
               <>
-                <bdi className="font-extrabold">{asked.token}</bdi> · {/^[A-Z]/.test(asked.token) ? 'כנראה שם' : 'לא נמצאה במילון'}
+                <bdi className="font-extrabold">{asked.token}</bdi>: {/^[A-Z]/.test(asked.token) ? 'כנראה שם' : 'לא נמצאה במילון'}
               </>
             )}
           </div>

@@ -1,3 +1,4 @@
+import Icon from './Icon'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import confetti from 'canvas-confetti'
 import type { Topic } from '../data/topics'
@@ -330,7 +331,7 @@ export default function Case({ topic, hunts, profile, onFinish, onQuit, onSound,
                 <bdi>
                   <s>{mystery.wrong}</s>
                 </bdi>{' '}
-                ← <bdi>{mystery.right}</bdi>
+                <Icon name="back" className="-scale-x-100" /> <bdi>{mystery.right}</bdi>
               </h2>
               <p className="mt-1 leading-relaxed">{topic.tip}</p>
             </section>
