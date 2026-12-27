@@ -24,13 +24,12 @@ export const WIN_BONUS = 300
 export const FIRE_EVERY = 3
 
 const KEEPER_BASE: Pt = { x: 200, y: 140 }
-
-export const KEEPER_GUESSES: Pt[] = [
-  { x: 135, y: 96 },
-  { x: 265, y: 96 },
-  { x: 200, y: 86 },
-  { x: 145, y: 126 },
-  { x: 255, y: 126 },
+/** Corners shown as targets while the learner picks where to shoot. */
+export const CORNERS: Pt[] = [
+  { x: 114, y: 80 },
+  { x: 286, y: 80 },
+  { x: 114, y: 124 },
+  { x: 286, y: 124 },
 ]
 
 export const DIVE_KEYS: Record<string, Pt> = {
@@ -58,18 +57,32 @@ export const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 export const rand = (min: number, max: number) => min + Math.random() * (max - min)
 
-export function crosshair(seconds: number, speed: number): Pt {
-  const s = seconds * speed
-  return { x: 200 + 98 * Math.sin(s * 1.7), y: 100 + 32 * Math.sin(s * 2.6 + 1) }
+/** The keeper walks along the line while the learner picks a spot. */
+export function keeperWalk(seconds: number, speed: number) {
+  return 200 + 60 * Math.sin(seconds * speed)
 }
 
-export function keeperPose(hand: Pt) {
-  const dx = hand.x - KEEPER_BASE.x
+/** Where the keeper's gloves end up: toward the ball, but only as far as one dive goes. */
+export function keeperDive(from: number, target: Pt, d: number, opts: { fire?: boolean; ready?: boolean }): Pt {
+  const far = (54 + d * 46 + (opts.ready ? 34 : 0)) * (opts.fire ? 0.45 : 1)
+  const dx = target.x - from
+  const dy = target.y - KEEPER_REST.y
+  const k = Math.min(1, far / (Math.hypot(dx, dy) || 1))
+  return { x: from + dx * k, y: KEEPER_REST.y + dy * k }
+}
+
+/** Shots always go inside the posts; the only thing that can stop them is the keeper. */
+export function clampShot(p: Pt): Pt {
+  return { x: Math.min(300, Math.max(100, p.x)), y: Math.min(132, Math.max(70, p.y)) }
+}
+
+export function keeperPose(hand: Pt, base = KEEPER_BASE.x) {
+  const dx = hand.x - base
   const dy = hand.y - KEEPER_BASE.y
   const len = Math.hypot(dx, dy) || 1
   const shift = Math.max(0, len - KEEPER_LEN)
   const feet = {
-    x: KEEPER_BASE.x + (dx / len) * shift,
+    x: base + (dx / len) * shift,
     y: Math.max(112, KEEPER_BASE.y + (dy / len) * shift),
   }
   const hx = hand.x - feet.x

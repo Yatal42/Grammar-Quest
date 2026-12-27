@@ -3,7 +3,7 @@ import confetti from 'canvas-confetti'
 import { CURRICULUM_NOTE, GRADE_LABELS, GRADES, TOPICS, materialFor, type Grade } from '../data/topics'
 import { BLITZ_SECONDS, BOSS_LIVES, BOSS_SIZE, levelFor, titleFor, type Mode } from '../lib/game'
 import type { Profile, TopicMode } from '../lib/storage'
-import { DAILY_GOAL, MAX_FREEZES, dailyXp, dueFixes, openChest, streakNow, todayFor, weekDots } from '../lib/today'
+import { DAILY_GOAL, MAX_FREEZES, dailyXp, dueFixes, openChest, streakNow, todayFor, weekDots, withGrade } from '../lib/today'
 import { ACHIEVEMENTS, earned } from '../lib/achievements'
 import { AVATAR_RULES, PASS_STARS, bossBeaten, bossReady, isUnlocked, nextStep, ruleLabel } from '../lib/journey'
 import { sfx } from '../lib/sound'
@@ -18,7 +18,6 @@ type Props = {
   onWords: () => void
   onQuickPenalty: () => void
   onSetup: () => void
-  onNext: () => void
   onTopic: (topicId: string, mode: TopicMode) => void
   onUpdate: (p: Profile) => void
   onReset: () => void
@@ -30,11 +29,10 @@ const TOPIC_MODES: { mode: TopicMode; label: string }[] = [
   { mode: 'read', label: '📖 הסבר' },
 ]
 
-/** Three goals, one tap each: continue, play, or pick a topic. Everything else sits behind the profile. */
-export default function Home({ profile, onStart, onAchievements, onDictionary, onWords, onQuickPenalty, onSetup, onNext, onTopic, onUpdate, onReset }: Props) {
+/** Play right away, or pick a topic: one tap each. One grade choice decides everything shown here. */
+export default function Home({ profile, onStart, onAchievements, onDictionary, onWords, onQuickPenalty, onSetup, onTopic, onUpdate, onReset }: Props) {
   const [chestOpen, setChestOpen] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
-  const [viewGrade, setViewGrade] = useState<Grade>(profile.grade)
   const mode = profile.topicMode ?? 'penalty'
   const { size, relaxed } = profile.practice ?? DEFAULT_PRACTICE
   const { level, progress, toNext } = levelFor(profile.xp)
@@ -45,7 +43,7 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
   const step = nextStep(profile)
   const current = step.kind === 'lesson' || step.kind === 'topic' ? step.topic : undefined
   const today = todayFor(profile)
-  const gradeTopics = TOPICS.filter((t) => t.grade === viewGrade)
+  const gradeTopics = TOPICS.filter((t) => t.grade === profile.grade)
   const todayTopic = today.kind === 'topic' ? TOPICS.find((topic) => topic.id === today.topicId) : undefined
   const due = dueFixes(profile).length
   const badges = earned(profile).length
@@ -82,17 +80,6 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
           ? ['⚽', `פנדלים · ליגה ${profile.penaltyLeague ?? 1}`]
           : [todayTopic?.emoji ?? '🎯', todayTopic?.he ?? 'נושא לחיזוק']
 
-  const nextLabel =
-    step.kind === 'lesson'
-      ? 'נושא חדש! מתחילים בשיעור קצר'
-      : step.kind === 'topic'
-        ? 'ממשיכים לתרגל'
-        : step.kind === 'boss'
-          ? 'כל הנושאים עברו. הגיע הזמן לבוס!'
-          : 'סיימת את כל המסלול! אתגר מעורבב'
-  const nextEmoji = step.kind === 'mix' ? '🎲' : step.kind === 'boss' ? '🐉' : step.topic.emoji
-  const nextTitle = step.kind === 'mix' ? 'אתגר מעורבב' : step.kind === 'boss' ? `הבוס של כיתה ${GRADE_LABELS[step.grade]}` : step.topic.he
-  const nextSub = step.kind === 'boss' ? `${BOSS_SIZE} שאלות · ${BOSS_LIVES} חיים` : step.kind === 'mix' ? '' : step.topic.title
 
   return (
     <div className="animate-pop space-y-4">
@@ -194,23 +181,6 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
             </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <select
-                aria-label="הכיתה שלי"
-                value={profile.grade}
-                onChange={(e) => {
-                  const grade = GRADES.find((g) => String(g) === e.target.value)
-                  if (!grade) return
-                  onUpdate({ ...profile, grade })
-                  setViewGrade(grade)
-                }}
-                className="btn-ghost py-2"
-              >
-                {GRADES.map((g) => (
-                  <option key={g} value={g} className="text-black">
-                    אני בכיתה {GRADE_LABELS[g]}
-                  </option>
-                ))}
-              </select>
               <button onClick={() => onUpdate({ ...profile, sound: !profile.sound })} className="btn-ghost py-2">
                 {profile.sound ? '🔊 צלילים' : '🔇 צלילים'}
               </button>
@@ -226,28 +196,6 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         )}
       </header>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-      <button
-        onClick={onNext}
-        className="card w-full cursor-pointer bg-gradient-to-l from-amber-400/35 to-orange-500/30 p-5 text-right ring-2 ring-amber-300/50 transition hover:-translate-y-1"
-      >
-        <div className="flex items-center gap-4">
-          <span className="text-5xl">{nextEmoji}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold text-amber-200">{nextLabel}</span>
-            <span className="block text-2xl font-extrabold">{nextTitle}</span>
-            {nextSub && (
-              <span className="block text-sm text-white/60" dir={step.kind === 'boss' ? 'rtl' : 'ltr'} style={{ textAlign: 'right' }}>
-                {nextSub}
-              </span>
-            )}
-          </span>
-          <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-l from-amber-400 to-orange-500 text-2xl font-extrabold text-indigo-950">
-            ←
-          </span>
-        </div>
-      </button>
-
         <div className="card relative bg-gradient-to-l from-green-500/45 to-emerald-700/40 ring-2 ring-emerald-300/40 transition hover:-translate-y-1">
           <button onClick={onQuickPenalty} className="flex h-full w-full cursor-pointer items-center gap-4 p-5 pl-20 text-right">
             <span className="text-5xl">⚽</span>
@@ -255,7 +203,7 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
               <span className="block text-sm font-bold text-emerald-200">משחקים עכשיו · ליגה {profile.penaltyLeague ?? 1}</span>
               <span className="block text-2xl font-extrabold">פנדלים</span>
               <span className="block text-sm text-white/70">
-                {size} בעיטות · {relaxed ? 'בלי שעון' : 'עם שעון'}
+                כיתה {GRADE_LABELS[profile.grade]} · {size} בעיטות · {relaxed ? 'בלי שעון' : 'עם שעון'}
               </span>
             </span>
           </button>
@@ -268,7 +216,6 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
             ⚙️
           </button>
         </div>
-      </div>
 
       {!today.done && (
         <button onClick={openToday} className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-2xl bg-white/5 px-4 py-2 text-right text-sm hover:bg-white/15">
@@ -291,9 +238,12 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold">🎯 בוחרים נושא</h2>
           <select
-            aria-label="נושאים של כיתה"
-            value={viewGrade}
-            onChange={(e) => setViewGrade(GRADES.find((g) => String(g) === e.target.value) ?? viewGrade)}
+            aria-label="הכיתה שלי"
+            value={profile.grade}
+            onChange={(e) => {
+              const grade = GRADES.find((g) => String(g) === e.target.value)
+              if (grade) onUpdate(withGrade(profile, grade))
+            }}
             className="btn-ghost py-2 text-sm"
           >
             {GRADES.map((g) => (
@@ -316,7 +266,7 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-          {materialFor(viewGrade).map((t) => (
+          {materialFor(profile.grade).map((t) => (
             <button
               key={t.id}
               onClick={() => onTopic(t.id, mode)}
@@ -329,20 +279,21 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
                 </span>
                 <span className="block text-xs leading-tight text-white/60">
                   {t.he}
-                  {t.grade < viewGrade && ' · חזרה'}
+                  {t.grade < profile.grade && ' · חזרה'}
+                  {t.id === current?.id && <span className="font-bold text-amber-200"> · הבא בתור</span>}
                 </span>
                 {t.id in profile.stars && <Stars value={profile.stars[t.id]} className="text-xs" />}
               </span>
             </button>
           ))}
-          {viewGrade <= profile.grade && gradeTopics.length > 0 && (
+          {gradeTopics.length > 0 && (
             <BossCard
-              grade={viewGrade}
-              ready={bossReady(profile, viewGrade)}
-              beaten={bossBeaten(profile, viewGrade)}
+              grade={profile.grade}
+              ready={bossReady(profile, profile.grade)}
+              beaten={bossBeaten(profile, profile.grade)}
               starred={gradeTopics.filter((t) => (profile.stars[t.id] ?? 0) >= 1).length}
               total={gradeTopics.length}
-              onFight={() => onStart('boss', undefined, viewGrade)}
+              onFight={() => onStart('boss', undefined, profile.grade)}
             />
           )}
         </div>
@@ -384,7 +335,7 @@ function BossCard(props: { grade: Grade; ready: boolean; beaten: boolean; starre
           ? 'אפשר להילחם שוב בשביל XP'
           : ready
             ? `${BOSS_SIZE} שאלות · ${BOSS_LIVES} חיים`
-            : `🔒 כוכב בכל נושא · ${starred}/${total}`}
+            : `🔒 כוכב בכל נושא חדש · ${starred}/${total}`}
       </div>
     </button>
   )

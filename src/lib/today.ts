@@ -1,4 +1,5 @@
-import { TOPICS } from '../data/topics'
+import type { Grade } from '../data/topics'
+import { pathFor } from './journey'
 import type { FixCard, Profile, TodayCard, TodayKind } from './storage'
 
 export function dayKey(date = new Date()) {
@@ -9,7 +10,7 @@ export function dayKey(date = new Date()) {
 }
 
 export function rollToday(profile: Profile, date = dayKey()): TodayCard {
-  const open = TOPICS.filter((topic) => topic.grade <= profile.grade && (profile.stars[topic.id] ?? 0) < 3)
+  const open = pathFor(profile).filter((topic) => (profile.stars[topic.id] ?? 0) < 3)
   const n = [...date].reduce((sum, ch) => sum + ch.charCodeAt(0), 0)
   let kind: TodayKind = (['blitz', 'topic', 'penalty', 'words'] as const)[n % 4]
   if (kind === 'topic' && open.length === 0) kind = n % 2 ? 'penalty' : 'words'
@@ -21,6 +22,12 @@ export function todayFor(profile: Profile): TodayCard {
   const date = dayKey()
   if (profile.today?.date === date) return profile.today
   return rollToday(profile, date)
+}
+
+/** Changing grade also redraws today's bonus, unless it is already done. */
+export function withGrade(profile: Profile, grade: Grade): Profile {
+  const next = { ...profile, grade }
+  return todayFor(profile).done ? next : { ...next, today: rollToday(next) }
 }
 
 export function matchesToday(profile: Profile, kind: TodayKind, topicId?: string) {

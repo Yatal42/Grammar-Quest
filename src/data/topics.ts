@@ -763,7 +763,7 @@ const BANK: Omit<Topic, 'grade'>[] = [
     id: 'modal-perfects',
     title: 'Modal Perfects',
     he: 'מודאלים על העבר',
-    emoji: '🔙',
+    emoji: '🕵️',
     tip: 'מודאל + have + V3 מדבר על העבר: should have - הייתי צריך (וזה לא קרה), must have - בטוח ש... (הסקה), might / may have - אולי..., can\'t have - לא ייתכן ש..., could have - היה אפשר (אבל לא קרה).',
     questions: [
       { t: 'c', q: 'I failed the test. I ___ studied harder.', o: ['should have', 'must have', 'should', "can't have"], e: 'חרטה - הייתי צריך ולא עשיתי: should have.' },

@@ -77,7 +77,7 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
           </div>
           {boss && (
             <div className={`rounded-2xl p-3 font-bold ${bossWon ? 'bg-amber-400/20 text-amber-100' : 'bg-white/10 text-white/80'}`}>
-              {bossWon ? '👑 הכתר של הכיתה שלך! הוא מחכה במסלול' : `אפשר עד ${BOSS_LIVES - 1} טעויות. חוזרים לנושאים החלשים ומנסים שוב`}
+              {bossWon ? '👑 הכתר של הכיתה שלך! הוא מחכה במסך הבית' : `אפשר עד ${BOSS_LIVES - 1} טעויות. חוזרים לנושאים החלשים ומנסים שוב`}
             </div>
           )}
           <RoundProgress prev={prev} profile={profile} />
@@ -91,7 +91,7 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
               </button>
               {!boss && (
                 <button onClick={onNext} className="btn-ghost w-full">
-                  ממשיכים במסלול ←
+                  לנושא הבא ←
                 </button>
               )}
             </>

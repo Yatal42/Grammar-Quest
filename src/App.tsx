@@ -264,7 +264,6 @@ export default function App() {
           onWords={() => startWords()}
           onQuickPenalty={() => startPenalty({ ...(profile.practice ?? DEFAULT_PRACTICE), topics: [] })}
           onSetup={() => setScreen({ name: 'setup' })}
-          onNext={goNext}
           onAchievements={() => setScreen({ name: 'achievements' })}
           onTopic={openTopic}
           onUpdate={storeProfile}
