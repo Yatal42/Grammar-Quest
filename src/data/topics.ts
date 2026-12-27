@@ -819,7 +819,7 @@ const REVISITED: Partial<Record<Grade, string[]>> = {
   12: ['tense-contrast', 'perfect-vs-past', 'passive-past', 'third-conditional', 'modal-perfects', 'gerunds-infinitives', 'relative-clauses'],
 }
 
-/** Practice material that isn't a step on the grammar path: each grade's words, and literature. */
+/** Practice material that isn't a step on the grammar path: each grade's words. */
 export const EXTRAS: Topic[] = [
   ...GRADES.map((grade) => ({
     id: `words-${grade}`,
@@ -830,15 +830,6 @@ export const EXTRAS: Topic[] = [
     tip: 'חשבו באיזה משפט כבר פגשתם את המילה.',
     questions: [],
   })),
-  {
-    id: 'open-window',
-    title: 'The Open Window',
-    he: 'ספרות: העלילה והדמויות',
-    emoji: '🪟',
-    grade: 9,
-    tip: 'ורה ממציאה למר נאטל סיפור על שלושה גברים שלא חזרו מציד. כשהם חוזרים, הוא בטוח שאלה רוחות.',
-    questions: [],
-  },
 ]
 
 export function findTopic(id: string | undefined): Topic | undefined {

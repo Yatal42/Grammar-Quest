@@ -1,5 +1,6 @@
 import type { Grade } from '../data/topics'
 import { VOCABULARY, type VocabCategory, type Word } from '../data/vocabulary'
+import { pickWrong } from '../data/vocab/similar'
 import { shuffle } from './game'
 
 export const WORD_SECONDS = 50
@@ -79,10 +80,6 @@ export function wordsForGrade(grade: Grade): VocabEntry[] {
   return all
 }
 
-function meaningsExcept(entries: { he: string }[], he: string) {
-  return [...new Set(entries.map((entry) => entry.he).filter((item) => item !== he))]
-}
-
 export function drawPrompt(pool: VocabEntry[], used: Set<string>): VocabPrompt | null {
   if (pool.length === 0) return null
   let fresh = pool.filter((entry) => !used.has(`${entry.en}\n${entry.he}`))
@@ -92,9 +89,8 @@ export function drawPrompt(pool: VocabEntry[], used: Set<string>): VocabPrompt |
   }
   const word = fresh[Math.floor(Math.random() * fresh.length)]
   used.add(`${word.en}\n${word.he}`)
-  let meanings = meaningsExcept(pool, word.he)
-  if (meanings.length < 3) meanings = meaningsExcept(flatten(), word.he)
-  const distractors = shuffle(meanings).slice(0, 3)
-  if (distractors.length < 3) return null
-  return { en: word.en, he: word.he, options: shuffle([word.he, ...distractors]) }
+  let wrong = pickWrong(word, shuffle(pool))
+  if (wrong.length < 3) wrong = pickWrong(word, shuffle(flatten()))
+  if (wrong.length < 3) return null
+  return { en: word.en, he: word.he, options: shuffle([word.he, ...wrong.map((entry) => entry.he)]) }
 }

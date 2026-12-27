@@ -1,5 +1,6 @@
 import { GENERATORS } from '../data/generators'
 import { buildQuestion, canBuild } from '../data/generators/builder'
+import { schoolQuestions } from '../data/generators/packs'
 import { TOPICS, findTopic, materialFor, type Grade, type Question, type Topic } from '../data/topics'
 import type { Profile, RecentQuestions } from './storage'
 
@@ -199,7 +200,10 @@ export function planRound(
     slots -= pinned.length
     const left = share - pinned.length
     const built = canBuild(topic.id) ? freshSentences(topic, learner.grade, Math.ceil(left / 2)) : []
-    const items = pickVaried(pool, history, share - built.length, pinned)
+    // Half the words come from the schools' test lists, so the bigger pool doesn't bury them.
+    const school = pool.slice(0, schoolQuestions(topic.id))
+    const start = school.length ? pickVaried(school, history, pinned.length + Math.ceil(left / 2), pinned) : pinned
+    const items = pickVaried(pool, history, share - built.length, start)
     picked.push(...items, ...built)
     // Forget early enough that part of the pool is always new again.
     recents[topic.id] = remember(history, items.map((item) => item.sig), Math.min(RECENT_CAP, Math.floor(pool.length * 0.6)))
