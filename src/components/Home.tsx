@@ -9,6 +9,7 @@ import { AVATAR_RULES, PASS_STARS, bossBeaten, bossReady, isUnlocked, nextStep, 
 import { sfx } from '../lib/sound'
 import Stars from './Stars'
 import GradePicker from './GradePicker'
+import Boss from './Boss'
 import Creature from './Creature'
 import Scene from './Scene'
 import { mysteryOf } from '../data/mysteries'
@@ -345,7 +346,7 @@ function BossCard(props: { grade: Grade; ready: boolean; beaten: boolean; starre
       onClick={onFight}
       className={`card flex cursor-pointer flex-col items-start p-3 text-right transition enabled:hover:-translate-y-1 disabled:cursor-default ${beaten ? 'bg-sun-soft ring-2 ring-sun-edge' : ready ? 'ring-2 ring-bad-line' : 'bg-tile'}`}
     >
-      {beaten ? <Icon name="crown" className="text-3xl text-sun-edge" /> : <Creature body="mouth" color={4} size={40} hidden={!ready} />}
+      {beaten ? <Icon name="crown" className="text-3xl text-sun-edge" /> : <Boss size={40} hidden={!ready} />}
       <div className="mt-1 font-extrabold">{beaten ? 'הבוס נוצח!' : 'הבוס של הכיתה'}</div>
       <div className="text-sm text-ink-soft">
         {beaten

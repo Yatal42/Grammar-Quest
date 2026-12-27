@@ -8,6 +8,8 @@ import GradePicker from './GradePicker'
 import SaveButton from './SaveButton'
 import Icon from './Icon'
 import TopicCreature from './TopicCreature'
+import Boss from './Boss'
+import Scene from './Scene'
 
 export type Mistake = { item: PlayItem; given: string }
 
@@ -146,7 +148,7 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
     <div
       className={`mx-auto flex w-full max-w-3xl flex-col gap-3 sm:gap-5 ${dock ? 'h-[calc(100dvh-1.5rem)] -mb-6 sm:h-[calc(100dvh-2.5rem)] sm:-mb-10' : ''}`}
     >
-      <div className="shrink-0 space-y-5">
+      <div className={`shrink-0 ${maxLives ? 'space-y-3' : 'space-y-5'}`}>
       <div className="flex items-center gap-3">
         <button onClick={() => onQuit(score)} className="btn-ghost min-h-11 min-w-11 px-3" title="יציאה">
           <Icon name="close" />
@@ -172,6 +174,17 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
         </div>
         {grade && onGrade && <GradePicker grade={grade} onPick={(g) => onGrade(g, score)} />}
       </div>
+
+      {!!maxLives && (
+        <Scene place="class" low className="h-28 rounded-2xl [@media(max-height:740px)]:h-16">
+          <div
+            className="absolute inset-x-0 bottom-1 flex h-[88%] origin-bottom justify-center transition-transform duration-500"
+            style={{ transform: `scale(${1 - 0.6 * (correct / items.length)})` }}
+          >
+            <Boss key={answered ? `a${idx}` : 'idle'} size={100} className={`h-full w-auto ${answered ? (answered.ok ? 'animate-caught' : 'animate-hop') : ''}`} />
+          </div>
+        </Scene>
+      )}
 
       <div className="flex items-center justify-between text-lg">
         <div className="font-bold">
@@ -307,7 +320,7 @@ function ChoiceView({ item, answered, onAnswer }: ViewProps) {
   return (
     <div className="space-y-6">
       <Sentence text={item.question.q} fill={answered ? item.correct : undefined} />
-      <div className={`grid gap-3 ${answered ? 'grid-cols-2' : 'sm:grid-cols-2'}`} dir="ltr">
+      <div className={`grid gap-3 [@media(max-height:740px)]:gap-2 ${answered ? 'grid-cols-2' : 'sm:grid-cols-2'}`} dir="ltr">
         {item.options.map((o, i) => {
           const isCorrect = o === item.correct
           const isPicked = answered?.value === o
@@ -323,7 +336,7 @@ function ChoiceView({ item, answered, onAnswer }: ViewProps) {
               key={o}
               disabled={!!answered}
               onClick={() => onAnswer(o)}
-              className={`flex min-h-11 items-center gap-3 px-4 text-left font-semibold ${answered ? 'py-2 text-base' : 'py-4 text-xl'} ${style}`}
+              className={`flex min-h-11 items-center gap-3 px-4 text-left font-semibold ${answered ? 'py-2 text-base' : 'py-4 text-xl [@media(max-height:740px)]:py-2'} ${style}`}
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-sm">
                 {i + 1}

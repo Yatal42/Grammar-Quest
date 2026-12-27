@@ -13,6 +13,7 @@ import RoundProgress from './RoundProgress'
 import { DAILY_GOAL, dailyXp } from '../lib/today'
 import { PASS_STARS, newlyUnlocked } from '../lib/journey'
 import Icon from './Icon'
+import Boss from './Boss'
 
 type Props = {
   mode: Mode
@@ -59,7 +60,10 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
   return (
     <div className="animate-pop mx-auto max-w-2xl space-y-5">
       <div className="card p-8 text-center">
-        <div className="animate-float text-7xl">{profile.avatar}</div>
+        <div className="flex items-end justify-center gap-4">
+          {(!boss || bossWon) && <div className="animate-float text-7xl">{profile.avatar}</div>}
+          {boss && <Boss size={bossWon ? 44 : 110} />}
+        </div>
         <h1 className="mt-3 text-3xl font-extrabold">{mode === 'blitz' ? 'נגמר הזמן!' : headline}</h1>
         {mode !== 'blitz' && !boss && <Stars value={result.stars} className="mt-3 justify-center text-4xl" />}
 
