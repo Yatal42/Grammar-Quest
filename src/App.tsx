@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BOSS_LIVES, buildBoss, buildPenalty, buildReview, buildSession, starsFor, type Mode, type PlayItem } from './lib/game'
-import { loadProfile, saveProfile, type FixCard, type Practice, type Profile } from './lib/storage'
+import { loadProfile, saveProfile, type FixCard, type Practice, type Profile, type TopicMode } from './lib/storage'
 import { DAILY_GOAL, dayKey, dueFixes, gainXp, gradeReview, markToday, matchesToday, mergeFixes, settleStreak, todayFor } from './lib/today'
 import { countRound, newBadges, type Achievement } from './lib/achievements'
 import { nextStep } from './lib/journey'
@@ -10,7 +10,6 @@ import Home from './components/Home'
 import Game, { type GameResult } from './components/Game'
 import Results from './components/Results'
 import Dictionary from './components/Dictionary'
-import Lessons from './components/Lessons'
 import Lesson from './components/Lesson'
 import WordGame, { type WordResult } from './components/WordGame'
 import Penalty, { type PenaltyResult } from './components/Penalty'
@@ -21,8 +20,7 @@ import Achievements from './components/Achievements'
 type Screen =
   | { name: 'home' }
   | { name: 'dictionary' }
-  | { name: 'lessons' }
-  | { name: 'lesson'; topicId: string; from: 'home' | 'lessons' }
+  | { name: 'lesson'; topicId: string; read?: boolean }
   | { name: 'game'; mode: Mode; topicId?: string; grade?: Grade; practice?: Practice; items: PlayItem[] }
   | { name: 'setup' }
   | { name: 'results'; mode: Mode; topicId?: string; grade?: Grade; practice?: Practice; result: GameResult; prev: Profile }
@@ -104,16 +102,17 @@ export default function App() {
     setScreen({ name: 'game', mode, topicId, practice, items: built.items })
   }
 
-  const openLesson = (topicId: string, from: 'home' | 'lessons') => {
+  /** A new topic opens with a short warmup; looking up a rule goes straight to the page. */
+  const openLesson = (topicId: string, read = false) => {
     if (!profile.lessonsSeen?.includes(topicId)) {
       storeProfile({ ...profile, lessonsSeen: [...(profile.lessonsSeen ?? []), topicId] })
     }
-    setScreen({ name: 'lesson', topicId, from })
+    setScreen({ name: 'lesson', topicId, read })
   }
 
   const goNext = () => {
     const step = nextStep(profile)
-    if (step.kind === 'lesson') openLesson(step.topic.id, 'home')
+    if (step.kind === 'lesson') openLesson(step.topic.id)
     else if (step.kind === 'topic') start('topic', step.topic.id)
     else if (step.kind === 'boss') start('boss', undefined, step.grade)
     else start('mix')
@@ -136,6 +135,16 @@ export default function App() {
       const only = practice.topics.length === 1 ? TOPICS.find((t) => t.id === practice.topics[0]) : undefined
       start(only ? 'topic' : 'mix', only?.id, undefined, practice)
     }
+  }
+
+  const openTopic = (topicId: string, mode: TopicMode) => {
+    const grammar = TOPICS.some((t) => t.id === topicId)
+    if (mode === 'penalty') penaltyOn(topicId)
+    else if (mode === 'read') {
+      if (grammar) openLesson(topicId, true)
+      else setScreen({ name: 'dictionary' })
+    } else if (grammar) start('topic', topicId)
+    else start('mix', undefined, undefined, { topics: [topicId], size: DEFAULT_PRACTICE.size })
   }
 
   const startWords = (round = 0) => setScreen({ name: 'words', round, prev: profile })
@@ -253,10 +262,11 @@ export default function App() {
           onStart={start}
           onDictionary={() => setScreen({ name: 'dictionary' })}
           onWords={() => startWords()}
-          onPenalty={(topicId) => (topicId ? penaltyOn(topicId) : setScreen({ name: 'setup' }))}
+          onQuickPenalty={() => startPenalty({ ...(profile.practice ?? DEFAULT_PRACTICE), topics: [] })}
+          onSetup={() => setScreen({ name: 'setup' })}
           onNext={goNext}
           onAchievements={() => setScreen({ name: 'achievements' })}
-          onLearn={(topicId) => (topicId ? openLesson(topicId, 'home') : setScreen({ name: 'lessons' }))}
+          onTopic={openTopic}
           onUpdate={storeProfile}
           onReset={() => storeProfile(null)}
         />
@@ -268,13 +278,6 @@ export default function App() {
       {screen.name === 'dictionary' && (
         <Dictionary profile={profile} onUpdate={storeProfile} onBack={() => setScreen({ name: 'home' })} />
       )}
-      {screen.name === 'lessons' && (
-        <Lessons
-          grade={profile.grade}
-          onOpen={(topicId) => openLesson(topicId, 'lessons')}
-          onBack={() => setScreen({ name: 'home' })}
-        />
-      )}
       {screen.name === 'lesson' &&
         (() => {
           const topic = TOPICS.find((t) => t.id === screen.topicId)
@@ -284,6 +287,7 @@ export default function App() {
               topic={topic}
               grade={profile.grade}
               avatar={profile.avatar}
+              read={screen.read}
               onMiss={rememberMiss}
               onScore={(result) => {
                 setProfile((current) => {
@@ -298,8 +302,8 @@ export default function App() {
               }}
               onPractice={() => start('topic', topic.id)}
               onPenalty={() => penaltyOn(topic.id)}
-              onBack={() => setScreen(screen.from === 'lessons' ? { name: 'lessons' } : { name: 'home' })}
-              onOpen={(topicId) => openLesson(topicId, screen.from)}
+              onBack={() => setScreen({ name: 'home' })}
+              onOpen={(topicId) => openLesson(topicId, true)}
             />
           )
         })()}
@@ -335,7 +339,6 @@ export default function App() {
           items={screen.items}
           size={screen.practice.size}
           relaxed={screen.practice.relaxed}
-          onChange={() => setScreen({ name: 'setup' })}
           avatar={profile.avatar}
           league={profile.penaltyLeague ?? 1}
           onMiss={rememberMiss}
