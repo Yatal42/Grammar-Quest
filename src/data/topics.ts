@@ -26,15 +26,23 @@ export const GRADE_LABELS: Record<Grade, string> = {
   12: 'י"ב',
 }
 
-export const CURRICULUM_NOTE = 'החלוקה לכיתות לפי תכנית הלימודים באנגלית של משרד החינוך (2020), בתוספת נושאי הספר Grammar Issues 1 (נושאים מתקדמים מופיעים בכיתות י\'–י"ב)'
+export const CURRICULUM_NOTE =
+  "החלוקה לכיתות ו'–ט' לפי טבלאות הדקדוק בתכנית הלימודים באנגלית 2020 של משרד החינוך ולפי חומרי מבחן מבתי ספר. בכיתות י'–י\"ב: נושאי המשך"
 
-export const TOPICS: Topic[] = [
+const BANK: Omit<Topic, 'grade'>[] = [
+  {
+    id: 'to-be',
+    title: 'To Be (am / is / are)',
+    he: 'הפועל להיות',
+    emoji: '🙋',
+    tip: "I הולך עם am. he / she / it הולכים עם is. you / we / they הולכים עם are. שלילה: מוסיפים not. שאלה: am / is / are עובר להתחלה.",
+    questions: [],
+  },
   {
     id: 'present-simple',
     title: 'Present Simple',
     he: 'הווה פשוט',
     emoji: '☀️',
-    grade: 6,
     tip: 'משתמשים בהווה פשוט להרגלים ועובדות. עם he / she / it מוסיפים s לפועל: She plays. בשלילה ובשאלה: does / doesn\'t + פועל בסיסי.',
     questions: [
       { t: 'c', q: 'My sister ___ to school by bus every day.', o: ['goes', 'go', 'going', 'is go'], e: 'My sister = she, ולכן מוסיפים es: goes.' },
@@ -53,7 +61,6 @@ export const TOPICS: Topic[] = [
     title: 'Present Progressive',
     he: 'הווה מתמשך',
     emoji: '🏃',
-    grade: 6,
     tip: 'פעולה שקורית עכשיו: am / is / are + פועל עם ing. מילים שמרמזות: now, right now, at the moment, Look!, Listen!',
     questions: [
       { t: 'c', q: 'Look! The children ___ in the garden.', o: ['are playing', 'play', 'plays', 'is playing'], e: 'Look! מרמז שזה קורה עכשיו. the children = they, ולכן are playing.' },
@@ -68,11 +75,18 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    id: 'was-were',
+    title: 'Was / Were',
+    he: 'הפועל להיות בעבר',
+    emoji: '📸',
+    tip: "העבר של am / is הוא was, והעבר של are הוא were. שלילה: wasn't / weren't. שאלה: Was / Were עובר להתחלה, בלי did.",
+    questions: [],
+  },
+  {
     id: 'past-simple',
     title: 'Past Simple',
     he: 'עבר פשוט',
     emoji: '⏪',
-    grade: 6,
     tip: 'פעולה שהסתיימה בעבר. פעלים רגילים מקבלים ed (played), ויש פעלים חריגים (go - went, see - saw). בשלילה ובשאלה: did / didn\'t + פועל בסיסי.',
     questions: [
       { t: 'c', q: 'Yesterday we ___ to the beach.', o: ['went', 'go', 'goed', 'gone'], e: 'go הוא פועל חריג: go - went.' },
@@ -91,7 +105,6 @@ export const TOPICS: Topic[] = [
     title: 'There is / There are',
     he: 'יש / יש (רבים)',
     emoji: '📦',
-    grade: 6,
     tip: 'משתמשים ב-There is לפני יחיד או משהו שלא סופרים, וב-There are לפני רבים. בשלילה: There isn\'t / There aren\'t.',
     questions: [
       { t: 'c', q: '___ a cat under the table.', o: ['There is', 'There are', 'It is', 'They are'], e: 'a cat - יחיד, ולכן There is.' },
@@ -107,7 +120,6 @@ export const TOPICS: Topic[] = [
     title: 'Will / Going to',
     he: 'עתיד',
     emoji: '🚀',
-    grade: 6,
     tip: 'בעתיד משתמשים ב-will + פועל בסיסי (I will help you), או ב-am / is / are going to + פועל בסיסי לתוכניות (We are going to travel). בשלילה: won\'t, או isn\'t / aren\'t going to.',
     questions: [
       { t: 'c', q: 'We ___ going to visit Grandma tomorrow.', o: ['are', 'is', 'am', 'will'], e: 'we הולך עם are: we are going to.' },
@@ -126,7 +138,6 @@ export const TOPICS: Topic[] = [
     title: 'Comparatives & Superlatives',
     he: 'השוואה והפלגה',
     emoji: '🏆',
-    grade: 6,
     tip: 'מילה קצרה: er / the est (tall - taller - the tallest). מילה ארוכה: more / the most. חריגים: good - better - the best, bad - worse - the worst. כך משווים גם תוארי פועל: fast - faster, carefully - more carefully, well - better.',
     questions: [
       { t: 'c', q: 'An elephant is ___ than a horse.', o: ['bigger', 'more big', 'biggest', 'the biggest'], e: 'big היא מילה קצרה, מכפילים את g ומוסיפים er.' },
@@ -147,7 +158,6 @@ export const TOPICS: Topic[] = [
     title: 'Much / Many / Some / Any',
     he: 'כמתים',
     emoji: '🍎',
-    grade: 6,
     tip: 'משתמשים ב-many לדברים שסופרים (books), וב-much לדברים שלא סופרים (water). some במשפט חיובי, any בשלילה ובשאלה. a lot of מתאים לשניהם. a few (כמה) לדברים שסופרים, a little (קצת) לדברים שלא סופרים.',
     questions: [
       { t: 'c', q: 'How ___ water do you drink a day?', o: ['much', 'many', 'some', 'few'], e: 'water לא נספר - much.' },
@@ -167,7 +177,6 @@ export const TOPICS: Topic[] = [
     title: "Can / Can't",
     he: 'יכול / לא יכול',
     emoji: '💪',
-    grade: 6,
     tip: 'משתמשים ב-can כדי לדבר על יכולת (I can swim) וכדי לבקש (Can you help me?). אחרי can בא פועל בסיסי, בלי to ובלי s. בשלילה: can\'t או cannot.',
     questions: [
       { t: 'c', q: 'She can ___ the piano very well.', o: ['play', 'plays', 'to play', 'playing'], e: 'אחרי can בא פועל בסיסי: play.' },
@@ -185,7 +194,6 @@ export const TOPICS: Topic[] = [
     title: 'Pronouns & Possessives',
     he: 'כינויי גוף ושייכות',
     emoji: '👫',
-    grade: 6,
     tip: 'כינוי גוף בא לפני הפועל (I, he, she, we, they). אחרי הפועל או אחרי מילת יחס באים me, him, her, us, them. לשייכות: my, his, her, our, their, או \'s אחרי שם: Dan\'s bag.',
     questions: [
       { t: 'c', q: '___ is my best friend. Her name is Maya.', o: ['She', 'Her', 'He', 'Him'], e: 'לפני הפועל בא כינוי גוף נושא, ו-Maya היא בת: She.' },
@@ -204,7 +212,6 @@ export const TOPICS: Topic[] = [
     title: 'Articles: a / an / the',
     he: 'תוויות יידוע',
     emoji: '🅰️',
-    grade: 6,
     tip: 'משתמשים ב-a לפני מילה שמתחילה בצליל עיצור (a dog), וב-an לפני צליל תנועה (an apple). the - כשמדובר במשהו מסוים שכבר יודעים עליו, או שיש רק אחד כזה (the sun).',
     questions: [
       { t: 'c', q: 'I eat ___ apple every morning.', o: ['an', 'a', 'two', 'many'], e: 'apple מתחילה בצליל תנועה, ולכן an.' },
@@ -222,7 +229,6 @@ export const TOPICS: Topic[] = [
     title: 'Prepositions: in / on / at',
     he: 'מילות יחס של זמן ומקום',
     emoji: '📍',
-    grade: 6,
     tip: 'זמן: at לשעה (at 5 o\'clock), on ליום (on Monday), in לחודש, לשנה ולעונה (in May, in summer). מקום: in - בתוך, on - על, under - מתחת, next to - ליד, between - בין.',
     questions: [
       { t: 'c', q: "The lesson starts ___ 8 o'clock.", o: ['at', 'on', 'in', 'to'], e: 'לפני שעה: at.' },
@@ -241,7 +247,6 @@ export const TOPICS: Topic[] = [
     title: 'Question Words',
     he: 'מילות שאלה',
     emoji: '❓',
-    grade: 6,
     tip: 'מילות שאלה: What - מה, Where - איפה, When - מתי, Who - מי, Why - למה, How - איך, How many - כמה, How old - בן כמה. אחרי מילת השאלה בא בדרך כלל do / does / did או is / are.',
     questions: [
       { t: 'c', q: '___ do you live? In Tel Aviv.', o: ['Where', 'When', 'Who', 'What'], e: 'התשובה היא מקום, ולכן Where.' },
@@ -261,7 +266,6 @@ export const TOPICS: Topic[] = [
     title: 'And / But / Or / Because',
     he: 'מילות קישור',
     emoji: '🧩',
-    grade: 6,
     tip: 'מילות קישור מחברות בין חלקי משפט: and - ו (הוספה), but - אבל (ניגוד), or - או (בחירה), because - כי (סיבה).',
     questions: [
       { t: 'c', q: 'I like apples ___ bananas.', o: ['and', 'but', 'because', 'than'], e: 'מוסיפים עוד דבר שאוהבים: and.' },
@@ -279,7 +283,6 @@ export const TOPICS: Topic[] = [
     title: 'Adverbs',
     he: 'תוארי פועל (תדירות ואופן)',
     emoji: '⏰',
-    grade: 6,
     tip: 'תוארי תדירות (always, usually, often, sometimes, never) באים לפני הפועל הרגיל, אבל אחרי am / is / are. תוארי אופן מתארים איך עושים משהו, ובדרך כלל מוסיפים ly: quick - quickly. חריג: good - well.',
     questions: [
       { t: 'c', q: 'She ___ late for school. She is always on time.', o: ['is never', 'never is', 'is always', 'always is'], e: 'היא תמיד בזמן, אז היא אף פעם לא מאחרת. never בא אחרי is.' },
@@ -296,7 +299,6 @@ export const TOPICS: Topic[] = [
     title: 'Modals',
     he: 'פעלים מודאליים',
     emoji: '🚦',
-    grade: 7,
     tip: 'פעלים מודאליים: must - חובה, mustn\'t - אסור, should - עצה, don\'t have to - לא חייבים, could - בקשה מנומסת, would like - הייתי רוצה. אחריהם בא פועל בסיסי בלי to.',
     questions: [
       { t: 'c', q: 'You ___ wear a seatbelt in the car. It is the law.', o: ['must', 'can', 'should not', 'might'], e: 'חוק או חובה - must.' },
@@ -315,7 +317,6 @@ export const TOPICS: Topic[] = [
     title: 'Reported Speech',
     he: 'דיבור עקיף',
     emoji: '🗣️',
-    grade: 7,
     tip: 'כדי לספר מה מישהו אמר: said that... או told + אדם + that... משנים את כינוי הגוף: Dan: "I am hungry." - Dan said that he is hungry. אחרי told חייב לבוא אדם (told me), ואחרי said - לא.',
     questions: [
       { t: 'c', q: 'Maya: "I love pizza." - Maya said that ___ loves pizza.', o: ['she', 'I', 'he', 'you'], e: 'I של מאיה הופך ל-she.' },
@@ -334,7 +335,6 @@ export const TOPICS: Topic[] = [
     title: 'Reflexive Pronouns',
     he: 'כינויים חוזרים',
     emoji: '🪞',
-    grade: 7,
     tip: 'כשמישהו עושה פעולה לעצמו משתמשים בכינוי חוזר: myself, yourself, himself, herself, itself, ourselves, yourselves, themselves. גם כדי להדגיש שעשינו לבד: She made it herself.',
     questions: [
       { t: 'c', q: 'I cut ___ with a knife.', o: ['myself', 'me', 'mine', 'itself'], e: 'חתכתי את עצמי - I הולך עם myself.' },
@@ -352,7 +352,6 @@ export const TOPICS: Topic[] = [
     title: 'Mine / Yours / Whose',
     he: 'כינויי קניין ושייכות',
     emoji: '🔑',
-    grade: 7,
     tip: 'כינויי קניין עומדים לבד, בלי שם עצם אחריהם: mine, yours, his, hers, ours, theirs. This is my book = This book is mine. כדי לשאול "של מי?" משתמשים ב-Whose. אפשר גם לומר belong to (שייך ל-) או own (הוא הבעלים של).',
     questions: [
       { t: 'c', q: 'This is not your pencil. It is ___.', o: ['mine', 'my', 'me', 'I'], e: 'אין שם עצם אחרי המילה, ולכן כינוי קניין: mine.' },
@@ -371,7 +370,6 @@ export const TOPICS: Topic[] = [
     title: 'When / Before / After',
     he: 'משפטי זמן',
     emoji: '⏱️',
-    grade: 7,
     tip: 'מילות זמן מחברות שני משפטים ומראות מה קרה קודם: before - לפני ש..., after - אחרי ש..., when - כאשר. אפשר לשים אותן בתחילת המשפט (עם פסיק) או באמצע. כשמדברים על העתיד, אחרי מילת הזמן בא הווה פשוט ולא will: I will call you when I get home.',
     questions: [
       { t: 'c', q: 'I brush my teeth ___ I go to bed.', o: ['before', 'after', 'than', 'what'], e: 'קודם מצחצחים שיניים ואז הולכים לישון: before.' },
@@ -386,11 +384,18 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    id: 'stative-verbs',
+    title: 'Stative Verbs',
+    he: 'פעלי מצב, ופשוט מול מתמשך',
+    emoji: '🧠',
+    tip: 'פעלי מצב כמו know, want, need, like, believe, belong לא מקבלים ing, גם כשמדברים על עכשיו: I know, לא I am knowing. פעולה שקורית עכשיו: am / is / are + ing.',
+    questions: [],
+  },
+  {
     id: 'past-progressive',
     title: 'Past Progressive',
     he: 'עבר מתמשך',
     emoji: '🎞️',
-    grade: 8,
     tip: 'פעולה שהייתה באמצע בזמן מסוים בעבר: was / were + פועל עם ing. נפוץ עם when ו-while: I was reading when the phone rang.',
     questions: [
       { t: 'c', q: 'At 8 pm yesterday I ___ dinner.', o: ['was eating', 'were eating', 'ate', 'am eating'], e: 'בשעה מסוימת בעבר, באמצע פעולה: was eating.' },
@@ -407,7 +412,6 @@ export const TOPICS: Topic[] = [
     title: 'Simple vs Progressive',
     he: 'השוואת זמנים: פשוט מול מתמשך',
     emoji: '🔀',
-    grade: 8,
     tip: 'הווה פשוט - הרגלים ועובדות (every day, usually). הווה מתמשך - מה שקורה עכשיו (now, Look!). עבר פשוט - פעולה שהסתיימה (yesterday, last week). עבר מתמשך - פעולה שהייתה באמצע בעבר. פעלי מצב כמו know, like, want, need, believe בדרך כלל לא באים עם ing.',
     questions: [
       { t: 'c', q: 'My dad usually ___ to work, but this week he is driving.', o: ['walks', 'is walking', 'walking', 'was walking'], e: 'המילה usually מראה הרגל, ולכן הווה פשוט: walks.' },
@@ -426,7 +430,6 @@ export const TOPICS: Topic[] = [
     title: 'Relative Clauses',
     he: 'משפטי זיקה',
     emoji: '🔗',
-    grade: 8,
     tip: 'מילות זיקה מחברות מידע על שם עצם: who - לאנשים, which - לחפצים ובעלי חיים, that - לשניהם, where - למקומות, whose - של מי.',
     questions: [
       { t: 'c', q: 'The girl ___ sits next to me is from Haifa.', o: ['who', 'which', 'where', 'whose'], e: 'the girl היא אדם - who.' },
@@ -443,7 +446,6 @@ export const TOPICS: Topic[] = [
     title: 'Used to',
     he: 'הרגל בעבר',
     emoji: '📼',
-    grade: 8,
     tip: 'משתמשים ב-used to + פועל בסיסי כדי לדבר על הרגל או מצב שהיה פעם וכבר לא. בשלילה ובשאלה מורידים את ה-d: didn\'t use to, Did you use to...?',
     questions: [
       { t: 'c', q: 'I ___ play with dolls when I was little.', o: ['used to', 'use to', 'was used to', 'used'], e: 'הרגל בעבר: used to + פועל בסיסי.' },
@@ -461,7 +463,6 @@ export const TOPICS: Topic[] = [
     title: 'Passive: Present Simple',
     he: 'סביל בהווה',
     emoji: '🔄',
-    grade: 8,
     tip: 'כשחשוב מה נעשה ולא מי עשה, משתמשים בסביל: am / is / are + V3. English is spoken here. כדי לציין מי עשה את הפעולה מוסיפים by.',
     questions: [
       { t: 'c', q: 'English ___ all over the world.', o: ['is spoken', 'speaks', 'is speaking', 'spoken'], e: 'סביל בהווה: is + V3.' },
@@ -479,7 +480,6 @@ export const TOPICS: Topic[] = [
     title: 'Future Forms',
     he: 'דרכים לדבר על העתיד',
     emoji: '🔮',
-    grade: 8,
     tip: 'יש כמה דרכים לדבר על העתיד: going to - תוכנית או משהו שרואים שעומד לקרות. will - תחזית או הבטחה. הווה פשוט - לוחות זמנים (The train leaves at 8). הווה מתמשך - סידורים שנקבעו (I\'m meeting Dan tomorrow).',
     questions: [
       { t: 'c', q: "The train ___ at 7:30 tomorrow morning. Don't be late!", o: ['leaves', 'left', 'leaving', 'leave'], e: 'לוח זמנים קבוע - הווה פשוט: leaves.' },
@@ -499,7 +499,6 @@ export const TOPICS: Topic[] = [
     title: 'Present Perfect',
     he: 'הווה מושלם',
     emoji: '✅',
-    grade: 9,
     tip: 'המבנה: have / has + V3. משתמשים בו לניסיון חיים (ever, never), פעולה שהסתיימה לא מזמן (just, already, yet), ומשהו שהתחיל בעבר ונמשך עד עכשיו (for, since).',
     questions: [
       { t: 'c', q: 'I ___ never been to Japan.', o: ['have', 'has', 'am', 'did'], e: 'I + have + V3.' },
@@ -519,7 +518,6 @@ export const TOPICS: Topic[] = [
     title: 'Present Perfect Progressive',
     he: 'הווה מושלם מתמשך',
     emoji: '⏳',
-    grade: 10,
     tip: 'המבנה: have / has been + פועל עם ing. משתמשים בו לפעולה שהתחילה בעבר ועדיין נמשכת, כשרוצים להדגיש כמה זמן היא נמשכת (for, since, How long): I have been waiting for an hour. עם פעלי מצב כמו know או like משתמשים בהווה מושלם רגיל.',
     questions: [
       { t: 'c', q: "I ___ for the bus for twenty minutes, and it still hasn't come!", o: ['have been waiting', 'am waiting', 'waited', 'has been waiting'], e: 'הפעולה התחילה לפני עשרים דקות ועדיין נמשכת: have been waiting.' },
@@ -538,7 +536,6 @@ export const TOPICS: Topic[] = [
     title: 'Present Perfect vs Past Simple',
     he: 'הווה מושלם מול עבר פשוט',
     emoji: '⚖️',
-    grade: 9,
     tip: 'כשיש זמן מוגדר בעבר (yesterday, last year, in 2020, ago) - עבר פשוט. כשאין זמן מוגדר, או עם ever / never / just / yet / since / for / so far - הווה מושלם.',
     questions: [
       { t: 'c', q: 'I ___ to Paris in 2019.', o: ['went', 'have gone', 'have been', 'go'], e: 'in 2019 הוא זמן מוגדר - עבר פשוט.' },
@@ -556,7 +553,6 @@ export const TOPICS: Topic[] = [
     title: 'Zero Conditional',
     he: 'משפט תנאי אפס',
     emoji: '🧪',
-    grade: 10,
     tip: 'משפט תנאי אפס מתאר עובדה או תוצאה שתמיד קורית: If + הווה פשוט, הווה פשוט. If you mix blue and yellow, you get green. כשמדברים על מקרה אחד בעתיד משתמשים בתנאי ראשון: If it rains tomorrow, we will stay home.',
     questions: [
       { t: 'c', q: 'If you mix red and white, you ___ pink.', o: ['get', 'got', 'would get', 'getting'], e: 'עובדה שתמיד נכונה: If + הווה פשוט, הווה פשוט.' },
@@ -575,7 +571,6 @@ export const TOPICS: Topic[] = [
     title: 'First Conditional',
     he: 'משפט תנאי ראשון',
     emoji: '🌦️',
-    grade: 9,
     tip: 'תנאי אמיתי שיכול לקרות: If + הווה פשוט, will + פועל בסיסי. If it rains, we will stay home. אחרי if לא שמים will!',
     questions: [
       { t: 'c', q: 'If it ___ tomorrow, we will stay home.', o: ['rains', 'will rain', 'rained', 'raining'], e: 'אחרי if - הווה פשוט.' },
@@ -592,7 +587,6 @@ export const TOPICS: Topic[] = [
     title: 'Second Conditional',
     he: 'משפט תנאי שני',
     emoji: '💭',
-    grade: 10,
     tip: 'תנאי דמיוני או לא סביר בהווה או בעתיד: If + עבר פשוט, would + פועל בסיסי. If I had a million shekels, I would travel the world. עם הפועל be משתמשים ב-were לכל הגופים: If I were you...',
     questions: [
       { t: 'c', q: 'If I ___ a lot of money, I would buy a big house.', o: ['had', 'have', 'would have', 'will have'], e: 'מצב דמיוני: אחרי if בא עבר פשוט - had.' },
@@ -611,7 +605,6 @@ export const TOPICS: Topic[] = [
     title: 'Third Conditional',
     he: 'משפט תנאי שלישי',
     emoji: '🔁',
-    grade: 11,
     tip: 'תנאי דמיוני על העבר, על משהו שלא קרה ואי אפשר לשנות: If + had + V3, would have + V3. If I had studied, I would have passed. כלומר: לא למדתי, ולכן לא עברתי.',
     questions: [
       { t: 'c', q: "If I ___ earlier, I wouldn't have missed the bus.", o: ['had woken up', 'woke up', 'would wake up', 'have woken up'], e: 'תנאי על העבר: If + had + V3.' },
@@ -630,7 +623,6 @@ export const TOPICS: Topic[] = [
     title: 'Wishes',
     he: 'משאלות (I wish)',
     emoji: '🌠',
-    grade: 11,
     tip: 'משאלה על ההווה (משהו שלא נכון עכשיו): wish + עבר פשוט - I wish I had a dog. עם be משתמשים ב-were: I wish I were taller. חרטה על העבר: wish + had + V3 - I wish I hadn\'t said that. כשרוצים שמישהו אחר ישנה התנהגות: wish + would.',
     questions: [
       { t: 'c', q: "I don't have a bike. I wish I ___ one.", o: ['had', 'have', 'will have', 'having'], e: 'משאלה על ההווה: wish + עבר פשוט - had.' },
@@ -649,7 +641,6 @@ export const TOPICS: Topic[] = [
     title: 'Passive: Past & Future',
     he: 'סביל בעבר ובעתיד',
     emoji: '🏛️',
-    grade: 9,
     tip: 'סביל בעבר: was / were + V3 (The house was built in 1990). סביל בעתיד: will be + V3. את מי שעשה את הפעולה מוסיפים עם by: The book was written by Roald Dahl.',
     questions: [
       { t: 'c', q: 'The Mona Lisa ___ by Leonardo da Vinci.', o: ['was painted', 'painted', 'is painting', 'was paint'], e: 'סביל בעבר: was + V3.' },
@@ -667,7 +658,6 @@ export const TOPICS: Topic[] = [
     title: 'Past Perfect',
     he: 'עבר מושלם',
     emoji: '🕰️',
-    grade: 9,
     tip: 'עבר מושלם (had + V3) מראה שפעולה אחת קרתה לפני פעולה אחרת בעבר: When we arrived, the movie had already started.',
     questions: [
       { t: 'c', q: 'When we arrived, the movie ___ already started.', o: ['had', 'has', 'have', 'did'], e: 'הסרט התחיל לפני שהגענו - had + V3.' },
@@ -685,7 +675,6 @@ export const TOPICS: Topic[] = [
     title: 'Past Perfect Progressive',
     he: 'עבר מושלם מתמשך',
     emoji: '⌛',
-    grade: 10,
     tip: 'המבנה: had been + פועל עם ing. מתאר פעולה שנמשכה זמן מה לפני רגע מסוים או לפני פעולה אחרת בעבר: I had been waiting for an hour when the bus finally came.',
     questions: [
       { t: 'c', q: 'When I arrived, they ___ for me for an hour.', o: ['had been waiting', 'have been waiting', 'are waiting', 'has been waiting'], e: 'הם חיכו שעה לפני שהגעתי (בעבר): had been waiting.' },
@@ -704,7 +693,6 @@ export const TOPICS: Topic[] = [
     title: 'Gerunds & Infinitives',
     he: 'פועל עם ing או עם to',
     emoji: '🎯',
-    grade: 9,
     tip: 'אחרי פעלים מסוימים בא to + פועל (want, decide, hope, would like), ואחרי אחרים בא פועל עם ing (enjoy, finish, mind). אחרי מילת יחס תמיד ing: good at swimming. אחרי let / make בא פועל בסיסי בלי to.',
     questions: [
       { t: 'c', q: 'I enjoy ___ books.', o: ['reading', 'to read', 'read', 'reads'], e: 'אחרי enjoy בא ing.' },
@@ -723,7 +711,6 @@ export const TOPICS: Topic[] = [
     title: 'Tag Questions',
     he: 'שאלות זנב',
     emoji: '🏷️',
-    grade: 9,
     tip: 'שאלת זנב היא שאלה קצרה בסוף משפט, כדי לוודא משהו. משפט חיובי - זנב שלילי, משפט שלילי - זנב חיובי: You are tired, aren\'t you? She doesn\'t like fish, does she?',
     questions: [
       { t: 'c', q: "You are Dana's brother, ___?", o: ["aren't you", 'are you', "don't you", "isn't he"], e: 'משפט חיובי עם are - זנב שלילי: aren\'t you.' },
@@ -741,7 +728,6 @@ export const TOPICS: Topic[] = [
     title: 'Adjectives: -ed / -ing',
     he: 'שמות תואר',
     emoji: '🎨',
-    grade: 10,
     tip: 'שם תואר מתאר שם עצם ובא לפניו (a red car), או אחרי פעלים כמו be, look, feel, sound, taste, smell (The soup tastes good). שם תואר עם ing מתאר את מה שגורם לרגש (The movie was boring), ועם ed את מי שמרגיש (I was bored). תואר פועל (ly) מתאר איך עושים פעולה.',
     questions: [
       { t: 'c', q: 'The movie was so ___ that I fell asleep.', o: ['boring', 'bored', 'bore', 'boredly'], e: 'הסרט גרם לשעמום, ולכן ing: boring.' },
@@ -760,7 +746,6 @@ export const TOPICS: Topic[] = [
     title: 'May / Might / Be able to',
     he: 'פעלים מודאליים - המשך',
     emoji: '🧭',
-    grade: 11,
     tip: 'אפשרות (אולי): may / might - It might rain. be able to - יכולת, גם בזמנים שבהם אי אפשר להשתמש ב-can: I will be able to come. ought to - כדאי (כמו should). be supposed to - אמור (מצופה ממני). had to - הייתי חייב (העבר של must ו-have to).',
     questions: [
       { t: 'c', q: 'Take an umbrella. It ___ rain later.', o: ['might', 'ought', 'is able to', 'supposed'], e: 'אולי ירד גשם - אפשרות: might.' },
@@ -779,7 +764,6 @@ export const TOPICS: Topic[] = [
     title: 'Modal Perfects',
     he: 'מודאלים על העבר',
     emoji: '🔙',
-    grade: 11,
     tip: 'מודאל + have + V3 מדבר על העבר: should have - הייתי צריך (וזה לא קרה), must have - בטוח ש... (הסקה), might / may have - אולי..., can\'t have - לא ייתכן ש..., could have - היה אפשר (אבל לא קרה).',
     questions: [
       { t: 'c', q: 'I failed the test. I ___ studied harder.', o: ['should have', 'must have', 'should', "can't have"], e: 'חרטה - הייתי צריך ולא עשיתי: should have.' },
@@ -794,3 +778,78 @@ export const TOPICS: Topic[] = [
     ],
   },
 ]
+
+/**
+ * Which grade each topic belongs to, in teaching order: the order of the path.
+ * Grades 6-9 follow the Ministry of Education's 2020 grammar bands (Band I, and Table 6 for grades 7-9).
+ * Grade 6 opens with what schools cover by mid-year. The bands don't place modals-advanced; schools teach
+ * semi-modals in grade 9, so it sits there.
+ */
+export const CURRICULUM: Record<Grade, string[]> = {
+  6: [
+    'to-be', 'present-simple', 'question-words', 'there-is', 'pronouns', 'articles', 'prepositions', 'can', 'adverbs',
+    'present-progressive', 'was-were', 'past-simple', 'quantifiers', 'connectors', 'future', 'comparatives',
+  ],
+  7: ['stative-verbs', 'modals', 'possessive-pronouns', 'reflexive-pronouns', 'time-clauses', 'reported-speech'],
+  8: ['past-progressive', 'tense-contrast', 'future-forms', 'present-perfect', 'relative-clauses', 'passive'],
+  9: [
+    'perfect-vs-past', 'modals-advanced', 'used-to', 'gerunds-infinitives', 'zero-conditional', 'first-conditional',
+    'second-conditional', 'passive-past',
+  ],
+  10: ['present-perfect-progressive', 'past-perfect', 'past-perfect-progressive', 'tag-questions', 'adjectives-ed-ing'],
+  11: ['third-conditional', 'wishes', 'modal-perfects'],
+  12: [],
+}
+
+export const TOPICS: Topic[] = GRADES.flatMap((grade) =>
+  CURRICULUM[grade].map((id) => {
+    const topic = BANK.find((item) => item.id === id)
+    if (!topic) throw new Error(`missing topic ${id}`)
+    return { ...topic, grade }
+  }),
+)
+
+/** Topics from earlier grades that the class goes back to, so they count as this grade's material too. */
+const REVISITED: Partial<Record<Grade, string[]>> = {
+  7: ['present-simple', 'present-progressive', 'past-simple', 'quantifiers', 'comparatives', 'future'],
+  8: ['past-simple', 'stative-verbs', 'modals'],
+  9: ['present-simple', 'present-progressive', 'stative-verbs', 'past-simple', 'past-progressive', 'modals', 'present-perfect'],
+  10: ['present-perfect', 'perfect-vs-past', 'first-conditional', 'second-conditional', 'passive-past', 'modals-advanced'],
+  11: ['past-perfect', 'second-conditional', 'passive-past', 'relative-clauses', 'gerunds-infinitives'],
+  12: ['tense-contrast', 'perfect-vs-past', 'passive-past', 'third-conditional', 'modal-perfects', 'gerunds-infinitives', 'relative-clauses'],
+}
+
+/** Practice material that isn't a step on the grammar path: each grade's words, and literature. */
+export const EXTRAS: Topic[] = [
+  ...GRADES.map((grade) => ({
+    id: `words-${grade}`,
+    title: 'Vocabulary',
+    he: `אוצר מילים של כיתה ${GRADE_LABELS[grade]}`,
+    emoji: '🔤',
+    grade,
+    tip: 'חשבו באיזה משפט כבר פגשתם את המילה.',
+    questions: [],
+  })),
+  {
+    id: 'open-window',
+    title: 'The Open Window',
+    he: 'ספרות: העלילה והדמויות',
+    emoji: '🪟',
+    grade: 9,
+    tip: 'ורה ממציאה למר נאטל סיפור על שלושה גברים שלא חזרו מציד. כשהם חוזרים, הוא בטוח שאלה רוחות.',
+    questions: [],
+  },
+]
+
+export function findTopic(id: string | undefined): Topic | undefined {
+  return TOPICS.find((topic) => topic.id === id) ?? EXTRAS.find((topic) => topic.id === id)
+}
+
+/** Everything learned in a grade: words first, then what is revisited, then what is new. */
+export function materialFor(grade: Grade): Topic[] {
+  return [
+    ...EXTRAS.filter((topic) => topic.grade === grade),
+    ...(REVISITED[grade] ?? []).flatMap((id) => findTopic(id) ?? []),
+    ...TOPICS.filter((topic) => topic.grade === grade),
+  ]
+}

@@ -25,6 +25,9 @@ export type FixCard = {
 
 export type Stats = { rounds?: number; perfect?: number; mastered?: number }
 
+/** What to practice: chosen topics (none = matched to the learner), how long, and whether answers are timed. */
+export type Practice = { topics: string[]; size: number; relaxed?: boolean }
+
 export type Profile = {
   name: string
   avatar: string
@@ -45,6 +48,8 @@ export type Profile = {
   frozenDays?: string[]
   lessonsSeen?: string[]
   penaltyLeague?: number
+  /** The last practice setup, offered again next time. */
+  practice?: Practice
   /** Avatars worn at some point stay available, even if their rule isn't met. */
   ownedAvatars?: string[]
   bosses?: Grade[]

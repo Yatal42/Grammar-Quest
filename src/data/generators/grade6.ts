@@ -96,6 +96,20 @@ function presentSimple(): Question[] {
     order('The children play football', 'ברבים הפועל נשאר בצורת הבסיס אחרי הנושא.'),
     order('Noa cleans the kitchen', 'בגוף שלישי יחיד הפועל מקבל s ובא אחרי הנושא.'),
   )
+  const wh: [string, string, string][] = [
+    ['Where ___ your cousins live? In Haifa.', 'do', 'cousins הם רבים (they), ולכן do.'],
+    ['Where ___ your uncle work? In a bank.', 'does', 'uncle הוא יחיד (he), ולכן does.'],
+    ['When ___ the lesson start? At eight.', 'does', 'lesson הוא יחיד (it), ולכן does.'],
+    ['What ___ you eat for breakfast? Eggs.', 'do', 'עם you שואלים עם do.'],
+    ['Why ___ they like this game? Because it is fun.', 'do', 'עם they שואלים עם do.'],
+    ['How ___ Maya get to school? By bus.', 'does', 'מאיה היא יחידה (she), ולכן does.'],
+  ]
+  for (const [q, correct, why] of wh) {
+    out.push(choice(q, correct, [correct === 'do' ? 'does' : 'do', 'is', 'are'], `בשאלת מידע בהווה פשוט: ${why}`))
+  }
+  for (const [name, verb, s] of [['Tom', 'eat', 'eats'], ['your sister', 'do', 'does'], ['your dad', 'cook', 'cooks']]) {
+    out.push(choice(`What does ${name} ___ every day?`, verb, [s, `${verb}ing`, `to ${verb}`], 'אחרי does הפועל חוזר לצורת הבסיס, בלי s.'))
+  }
   return pack('present-simple', out)
 }
 
@@ -219,7 +233,7 @@ function pastSimple(): Question[] {
   out.push(
     ...take(THIRD, IRREGULAR, 12, (p, v) =>
       choice(
-        `${PAST_TIMES[v.b.length % PAST_TIMES.length]} ${p.en} ___ ${v.obj}.`,
+        `${PAST_TIMES[v.b.length % PAST_TIMES.length].replace(/^./, (c) => c.toUpperCase())} ${p.en} ___ ${v.obj}.`,
         v.p,
         [v.b, v.bad, v.v3 === v.p ? v.ing : v.v3],
         `זה קרה והסתיים בעבר, והפועל ${v.b} בצורת העבר הוא ${v.p}.`,
@@ -363,6 +377,31 @@ function thereIs(): Question[] {
         'אחרי How many עם שם ברבים השאלה ממשיכה are there.',
       ),
     )
+  }
+  const rooms: [string, string][] = [
+    ['a towel in the bathroom', 'There is'],
+    ['a fridge next to the stove', 'There is'],
+    ['a swimming pool in front of the house', 'There is'],
+    ['two bedrooms upstairs', 'There are'],
+    ['four plates in the sink', 'There are'],
+    ['three toothbrushes in the bathroom', 'There are'],
+  ]
+  for (const [phrase, correct] of rooms) {
+    const one = correct === 'There is'
+    out.push(
+      choice(
+        `___ ${phrase}.`,
+        correct,
+        [one ? 'There are' : 'There is', 'They are', 'It is'],
+        one ? 'חפץ אחד בבית: There is.' : 'יותר מאחד בבית: There are.',
+      ),
+    )
+  }
+  for (const phrase of ['a shower downstairs', 'a dog in the kitchen', 'any soap in the bathroom', 'a mug on the table']) {
+    out.push(choice(`There ___ ${phrase}.`, "isn't", ["aren't", "don't", 'not'], "לפני יחיד, או משהו שלא סופרים, השלילה היא There isn't."))
+  }
+  for (const phrase of ['two pillows on the bed', 'stairs in the house', 'forks in the drawer', 'glasses on the shelf']) {
+    out.push(choice(`___ ${phrase}?`, 'Are there', ['Is there', 'There are', 'Do there'], 'שאלה ברבים: Are there.'))
   }
   return pack('there-is', out)
 }
@@ -995,6 +1034,24 @@ function questionWords(): Question[] {
         'שם עצם ברבים שאפשר לספור: How many.',
       ),
     )
+  }
+  for (const [noun, answer] of [['milk', 'A little'], ['water', 'Two bottles'], ['sugar', 'One spoon'], ['time', 'Ten minutes']]) {
+    out.push(
+      choice(`___ ${noun} do we need? ${answer}.`, 'How much', ['How many', 'How old', 'What kind'], 'דבר שאי אפשר לספור ביחידות (כמו חלב או זמן): How much.'),
+    )
+  }
+  for (const [thing, answer] of [['music', 'Rock'], ['books', 'Funny books'], ['food', 'Italian food'], ['films', 'Action films']]) {
+    out.push(
+      choice(`What ___ of ${thing} do you like? ${answer}.`, 'kind', ['many', 'much', 'old'], 'שואלים על סוג עם What kind of.'),
+    )
+  }
+  for (const [thing, a, b] of [['bag', 'red', 'blue'], ['room', 'big', 'little'], ['shirt', 'pink', 'purple']]) {
+    out.push(
+      choice(`___ ${thing} do you want, the ${a} one or the ${b} one?`, 'Which', ['Who', 'When', 'Why'], 'בוחרים מתוך אפשרויות: Which.'),
+    )
+  }
+  for (const [answer, q] of [['A cat', 'is under the bed'], ['A sandwich', 'are you eating'], ['A towel', 'is in the bag']]) {
+    out.push(choice(`___ ${q}? ${answer}.`, 'What', ['Who', 'Where', 'When'], 'התשובה היא דבר, ולכן מילת השאלה היא What.'))
   }
   return pack('question-words', out)
 }

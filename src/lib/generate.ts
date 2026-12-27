@@ -1,6 +1,7 @@
 import { GENERATORS } from '../data/generators'
-import { TOPICS, type Grade, type Question, type Topic } from '../data/topics'
-import type { RecentQuestions } from './storage'
+import { buildQuestion, canBuild } from '../data/generators/builder'
+import { TOPICS, findTopic, materialFor, type Grade, type Question, type Topic } from '../data/topics'
+import type { Profile, RecentQuestions } from './storage'
 
 export const RECENT_CAP = 80
 export const BLITZ_COUNT = 40
@@ -97,36 +98,121 @@ export function remember(prev: string[] | undefined, sigs: string[], cap = RECEN
   return next.length > cap ? next.slice(next.length - cap) : next
 }
 
-export function planSession(
-  mode: 'topic' | 'blitz' | 'mix',
-  grade: Grade,
-  topicId: string | undefined,
-  recent: RecentQuestions | undefined,
-) {
-  const base: RecentQuestions = {
-    topics: { ...(recent?.topics ?? {}) },
-    global: [...(recent?.global ?? [])],
+function weighted<T>(items: T[], weight: (item: T) => number): T {
+  let roll = Math.random() * items.reduce((sum, item) => sum + weight(item), 0)
+  for (const item of items) {
+    roll -= weight(item)
+    if (roll <= 0) return item
   }
-  if (mode === 'topic') {
-    const topic = TOPICS.find((item) => item.id === topicId)
-    if (!topic) return { picked: [] as Signed[], recent: base }
-    const pool = poolFor(topic)
-    const history = base.topics?.[topic.id] ?? []
-    const picked = pickFresh(pool, history, Math.min(10, pool.length))
-    return {
-      picked,
-      recent: {
-        ...base,
-        topics: { ...base.topics, [topic.id]: remember(history, picked.map((item) => item.sig)) },
-      },
-    }
+  return items[items.length - 1]
+}
+
+/** New questions first, spread over the topic's different rules (one explanation = one rule). */
+function pickVaried(pool: Signed[], history: string[], count: number, pinned: Signed[] = []): Signed[] {
+  const out = pinned.slice(0, count)
+  const uses = new Map<string, number>()
+  const use = (item: Signed) => uses.set(item.question.e, (uses.get(item.question.e) ?? 0) + 1)
+  out.forEach(use)
+  const seen = new Set([...history, ...out.map((item) => item.sig)])
+  let fresh = pool.filter((item) => !seen.has(item.sig))
+  while (out.length < count && fresh.length) {
+    const least = Math.min(...fresh.map((item) => uses.get(item.question.e) ?? 0))
+    const options = fresh.filter((item) => (uses.get(item.question.e) ?? 0) === least)
+    const item = options[Math.floor(Math.random() * options.length)]
+    out.push(item)
+    use(item)
+    fresh = fresh.filter((other) => other !== item)
   }
-  const pool = TOPICS.filter((topic) => topic.grade <= grade).flatMap((topic) => poolFor(topic))
-  const history = base.global ?? []
-  const size = mode === 'blitz' ? Math.min(BLITZ_COUNT, pool.length) : Math.min(10, pool.length)
-  const picked = pickFresh(pool, history, size)
-  return {
-    picked,
-    recent: { ...base, global: remember(history, picked.map((item) => item.sig)) },
+  if (out.length < count) {
+    const taken = new Set(out.map((item) => item.sig))
+    const age = new Map(history.map((sig, i) => [sig, i]))
+    const old = pool.filter((item) => !taken.has(item.sig)).sort((a, b) => (age.get(a.sig) ?? 0) - (age.get(b.sig) ?? 0))
+    out.push(...old.slice(0, count - out.length))
   }
+  return out
+}
+
+/** New random sentences, with words at the learner's level. */
+function freshSentences(topic: Topic, grade: Grade, count: number): Signed[] {
+  const out = new Map<string, Signed>()
+  for (let i = 0; i < count * 4 && out.size < count; i++) {
+    const question = buildQuestion(topic.id, grade)
+    if (!question) break
+    const sig = questionSig(topic.id, question)
+    out.set(sig, { sig, topic, question })
+  }
+  return [...out.values()]
+}
+
+type Learner = Pick<Profile, 'grade' | 'stars' | 'fixes' | 'recent' | 'lessonsSeen'>
+
+/** How much a topic should show up when nobody chose topics: this grade's material and weak spots first. */
+function need(topic: Topic, learner: Learner, current: Set<string>) {
+  const stars = learner.stars[topic.id]
+  const met = stars !== undefined || learner.lessonsSeen?.includes(topic.id)
+  let weight = current.has(topic.id) ? (met ? 4 : 1.5) : topic.grade === learner.grade - 1 ? 0.75 : 0.4
+  if (met && (stars ?? 0) < 2) weight *= 1.5
+  if (stars === 3) weight *= 0.6
+  if (learner.fixes?.some((card) => card.topicId === topic.id)) weight *= 2
+  return weight
+}
+
+/**
+ * Pick a round. With chosen topics every one gets an equal share; without, topics are drawn by need.
+ * Mistakes waiting for review come back first, up to a third of the round.
+ */
+export function planRound(
+  learner: Learner,
+  topicIds: string[],
+  count: number,
+  choiceOnly = false,
+): { picked: Signed[]; recent: RecentQuestions } {
+  const chosen = topicIds.flatMap((id) => findTopic(id) ?? [])
+  const topics = chosen.length ? chosen : TOPICS.filter((topic) => topic.grade <= learner.grade)
+  const pools = shuffle(topics).map((topic) => ({
+    topic,
+    pool: poolFor(topic).filter((item) => !choiceOnly || item.question.t === 'c'),
+    share: 0,
+  }))
+  const current = new Set(materialFor(learner.grade).map((topic) => topic.id))
+  for (let i = 0; i < count; i++) {
+    const open = pools.filter((entry) => entry.share < entry.pool.length)
+    if (!open.length) break
+    const least = Math.min(...open.map((entry) => entry.share))
+    const next = chosen.length
+      ? open.find((entry) => entry.share === least)!
+      : weighted(open, (entry) => need(entry.topic, learner, current) / (1 + 2 * entry.share))
+    next.share++
+  }
+
+  // The cards hold the questions themselves, since a random sentence isn't in any pool.
+  const missed = (learner.fixes ?? []).filter((card) => !choiceOnly || card.question.t === 'c')
+  let slots = Math.floor(count / 3)
+  const recents = { ...(learner.recent?.topics ?? {}) }
+  const picked: Signed[] = []
+  for (const { topic, pool, share } of pools) {
+    if (!share) continue
+    const history = recents[topic.id] ?? []
+    const pinned = shuffle(missed.filter((card) => card.topicId === topic.id))
+      .slice(0, Math.min(slots, share))
+      .map((card) => ({ sig: card.sig, topic, question: card.question }))
+    slots -= pinned.length
+    const left = share - pinned.length
+    const built = canBuild(topic.id) ? freshSentences(topic, learner.grade, Math.ceil(left / 2)) : []
+    const items = pickVaried(pool, history, share - built.length, pinned)
+    picked.push(...items, ...built)
+    // Forget early enough that part of the pool is always new again.
+    recents[topic.id] = remember(history, items.map((item) => item.sig), Math.min(RECENT_CAP, Math.floor(pool.length * 0.6)))
+  }
+  return { picked: shuffle(picked), recent: { ...learner.recent, topics: recents } }
+}
+
+/** After a mistake: another question on the same rule, or the same one again if the rule has no other. */
+export function sameRule(missed: Signed, grade: Grade, taken: Set<string>): Signed {
+  const { topic } = missed
+  const built = buildQuestion(topic.id, grade, missed.question.e)
+  if (built) return { sig: questionSig(topic.id, built), topic, question: built }
+  const pool = poolFor(topic).filter((item) => item.question.t === 'c')
+  const others = pool.filter((item) => item.question.e === missed.question.e && !taken.has(item.sig))
+  return others.length ? others[Math.floor(Math.random() * others.length)] : missed
 }

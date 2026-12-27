@@ -16,7 +16,7 @@ type Props = {
   onAchievements: () => void
   onDictionary: () => void
   onWords: () => void
-  onPenalty: () => void
+  onPenalty: (topicId?: string) => void
   onNext: () => void
   onLearn: (topicId?: string) => void
   onUpdate: (p: Profile) => void
@@ -263,7 +263,7 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <GameCard emoji="⚡" title={`בליץ ${BLITZ_SECONDS} שנ'`} sub={`שיא: ${profile.blitzBest.toLocaleString()}`} tone="from-amber-500/30 to-rose-500/30" onClick={() => onStart('blitz')} />
           <GameCard emoji="🏃" title="משחק מילים" sub={`ריצה של ${WORD_SECONDS} שניות`} tone="from-sky-500/30 to-amber-400/25" onClick={onWords} />
-          <GameCard emoji="⚽" title="פנדלים" sub={`ליגה ${profile.penaltyLeague ?? 1} · בועטים ושומרים`} tone="from-green-500/35 to-emerald-700/30" onClick={onPenalty} />
+          <GameCard emoji="⚽" title="פנדלים" sub={`ליגה ${profile.penaltyLeague ?? 1} · מהיר או לפי נושא`} tone="from-green-500/35 to-emerald-700/30" onClick={() => onPenalty()} />
           <GameCard emoji="🎲" title="אתגר מעורבב" sub={`עד כיתה ${GRADE_LABELS[profile.grade]}`} tone="from-indigo-400/30 to-violet-500/30" onClick={() => onStart('mix')} />
         </div>
       </section>
@@ -327,12 +327,22 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
                           <div className="text-sm text-white/60">{t.he}</div>
                           <Stars value={profile.stars[t.id] ?? 0} className="mt-2 text-lg" />
                         </button>
-                        <button
-                          onClick={() => onLearn(t.id)}
-                          className="absolute top-2 left-2 flex min-h-11 items-center rounded-full bg-white/10 px-3 text-sm text-white/80 hover:bg-white/25"
-                        >
-                          📖 למדו
-                        </button>
+                        <div className="absolute top-2 left-2 flex gap-1">
+                          <button
+                            onClick={() => onPenalty(t.id)}
+                            title="פנדלים על הנושא"
+                            aria-label={`פנדלים על ${t.he}`}
+                            className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-emerald-500/30 text-lg hover:bg-emerald-500/50"
+                          >
+                            ⚽
+                          </button>
+                          <button
+                            onClick={() => onLearn(t.id)}
+                            className="flex min-h-11 items-center rounded-full bg-white/10 px-3 text-sm text-white/80 hover:bg-white/25"
+                          >
+                            📖 למדו
+                          </button>
+                        </div>
                       </div>
                     )
                   })}

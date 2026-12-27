@@ -17,11 +17,14 @@ import {
 } from './vocab/academic'
 import { argumentCraft, lifeScience, literatureCraft, physicalScience } from './vocab/upper'
 import { academicPlus, civicEconomy, earthPolicy, healthScience, languageStudy, researchData } from './vocab/upper-more'
+import { school6, school9 } from './vocab/school'
 
 export type { VocabCategory, Word, VocabLevel } from './vocab/base'
 export { wordLevel, LEVEL_LABEL, VOCAB_LEVELS }
 
 export const VOCABULARY: VocabCategory[] = [
+  school6,
+  school9,
   family,
   friends,
   describing,

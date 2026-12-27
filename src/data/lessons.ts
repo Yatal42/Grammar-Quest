@@ -17,6 +17,105 @@ export type Lesson = {
 }
 
 export const LESSONS: Record<string, Lesson> = {
+  'to-be': {
+    what: 'To Be זה הפועל "להיות". בעברית לא אומרים אותו בהווה ("אני שמח"), אבל באנגלית חייבים: I am happy. יש לו שלוש צורות: am, is, are.',
+    uses: [
+      { use: 'מי או מה אנחנו', en: 'She is a doctor.', he: 'היא רופאה.' },
+      { use: 'איך מרגישים או נראים', en: 'I am tired.', he: 'אני עייף.' },
+      { use: 'איפה נמצאים ומאיפה באים', en: 'They are at school.', he: 'הם בבית הספר.' },
+      { use: 'בני כמה אנחנו', en: 'He is twelve years old.', he: 'הוא בן שתים עשרה.' },
+    ],
+    build: [
+      { label: 'חיובי', parts: ['נושא', 'am / is / are'], ex: 'We are ready.' },
+      { label: 'שלילי', parts: ['נושא', 'am / is / are', 'not'], ex: "She isn't here." },
+      { label: 'שאלה', parts: ['Am / Is / Are', 'נושא', '?'], ex: 'Are you hungry?' },
+    ],
+    tables: [
+      {
+        head: ['גוף', 'חיובי', 'קיצור', 'שלילי', 'שאלה'],
+        rows: [
+          ['I', 'am', "I'm", "I'm not", 'Am I …?'],
+          ['he / she / it', 'is', "she's", "isn't", 'Is she …?'],
+          ['you / we / they', 'are', "they're", "aren't", 'Are they …?'],
+        ],
+      },
+    ],
+    mistakes: [
+      { bad: 'I happy.', good: 'I am happy.', why: 'בעברית אין פועל כאן, אבל באנגלית חייבים am / is / are.' },
+      { bad: "She doesn't at home.", good: "She isn't at home.", why: "עם be לא משתמשים ב-don't / doesn't. פשוט מוסיפים not." },
+      { bad: 'Do you hungry?', good: 'Are you hungry?', why: 'בשאלה עם be אין do. מעבירים את are להתחלה.' },
+      { bad: 'I have twelve years.', good: 'I am twelve years old.', why: 'גיל באנגלית אומרים עם be.' },
+      { bad: 'I am play football.', good: 'I play football.', why: 'אם כבר יש פועל אחר, לא מוסיפים am.' },
+    ],
+    remember: 'I am, he / she / it is, you / we / they are. בתשובה קצרה עם Yes לא מקצרים: Yes, I am.',
+  },
+
+  'stative-verbs': {
+    what: 'פעלי מצב (stative verbs) מתארים מה שיש לנו בראש, בלב או ברשותנו, ולא פעולה שרואים. לכן הם באים בהווה פשוט, גם כשמדברים על עכשיו: I know, לא I am knowing.',
+    uses: [
+      { use: 'מחשבה', en: 'I know the answer.', he: 'אני יודע את התשובה.' },
+      { use: 'רגש והעדפה', en: 'She loves this song.', he: 'היא אוהבת את השיר הזה.' },
+      { use: 'צורך ורצון', en: 'We need help now.', he: 'אנחנו צריכים עזרה עכשיו.' },
+      { use: 'שייכות', en: 'This bag belongs to me.', he: 'התיק הזה שייך לי.' },
+    ],
+    build: [
+      { label: 'מצב', parts: ['נושא', 'V1 (+s)'], ex: 'He wants water now.' },
+      { label: 'פעולה עכשיו', parts: ['נושא', 'am / is / are', 'V-ing'], ex: 'He is drinking water now.' },
+      { label: 'שאלה במצב', parts: ['Do / Does', 'נושא', 'V1', '?'], ex: 'Do you understand?' },
+    ],
+    tables: [
+      {
+        title: 'פעלים עם שתי משמעויות',
+        head: ['הפועל', 'מצב (בלי ing)', 'פעולה (עם ing)'],
+        rows: [
+          ['have', 'I have a dog.', 'We are having lunch.'],
+          ['think', 'I think it is great.', 'I am thinking about it.'],
+          ['taste', 'It tastes good.', 'He is tasting the soup.'],
+        ],
+      },
+    ],
+    signals: ['know', 'understand', 'believe', 'remember', 'like', 'love', 'hate', 'want', 'need', 'prefer', 'own', 'belong', 'seem', 'mean'],
+    signalsTitle: 'פעלי מצב נפוצים',
+    mistakes: [
+      { bad: 'I am knowing him.', good: 'I know him.', why: 'הפועל know הוא פועל מצב.' },
+      { bad: 'Are you wanting water?', good: 'Do you want water?', why: 'עם פועל מצב שואלים ב-Do / Does.' },
+      { bad: 'She is having two cats.', good: 'She has two cats.', why: 'כש-have הוא שייכות, אין ing.' },
+    ],
+    remember: 'שאלו: רואים את הפעולה מהצד? אם כן, אפשר ing. אם זה רק בראש או בלב, הווה פשוט.',
+  },
+
+  'was-were': {
+    what: 'was ו-were הם העבר של To Be: "הייתי", "היה", "היו". העבר של am ו-is הוא was, והעבר של are הוא were.',
+    uses: [
+      { use: 'איפה היינו', en: 'I was at home yesterday.', he: 'הייתי בבית אתמול.' },
+      { use: 'איך היה משהו', en: 'The film was great.', he: 'הסרט היה מעולה.' },
+      { use: 'מתי ואיפה נולדנו', en: 'We were born in Israel.', he: 'נולדנו בישראל.' },
+    ],
+    build: [
+      { label: 'חיובי', parts: ['נושא', 'was / were'], ex: 'They were late.' },
+      { label: 'שלילי', parts: ['נושא', "wasn't / weren't"], ex: "It wasn't easy." },
+      { label: 'שאלה', parts: ['Was / Were', 'נושא', '?'], ex: 'Were you there?' },
+    ],
+    tables: [
+      {
+        head: ['גוף', 'הווה', 'עבר', 'שלילי'],
+        rows: [
+          ['I', 'am', 'was', "wasn't"],
+          ['he / she / it', 'is', 'was', "wasn't"],
+          ['you / we / they', 'are', 'were', "weren't"],
+        ],
+      },
+    ],
+    signals: ['yesterday', 'last night', 'last week', 'last year', 'an hour ago', 'in 2020'],
+    mistakes: [
+      { bad: 'We was at the park.', good: 'We were at the park.', why: 'עם you / we / they אומרים were.' },
+      { bad: "I didn't at school.", good: "I wasn't at school.", why: "עם be לא משתמשים ב-didn't." },
+      { bad: 'Did you late?', good: 'Were you late?', why: 'בשאלה עם be אין did. מעבירים את were להתחלה.' },
+      { bad: 'I am born in 2014.', good: 'I was born in 2014.', why: 'נולדנו בעבר, ולכן was.' },
+    ],
+    remember: 'am / is הופכים ל-was, are הופך ל-were. ובלי did!',
+  },
+
   'present-simple': {
     what: 'הווה פשוט מתאר דברים שקורים באופן קבוע: הרגלים, שגרה ועובדות שתמיד נכונות. זה לא מה שקורה ממש עכשיו, אלא מה שקורה "בדרך כלל".',
     uses: [
