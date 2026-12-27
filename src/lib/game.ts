@@ -70,17 +70,14 @@ export function buildBoss(grade: Grade, recent?: RecentQuestions): { items: Play
   }
 }
 
-/** Spare questions for sudden death. */
-export const PENALTY_EXTRA = 6
-
 export function buildPenalty(profile: Profile, practice: Practice): Built {
-  const planned = planRound(profile, practice.topics, practice.size + PENALTY_EXTRA, true)
+  const planned = planRound(profile, practice.topics, practice.size, true)
   return { items: planned.picked.map((item) => toItem(item.topic, item.question, item.sig)), recent: planned.recent }
 }
 
-/** Kicks come in pairs, and a small topic may hold fewer questions than asked for. */
+/** A small topic may hold fewer questions than asked for. */
 export function kicksFor(items: PlayItem[], size: number) {
-  return Math.min(size, items.length - (items.length % 2))
+  return Math.min(size, items.length)
 }
 
 /** Bring the rule just missed back a few kicks later. */
