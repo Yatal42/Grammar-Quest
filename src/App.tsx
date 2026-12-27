@@ -22,6 +22,7 @@ import Case from './components/Case'
 import Album from './components/Album'
 import { buildCase, type CaseResult, type Hunt } from './lib/case'
 import Passages, { type PassageResult } from './components/Passages'
+import Icon from './components/Icon'
 
 type Screen =
   | { name: 'home' }
@@ -445,13 +446,13 @@ export default function App() {
         />
       )}
       {toast.length > 0 && (
-        <div className="animate-pop pointer-events-none fixed inset-x-4 top-4 z-50 mx-auto max-w-sm rounded-3xl border border-amber-300/60 bg-indigo-950/95 p-4 shadow-2xl backdrop-blur-md">
+        <div className="animate-pop pointer-events-none fixed inset-x-4 top-4 z-50 mx-auto max-w-sm rounded-2xl bg-white p-4 shadow-lg">
           <div className="flex items-center gap-3">
-            <span className="text-4xl">{toast[0].emoji}</span>
+            <Icon name={toast[0].icon} className="text-4xl text-sun-edge" />
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-bold text-amber-300">🏅 הישג חדש!</div>
+              <div className="text-sm font-bold text-ink">הישג חדש!</div>
               <div className="text-lg font-extrabold">{toast[0].title}</div>
-              <div className="text-sm text-white/70">
+              <div className="text-sm text-ink-soft">
                 {toast[0].desc}
                 {toast.length > 1 && ` · ועוד ${toast.length - 1}`}
               </div>

@@ -14,6 +14,9 @@ import { Rich } from './Lesson'
 import RoundProgress from './RoundProgress'
 import SaveButton from './SaveButton'
 import Stars from './Stars'
+import Icon from './Icon'
+import Letter from './Letter'
+import type { IconName } from './Icon'
 
 export type PassageResult = { id: string; score: number; correct: number; total: number; bestStreak: number }
 
@@ -27,9 +30,9 @@ type Props = {
   onHome: () => void
 }
 
-const HEAD = {
-  read: { emoji: '📰', title: 'קריאה', hint: 'קוראים קטע קצר ועונים על שאלות.' },
-  listen: { emoji: '🎧', title: 'האזנה', hint: 'מקשיבים להקלטה ועונים על שאלות. הטקסט מופיע בסוף.' },
+const HEAD: Record<Passage['kind'], { icon: IconName; title: string; hint: string }> = {
+  read: { icon: 'page', title: 'קריאה', hint: 'קוראים קטע קצר ועונים על שאלות.' },
+  listen: { icon: 'headphones', title: 'האזנה', hint: 'מקשיבים להקלטה ועונים על שאלות. הטקסט מופיע בסוף.' },
 }
 
 /** The questions don't change, so a second try is worth less. */
@@ -67,27 +70,27 @@ export default function Passages({ kind, profile, onFinish, onLeave, onGrade, on
     <div className="animate-pop mx-auto max-w-3xl space-y-4">
       <div className="flex items-center gap-3">
         <button onClick={onHome} className="btn-ghost px-3 py-2" title="למסך הבית">
-          →
+          <Icon name="back" />
         </button>
         <h1 className="min-w-0 flex-1 text-2xl font-extrabold">
-          {head.emoji} {head.title}
+          <Icon name={head.icon} /> {head.title}
         </h1>
         <GradePicker grade={profile.grade} onPick={onGrade} />
       </div>
-      <p className="text-white/75">{head.hint}</p>
+      <p className="text-ink-soft">{head.hint}</p>
       <div className="grid gap-2 sm:grid-cols-2">
-        {list.map((p) => (
+        {list.map((p, i) => (
           <button
             key={p.id}
             onClick={() => start(p)}
-            className={`card flex min-h-16 cursor-pointer items-center gap-3 p-3 text-right transition hover:-translate-y-0.5 hover:bg-white/20 ${p.id in (profile.reads ?? {}) ? 'bg-emerald-500/15' : ''}`}
+            className={`card flex min-h-16 cursor-pointer items-center gap-3 p-3 text-right transition hover:-translate-y-0.5 hover:bg-tile-edge ${p.id in (profile.reads ?? {}) ? 'bg-good-soft' : ''}`}
           >
-            <span className="text-3xl">{p.emoji}</span>
+            <Letter text={p.title} at={i} />
             <span className="min-w-0 flex-1">
               <span dir="ltr" className="block text-right leading-tight font-bold">
                 {p.title}
               </span>
-              <span className="block text-sm text-white/60">
+              <span className="block text-sm text-ink-soft">
                 {p.he} · כיתה {GRADE_LABELS[p.grade]}
               </span>
             </span>
@@ -153,10 +156,10 @@ function Play({ passage, prev, profile, onFinish, onAgain, onNext, onBack }: Pla
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center gap-3">
         <button onClick={() => onBack(done ? 0 : run.score)} className="btn-ghost px-3 py-2" title="לרשימת הקטעים">
-          ✕
+          <Icon name="close" />
         </button>
         <h1 dir="ltr" className="min-w-0 flex-1 text-center text-xl font-extrabold sm:text-2xl">
-          {passage.emoji} {passage.title}
+          {passage.title}
         </h1>
         <div className="min-w-10 text-center font-bold tabular-nums">
           {answered}/{questions.length}
@@ -165,7 +168,7 @@ function Play({ passage, prev, profile, onFinish, onAgain, onNext, onBack }: Pla
 
       {listen && !noSound && <Player passage={passage} onFail={() => setNoSound(true)} />}
       {listen && noSound && (
-        <p role="status" className="rounded-2xl bg-amber-300/15 p-3 font-bold text-amber-100">
+        <p role="status" className="rounded-2xl bg-sun-soft p-3 font-bold text-ink">
           אין במכשיר הזה הקראה באנגלית, אז אפשר לקרוא את הטקסט במקום.
         </p>
       )}
@@ -183,29 +186,29 @@ function Play({ passage, prev, profile, onFinish, onAgain, onNext, onBack }: Pla
                 {options[index].map((option) => {
                   const right = option === question.correct
                   const style = !choice
-                    ? 'bg-white/10 hover:bg-white/20 cursor-pointer'
+                    ? 'tile-story'
                     : right
-                      ? 'bg-emerald-500/50'
+                      ? 'bg-good-soft rounded-xl'
                       : option === choice
-                        ? 'bg-rose-500/50'
-                        : 'bg-white/5 opacity-60'
+                        ? 'bg-bad-soft rounded-xl'
+                        : 'bg-tile rounded-xl opacity-60'
                   return (
                     <button
                       key={option}
                       disabled={!!choice}
                       onClick={() => answer(index, option)}
-                      className={`min-h-12 rounded-2xl px-4 py-2 text-left font-semibold transition ${style}`}
+                      className={`min-h-12 px-4 py-2 text-left font-semibold ${style}`}
                     >
-                      {choice && right && '✓ '}
-                      {choice === option && !right && '✗ '}
+                      {choice && right && <Icon name="check" className="mr-2" />} 
+                      {choice === option && !right && <Icon name="close" className="mr-2" />} 
                       {option}
                     </button>
                   )
                 })}
               </div>
               {choice && (
-                <p role="status" className="text-white/85">
-                  💡 <Rich text={question.e} />
+                <p role="status" className="text-ink">
+                  <Icon name="bulb" /> <Rich text={question.e} />
                 </p>
               )}
             </li>
@@ -219,20 +222,20 @@ function Play({ passage, prev, profile, onFinish, onAgain, onNext, onBack }: Pla
           <h2 className="text-2xl font-extrabold">
             {correct} מתוך {questions.length} תשובות נכונות
           </h2>
-          <p className="text-white/80">
+          <p className="text-ink">
             <span dir="ltr">+{run.score.toLocaleString()} XP</span>
             {repeat && ' · בקטע שכבר פתרתם מקבלים פחות נקודות'}
           </p>
           <RoundProgress prev={prev} profile={profile} />
           {onNext && (
             <button onClick={onNext} className="btn-primary w-full text-lg">
-              לקטע הבא ←
+              לקטע הבא
             </button>
           )}
           <button onClick={onAgain} className="btn-ghost w-full">
-            🔁 שוב אותו קטע
+            <Icon name="again" /> שוב אותו קטע
           </button>
-          <button onClick={() => onBack(0)} className="min-h-11 w-full cursor-pointer text-sm text-white/60 hover:text-white">
+          <button onClick={() => onBack(0)} className="min-h-11 w-full cursor-pointer text-sm text-ink-soft hover:text-ink">
             לכל הקטעים
           </button>
         </div>
@@ -259,20 +262,20 @@ function Text({ passage }: { passage: Passage }) {
   return (
     <>
       <div className="card p-4 sm:p-6">
-        <p className="mb-3 text-sm text-white/60">👆 לחיצה על מילה מראה את התרגום שלה</p>
+        <p className="mb-3 text-sm text-ink-soft">לחיצה על מילה מראה את התרגום שלה</p>
         <div dir="ltr" className="space-y-3 text-left text-lg leading-relaxed">
           {passage.lines.map((line, i) => {
             const { speaker, text } = passage.kind === 'listen' ? parseLine(line) : { speaker: undefined, text: line }
             return (
               <p key={i}>
-                {speaker && <b className="text-amber-200">{speaker}: </b>}
+                {speaker && <b className="text-ink">{speaker}: </b>}
                 {text.split(/([A-Za-zé]+(?:['’][A-Za-z]+)?)/).map((part, j) =>
                   j % 2 ? (
                     <span
                       key={j}
                       data-gloss
                       onClick={() => setAsked({ token: part, words: lookUp(part) })}
-                      className="cursor-pointer rounded hover:bg-white/20"
+                      className="cursor-pointer rounded hover:bg-tile-edge"
                     >
                       {part}
                     </span>
@@ -286,12 +289,12 @@ function Text({ passage }: { passage: Passage }) {
         </div>
       </div>
       {asked && (
-        <div data-gloss role="status" className="fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-lg items-center gap-3 rounded-2xl border border-white/25 bg-indigo-950/95 p-3 shadow-2xl">
+        <div data-gloss role="status" className="fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-lg items-center gap-3 rounded-2xl border border-tile-edge bg-white p-3 shadow-lg">
           <div className="min-w-0 flex-1">
             {asked.words.length ? (
               asked.words.map((word) => (
                 <div key={`${word.en}\n${word.he}`}>
-                  <bdi className="font-extrabold">{word.en}</bdi> · <span className="text-amber-200">{word.he}</span>
+                  <bdi className="font-extrabold">{word.en}</bdi> · <span className="text-ink">{word.he}</span>
                 </div>
               ))
             ) : (
@@ -301,8 +304,8 @@ function Text({ passage }: { passage: Passage }) {
             )}
           </div>
           <SaveButton words={asked.words} />
-          <button onClick={() => setAsked(null)} className="min-h-11 min-w-11 cursor-pointer text-white/70 hover:text-white" title="סגירה">
-            ✕
+          <button onClick={() => setAsked(null)} className="min-h-11 min-w-11 cursor-pointer text-ink-soft hover:text-ink" title="סגירה">
+            <Icon name="close" />
           </button>
         </div>
       )}
@@ -338,13 +341,13 @@ function Player({ passage, onFail }: { passage: Passage; onFail: () => void }) {
   }
 
   return (
-    <div className="card sticky top-2 z-20 space-y-3 bg-indigo-950/90 p-4">
+    <div className="card sticky top-2 z-20 space-y-3 bg-white p-4">
       <div className="flex flex-wrap items-center gap-2">
         <button onClick={() => (at === null ? play(0) : halt())} className="btn-primary flex-1 px-3 whitespace-nowrap">
-          {at === null ? '▶ להשמיע' : '⏹ לעצור'}
+          <Icon name={at === null ? 'play' : 'stop'} /> {at === null ? 'להשמיע' : 'לעצור'}
         </button>
         <button disabled={at === null} onClick={() => play(Math.max(0, (at ?? 0) - 1))} className="btn-ghost px-3 whitespace-nowrap">
-          ↩ אחורה
+          אחורה
         </button>
         <button
           aria-pressed={slow}
@@ -352,13 +355,13 @@ function Player({ passage, onFail }: { passage: Passage; onFail: () => void }) {
             setSlow(!slow)
             if (at !== null) play(at, !slow)
           }}
-          className={`btn px-3 whitespace-nowrap ${slow ? 'bg-amber-300 text-indigo-950' : 'border border-white/20 bg-white/10 hover:bg-white/20'}`}
+          className={`btn px-3 whitespace-nowrap ${slow ? 'border-2 border-ink bg-ink text-white' : 'border-2 border-tile-edge bg-white hover:bg-tile'}`}
         >
-          🐢 לאט
+          לאט
         </button>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-white/15">
-        <div className="h-full rounded-full bg-amber-300 transition-all" style={{ width: `${at === null ? 0 : ((at + 1) / lines.length) * 100}%` }} />
+      <div className="h-2 overflow-hidden rounded-full bg-tile">
+        <div className="h-full rounded-full bg-go transition-all" style={{ width: `${at === null ? 0 : ((at + 1) / lines.length) * 100}%` }} />
       </div>
     </div>
   )

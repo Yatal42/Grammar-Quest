@@ -11,7 +11,7 @@ export default function SaveButton({ words, className = '' }: { words: Word[]; c
     <button
       type="button"
       onClick={() => (one && !saved ? save(one) : open(words))}
-      className={`min-h-11 shrink-0 cursor-pointer rounded-full px-3 text-sm font-bold whitespace-nowrap ${saved ? 'bg-emerald-500/40 hover:bg-emerald-500/50' : 'bg-white/10 text-white hover:bg-white/20'} ${className}`}
+      className={`min-h-11 shrink-0 cursor-pointer rounded-full px-3 text-sm font-bold whitespace-nowrap ${saved ? 'bg-good-soft hover:bg-good-soft' : 'bg-tile text-ink hover:bg-tile-edge'} ${className}`}
     >
       {saved ? '✓ ברשימה' : '+ לרשימה'}
     </button>

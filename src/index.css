@@ -9,10 +9,28 @@
   --color-tile-edge: #c5cdee;
   --color-sun: #ffc21a;
   --color-sun-edge: #c98500;
+  --color-sun-soft: #ffedb3;
+  --color-go: #2fbf8f;
+  --color-good: #0f6b4c;
+  --color-good-soft: #bdf0d3;
+  --color-bad: #a8263e;
+  --color-bad-soft: #ffd9cf;
+  --color-bad-line: #ff6b4a;
+  --color-page: #dfe6ff;
+}
+
+h1, h2 {
+  font-family: var(--font-story);
+  font-weight: 400;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 body {
-  @apply min-h-screen bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-900 text-white antialiased;
+  @apply min-h-screen bg-page text-ink antialiased;
 }
 
 @keyframes pop {
@@ -21,19 +39,12 @@ body {
   100% { transform: scale(1); }
 }
 
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-8px); }
-  40%, 80% { transform: translateX(8px); }
-}
-
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
 
 .animate-pop { animation: pop 0.35s ease-out both; }
-.animate-shake { animation: shake 0.4s ease-in-out; }
 .animate-float { animation: float 3s ease-in-out infinite; }
 
 @keyframes lane-drop {
@@ -51,19 +62,19 @@ body {
 .animate-hop { animation: hop 0.32s ease-out; }
 
 @utility card {
-  @apply rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 shadow-xl;
+  @apply rounded-2xl bg-white;
 }
 
 @utility btn {
-  @apply min-h-11 rounded-2xl px-5 py-3 font-bold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none cursor-pointer;
+  @apply min-h-11 cursor-pointer rounded-xl px-5 py-2.5 font-bold active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-40;
 }
 
 @utility btn-primary {
-  @apply btn bg-gradient-to-l from-amber-400 to-orange-500 text-indigo-950 shadow-lg shadow-orange-500/30 hover:brightness-110;
+  @apply btn border-b-[5px] border-sun-edge bg-sun font-extrabold text-ink hover:brightness-103;
 }
 
 @utility btn-ghost {
-  @apply btn bg-white/10 hover:bg-white/20 border border-white/20;
+  @apply btn border-2 border-tile-edge bg-white text-ink hover:bg-tile;
 }
 
 @keyframes cheer {

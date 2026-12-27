@@ -100,6 +100,9 @@ export const MYSTERIES: Record<string, Mystery> = Object.fromEntries(
 
 export const mysteryOf = (topic: Topic) => MYSTERIES[topic.id]
 
+/** Word topics have no mystery of their own; the word eater stands in. */
+export const lookOf = (topic: Topic): Pick<Mystery, 'body' | 'color'> => MYSTERIES[topic.id] ?? { body: 'mouth', color: topic.grade % 7 }
+
 export const BODIES = BODY_IDS
 
 export const LINES: Record<BodyId, { hi: string[]; bye: string; got: string }> = {

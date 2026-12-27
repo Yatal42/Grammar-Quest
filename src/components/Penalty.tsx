@@ -3,12 +3,10 @@ import confetti from 'canvas-confetti'
 import { kicksFor, pointsFor, retryLater, type PlayItem } from '../lib/game'
 import {
   CORNERS,
-  CROWD,
   DIVE_KEYS,
   DIVE_MS,
   FIRE_EVERY,
   GOAL,
-  KEEPER_COLOR,
   KEEPER_REST,
   ME_COLOR,
   SHOT_BONUS,
@@ -20,7 +18,6 @@ import {
   difficulty,
   goalsNeeded,
   keeperDive,
-  keeperFor,
   keeperPose,
   keeperWalk,
   lerp,
@@ -36,6 +33,10 @@ import SaveButton from './SaveButton'
 import { useSaver } from '../lib/saveWords'
 import { wordsIn } from '../lib/wordLists'
 import GradePicker, { GradeAgain } from './GradePicker'
+import Icon from './Icon'
+import TopicCreature from './TopicCreature'
+import Creature from './Creature'
+import { BODIES, lookOf } from '../data/mysteries'
 
 export type PenaltyResult = {
   score: number
@@ -122,7 +123,6 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
   const [items, setItems] = useState(dealt)
   const total = kicksFor(dealt, size)
   const [answers, setAnswers] = useState<PenaltyResult['answers']>([])
-  const keeper = keeperFor(avatar)
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ask')
   const [picked, setPicked] = useState<string | null>(null)
@@ -371,33 +371,33 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
         <div className="card space-y-5 p-6 text-center sm:p-8">
           <div className={`text-6xl ${won ? 'animate-bounce' : ''}`}>{avatar}</div>
           <h1 className="text-3xl font-extrabold">
-            ⚽ {goals} שערים מתוך {kicks.length}
+            {goals} שערים מתוך {kicks.length}
           </h1>
           {won ? (
-            <p className="rounded-2xl bg-amber-300/15 p-3 text-lg font-bold text-amber-100">🏆 כל הכבוד! עלית לליגה {league + 1}</p>
+            <p className="rounded-2xl bg-sun-soft p-3 text-lg font-bold text-ink">כל הכבוד! עלית לליגה {league + 1}</p>
           ) : (
-            <p className="text-white/75">
+            <p className="text-ink-soft">
               עם {need} שערים עולים לליגה {league + 1}
             </p>
           )}
-          <div className="text-5xl font-extrabold text-amber-300" dir="ltr">
+          <div className="text-5xl font-extrabold text-ink" dir="ltr">
             +{(score + (won ? WIN_BONUS : 0)).toLocaleString()} XP
           </div>
-          <p className="text-white/80">
+          <p className="text-ink">
             {correct} תשובות נכונות מתוך {kicks.length}
           </p>
           <TopicReport answers={answers} />
           <RoundProgress prev={prev} profile={profile} />
           <button onClick={onAgain} autoFocus className="btn-primary w-full py-5 text-2xl">
-            ⚽ עוד משחק
+            <Icon name="again" /> עוד משחק
           </button>
           <GradeAgain grade={profile.grade} onPick={(g) => onGrade(g, 0)} />
           <div className="grid grid-cols-2 gap-3">
             <button onClick={onNext} className="btn-ghost !px-2">
-              לנושא הבא ←
+              לנושא הבא
             </button>
             <button onClick={onHome} className="btn-ghost !px-2">
-              🏠 נושא אחר
+              נושא אחר
             </button>
           </div>
         </div>
@@ -407,6 +407,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
 
   if (!item || item.question.t !== 'c') return null
 
+  const look = lookOf(item.topic)
   const s = shot.current
   const kickAt = s ? s.start + s.runup : Infinity
   const ball = ballAt(s, now)
@@ -426,45 +427,45 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
       ? 'קודם עונים על השאלה, ואז בוחרים לאן לבעוט'
       : phase === 'aim'
         ? fire
-          ? '🔥 בעיטת אש! 👆 הקישו בשער לאן לבעוט'
-          : '👆 הקישו בשער לאן לבעוט, רחוק מהשוער!'
+          ? 'בעיטת אש! הקישו בשער לאן לבעוט'
+          : 'הקישו בשער לאן לבעוט, רחוק מהטעות!'
         : null
 
   const bigText = !outcome
     ? null
     : good
-      ? { en: 'GOAL!', he: fire ? '🔥 בעיטת אש!' : 'בעיטה מושלמת' }
-      : { en: 'SAVED', he: ok ? 'השוער הגיע. כוונו רחוק ממנו!' : 'אחרי טעות השוער מהיר יותר' }
+      ? { en: 'GOAL!', he: fire ? 'בעיטת אש!' : 'בעיטה מושלמת' }
+      : { en: 'SAVED', he: ok ? 'הטעות הגיעה. כוונו רחוק ממנה!' : 'אחרי תשובה לא נכונה היא מהירה יותר' }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-2 sm:gap-3">
       <div className="flex items-center gap-2 sm:gap-3">
         <button onClick={() => onQuit(score)} className="btn-ghost min-h-11 min-w-11 px-3" title="יציאה">
-          ✕
+          <Icon name="close" />
         </button>
-        <div dir="ltr" className="flex flex-1 items-center justify-center gap-3 rounded-2xl bg-white/10 px-3 py-1.5">
-          <span className="text-2xl">⚽</span>
+        <div dir="ltr" className="flex flex-1 items-center justify-center gap-3 rounded-xl bg-white px-3 py-1.5">
+          <Icon name="goal" className="text-2xl" />
           <span className="text-2xl font-extrabold tabular-nums" aria-label={`${goals} שערים`}>
             {goals}
           </span>
         </div>
-        <div className="rounded-xl bg-amber-300/15 px-2 py-1 text-center text-xs leading-tight font-bold text-amber-200">
+        <div className="rounded-xl bg-sun-soft px-2 py-1 text-center text-xs leading-tight font-bold text-ink">
           ליגה
           <div className="text-base">{league}</div>
         </div>
         <GradePicker grade={profile.grade} onPick={(g) => onGrade(g, score)} />
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-white/60">
+      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-ink-soft">
         <span>
           בעיטה {idx + 1}/{total}
         </span>
         <Dots kicks={kicks} total={total} />
-        <span>{won ? '🏆 עולים ליגה!' : `${need} שערים = עולים ליגה`}</span>
+        <span>{won ? 'עולים ליגה!' : `${need} שערים = עולים ליגה`}</span>
       </div>
 
       <div
-        className={`relative mx-auto w-full overflow-hidden rounded-[1.75rem] border border-white/15 shadow-2xl ${phase === 'result' && !good ? 'animate-shake' : ''}`}
+        className="relative mx-auto w-full overflow-hidden rounded-2xl"
         style={{ maxWidth: 'min(100%, calc(50dvh * 1.44))' }}
       >
         <svg
@@ -473,38 +474,25 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
           onPointerDown={onScene}
         >
           <defs>
-            <linearGradient id="pk-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#0b1033" />
-              <stop offset="1" stopColor="#312e81" />
-            </linearGradient>
             <pattern id="pk-net" width="6" height="6" patternUnits="userSpaceOnUse">
-              <path d="M0 0 L6 6 M6 0 L0 6" stroke="white" strokeOpacity="0.32" strokeWidth="0.6" />
+              <path d="M0 0 L6 6 M6 0 L0 6" stroke="white" strokeOpacity="0.7" strokeWidth="0.6" />
             </pattern>
-            <radialGradient id="pk-light">
-              <stop offset="0" stopColor="#fff7d6" stopOpacity="0.9" />
-              <stop offset="1" stopColor="#fff7d6" stopOpacity="0" />
-            </radialGradient>
             <clipPath id="pk-ball">
               <circle r="10" />
             </clipPath>
           </defs>
 
-          <rect x="0" y="0" width="400" height="60" fill="url(#pk-sky)" />
-          <circle cx="40" cy="6" r="26" fill="url(#pk-light)" />
-          <circle cx="360" cy="6" r="26" fill="url(#pk-light)" />
+          <rect x="0" y="0" width="400" height="60" fill="#BFE9FF" />
           <g>
-            {CROWD.map((row, r) => (
-              <g key={r} className="crowd-row">
-                {row.map((seat) => (
-                  <circle key={seat.x} cx={seat.x} cy={seat.y} r="3.3" fill={seat.fill} opacity={0.55 + r * 0.1} />
-                ))}
+            {BODIES.map((body, i) => (
+              <g key={body} className="crowd-row">
+                <g transform={`translate(${46 + i * 46} 24)`}>
+                  <Creature body={body} color={i} size={32} />
+                </g>
               </g>
             ))}
           </g>
-          <rect x="0" y="52" width="400" height="8" fill="#1e1b4b" />
-          <text x="200" y="58.2" textAnchor="middle" fontSize="5.5" fontWeight="800" fill="#fde68a" letterSpacing="2">
-            GRAMMAR QUEST · ENGLISH LEAGUE · GRAMMAR QUEST
-          </text>
+          <path d="M0 60V48q12-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0V60z" fill="#3E9E6B" />
 
           {[60, 72, 86, 102, 120, 140, 164, 192, 224].map((y, i, arr) => (
             <rect
@@ -513,7 +501,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
               y={y}
               width="400"
               height={(arr[i + 1] ?? 250) - y}
-              fill={i % 2 ? '#15803d' : '#16a34a'}
+              fill={i % 2 ? '#5DBB7D' : '#67C587'}
             />
           ))}
           <g stroke="white" strokeOpacity="0.75" strokeWidth="1.2" fill="none">
@@ -543,16 +531,9 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
           <ellipse cx={ball.sx} cy={ball.sy} rx={ball.r * 0.95} ry={ball.r * 0.35} fill="black" opacity="0.3" />
 
           <g transform={`translate(${pose.feet.x} ${pose.feet.y}) rotate(${pose.angle})`}>
-            <rect x="-6" y="-16" width="5" height="16" rx="2" fill="#1f2937" />
-            <rect x="1" y="-16" width="5" height="16" rx="2" fill="#1f2937" />
-            <rect x="-10" y="-35" width="20" height="21" rx="5" fill={KEEPER_COLOR} />
-            <line x1="-8" y1="-32" x2="-15" y2="-49" stroke={KEEPER_COLOR} strokeWidth="4.5" strokeLinecap="round" />
-            <line x1="8" y1="-32" x2="15" y2="-49" stroke={KEEPER_COLOR} strokeWidth="4.5" strokeLinecap="round" />
-            <circle cx="-15" cy="-50" r="4.2" fill="white" stroke="#0f172a" strokeWidth="0.8" />
-            <circle cx="15" cy="-50" r="4.2" fill="white" stroke="#0f172a" strokeWidth="0.8" />
-            <text y="-42" textAnchor="middle" dominantBaseline="central" fontSize="17">
-              {keeper}
-            </text>
+            <g transform="translate(-26 -50)">
+              <Creature body={look.body} color={look.color} size={52} />
+            </g>
           </g>
           <rect x={GOAL.left - 2} y={GOAL.top - 2} width="4" height={GOAL.bottom - GOAL.top + 2} fill="white" />
           <rect x={GOAL.right - 2} y={GOAL.top - 2} width="4" height={GOAL.bottom - GOAL.top + 2} fill="white" />
@@ -562,8 +543,8 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
             <g className="animate-pulse">
               {CORNERS.map((c) => (
                 <g key={`${c.x}-${c.y}`} transform={`translate(${c.x} ${c.y})`}>
-                  <circle r="11" fill="#fde68a" fillOpacity="0.25" stroke="#fde68a" strokeWidth="2" strokeDasharray="4 3" />
-                  <circle r="2.5" fill="#fde68a" />
+                  <circle r="11" fill="#ffffff" fillOpacity="0.35" stroke="#ffffff" strokeWidth="2" strokeDasharray="4 3" />
+                  <circle r="2.5" fill="#ffffff" />
                 </g>
               ))}
             </g>
@@ -616,16 +597,16 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
           <div className="pointer-events-none absolute inset-x-0 top-[38%] text-center">
             <div
               dir="ltr"
-              className={`animate-goal text-5xl font-black tracking-tight drop-shadow-[0_4px_0_rgba(0,0,0,0.45)] sm:text-6xl ${good ? 'text-amber-300' : 'text-rose-300'}`}
+              className={`animate-goal text-5xl font-black tracking-tight [paint-order:stroke] [-webkit-text-stroke:10px_#fff] sm:text-6xl ${good ? 'text-ink' : 'text-bad'}`}
             >
               {bigText.en}
             </div>
-            <div className="animate-pop mx-auto mt-1 w-fit rounded-full bg-black/45 px-3 py-0.5 text-sm font-bold">{bigText.he}</div>
+            <div className="animate-pop mx-auto mt-1 w-fit rounded-full bg-white px-3 py-0.5 text-sm font-bold">{bigText.he}</div>
           </div>
         )}
         {tip && (
           <div className="pointer-events-none absolute inset-x-2 bottom-2 text-center">
-            <span className={`inline-block rounded-2xl px-3 py-1.5 font-bold ${phase === 'ask' ? 'bg-black/60 text-sm text-white' : 'bg-amber-300 text-base text-indigo-950 shadow-lg'}`}>
+            <span className={`inline-block rounded-2xl px-3 py-1.5 font-bold ${phase === 'ask' ? 'bg-white text-sm text-ink' : 'bg-sun text-base text-ink'}`}>
               {tip}
             </span>
           </div>
@@ -634,31 +615,30 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
 
       <div className="card p-4 sm:p-5">
         {phase === 'ask' && !relaxed && (
-          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-white/15">
+          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-tile">
             <div
-              className={`h-full rounded-full ${left <= 5 ? 'bg-rose-400' : 'bg-gradient-to-l from-emerald-300 to-amber-300'}`}
+              className={`h-full rounded-full ${left <= 5 ? 'bg-bad-line' : 'bg-go'}`}
               style={{ width: `${(left / clock) * 100}%` }}
             />
           </div>
         )}
-        <div className="mb-2 flex items-center gap-2 text-sm text-white/60">
+        <div className="mb-2 flex items-center gap-2 text-sm text-ink-soft">
           <span
-            className={`rounded-full px-2 py-1 whitespace-nowrap ${fire ? 'animate-pulse bg-orange-500/50' : 'bg-white/10'}`}
+            className={`rounded-full px-2 py-1 whitespace-nowrap ${fire ? 'bg-sun-soft' : 'bg-tile'}`}
             title="3 נכונות ברצף = אש"
           >
             {Array.from({ length: FIRE_EVERY }, (_, i) => (
-              <span key={i} className={i < charge ? '' : 'opacity-25 grayscale'}>
-                🔥
-              </span>
+              <Icon key={i} name="flame" className={i < charge ? 'text-bad-line' : 'text-tile-edge'} />
             ))}
           </span>
           {phase === 'ask' && (
-            <span className="truncate">
-              {charge === FIRE_EVERY - 1 ? 'נכונה עכשיו = בעיטת אש!' : 'נכונה = השוער איטי'}
+            <span className="min-w-0 flex-1 leading-tight">
+              {charge === FIRE_EVERY - 1 ? 'נכונה עכשיו = בעיטת אש!' : 'נכונה = הטעות בשער איטית'}
             </span>
           )}
+          {phase === 'ask' && <SaveButton words={words} />}
           {gained > 0 && (
-            <span dir="ltr" className="animate-pop mr-auto font-extrabold text-emerald-300">
+            <span dir="ltr" className="animate-pop mr-auto font-extrabold text-good">
               +{gained}
             </span>
           )}
@@ -670,17 +650,17 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
               {part}
               {i < parts.length - 1 &&
                 (picked !== null ? (
-                  <span className="mx-1 rounded-lg bg-emerald-400/25 px-2 font-bold text-emerald-200">
+                  <span className="mx-1 rounded-lg bg-good-soft px-2 font-bold text-good">
                     {item.correct.split(' / ')[i] ?? item.correct}
                   </span>
                 ) : (
-                  <span className="mx-1 inline-block w-16 border-b-4 border-amber-300 align-baseline" />
+                  <span className="mx-1 inline-block w-16 border-b-4 border-sun-edge align-baseline" />
                 ))}
             </span>
           ))}
         </p>
 
-        {(phase === 'ask' || phase === 'result') && <SaveButton words={words} className="mt-2" />}
+        {phase === 'result' && <SaveButton words={words} className="mt-2" />}
 
         {phase === 'ask' && (
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3" dir="ltr">
@@ -688,10 +668,10 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
               <button
                 key={option}
                 onClick={() => answer(option)}
-                className="flex min-h-13 cursor-pointer items-center gap-2 rounded-2xl border-2 border-white/20 bg-white/10 px-3 py-2.5 text-left text-base font-semibold break-words transition hover:-translate-y-0.5 hover:bg-white/20 active:scale-95 sm:text-xl"
+                className="tile-story flex min-h-13 items-center gap-2 px-3 py-2.5 text-left text-base break-words sm:text-xl"
               >
                 {/* The number is a keyboard shortcut; on a phone its room goes to long words. */}
-                <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-black/20 text-sm sm:flex">{i + 1}</span>
+                <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-sm sm:flex">{i + 1}</span>
                 <span className="min-w-0 break-words">{option}</span>
               </button>
             ))}
@@ -699,33 +679,33 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
         )}
 
         {picked !== null && !ok && (
-          <div className="animate-pop mt-3 rounded-2xl bg-white/10 p-3 text-white/85">
+          <div className="animate-pop mt-3 rounded-2xl bg-tile p-3 text-ink">
             <div>
               {picked === '' ? (
-                <span className="font-bold text-rose-200">⏱ נגמר הזמן</span>
+                <span className="font-bold text-bad">נגמר הזמן</span>
               ) : (
                 <>
                   הבחירה שלך:{' '}
-                  <span dir="ltr" className="font-bold text-rose-200">
+                  <span dir="ltr" className="font-bold text-bad">
                     {picked}
                   </span>
                 </>
               )}
-              <span className="mx-2 text-white/40">·</span>
+              <span className="mx-2 text-ink-soft">·</span>
               התשובה הנכונה:{' '}
-              <span dir="ltr" className="font-bold text-emerald-300">
+              <span dir="ltr" className="font-bold text-good">
                 {item.correct}
               </span>
             </div>
-            <div className="mt-1 text-white/70">{item.question.e}</div>
+            <div className="mt-1 text-ink-soft">{item.question.e}</div>
           </div>
         )}
       </div>
 
       {phase === 'result' && (
-        <div className="sticky bottom-0 -mx-4 border-t border-white/15 bg-indigo-950/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
+        <div className="sticky bottom-0 -mx-4 border-t border-tile-edge bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button autoFocus onClick={next} className="btn-primary min-h-12 w-full text-lg">
-            {ending ? 'לתוצאה 🏁' : 'לבעיטה הבאה ←'}
+            {ending ? 'לתוצאה' : 'לבעיטה הבאה'}
           </button>
         </div>
       )}
@@ -744,13 +724,13 @@ function TopicReport({ answers }: { answers: PenaltyResult['answers'] }) {
     .sort((a, b) => a.ok / a.all - b.ok / b.all)
     .slice(0, 5)
   return (
-    <ul className="space-y-1.5 rounded-2xl bg-white/5 p-3 text-right text-sm">
+    <ul className="space-y-1.5 rounded-2xl bg-tile p-3 text-right text-sm">
       {rows.map(({ topic, ok, all }) => (
         <li key={topic.id} className="flex items-center gap-2">
-          <span>{topic.emoji}</span>
+          <TopicCreature topic={topic} size={26} />
           <span className="min-w-0 flex-1 truncate">{topic.he}</span>
-          <span className={`font-bold tabular-nums ${ok / all >= 0.7 ? 'text-emerald-300' : 'text-amber-200'}`}>
-            {ok} מתוך {all} {ok / all >= 0.7 ? '✅' : '· כדאי לחזור'}
+          <span className={`font-bold tabular-nums ${ok / all >= 0.7 ? 'text-good' : 'text-ink'}`}>
+            {ok} מתוך {all} {ok / all >= 0.7 ? '' : '· כדאי לחזור'}
           </span>
         </li>
       ))}
@@ -769,7 +749,7 @@ function Dots({ kicks, total }: { kicks: boolean[]; total: number }) {
         return (
           <span
             key={i}
-            className={`h-3 w-3 rounded-full ${scored === undefined ? 'bg-white/20' : scored ? 'bg-emerald-400' : 'bg-rose-400'}`}
+            className={`h-3 w-3 rounded-full ${scored === undefined ? 'bg-white' : scored ? 'bg-go' : 'bg-bad-line'}`}
           />
         )
       })}

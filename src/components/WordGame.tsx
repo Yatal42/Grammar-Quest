@@ -9,6 +9,8 @@ import SaveButton from './SaveButton'
 import { useSaver } from '../lib/saveWords'
 import GradePicker, { GradeAgain } from './GradePicker'
 import { WORD_SECONDS, drawPrompt, wordsForGrade, type VocabPrompt } from '../lib/vocabRound'
+import Icon from './Icon'
+import Scene from './Scene'
 
 export type WordResult = {
   score: number
@@ -156,20 +158,20 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
         <div className="card space-y-5 p-6 text-center sm:p-8">
           <div className={`text-7xl ${correct > 0 ? 'animate-bounce' : 'animate-float'}`}>{avatar}</div>
           <h1 className="text-3xl font-extrabold">{correct > 0 ? 'איזו ריצה!' : 'הריצה מחכה לעוד סיבוב'}</h1>
-          <div className="text-5xl font-extrabold text-amber-300">{score.toLocaleString()}</div>
-          <p className="text-lg text-white/80">
+          <div className="text-5xl font-extrabold text-ink">{score.toLocaleString()}</div>
+          <p className="text-lg text-ink">
             נאספו {correct} כוכבים · <span dir="ltr">+{score.toLocaleString()} XP</span> עלו לפס
           </p>
           <RoundProgress prev={prev} profile={profile} />
           <button onClick={onAgain} autoFocus className="btn-primary w-full py-5 text-2xl">
-            🔁 עוד סיבוב
+            <Icon name="again" /> עוד סיבוב
           </button>
           <GradeAgain grade={grade} onPick={(g) => onGrade(g, 0)} />
           <button onClick={onNext} className="btn-ghost w-full">
-            לנושא הבא ←
+            לנושא הבא
           </button>
-          <button onClick={onHome} className="min-h-11 w-full text-sm text-white/60 hover:text-white">
-            🏠 למסך הבית
+          <button onClick={onHome} className="min-h-11 w-full text-sm text-ink-soft hover:text-ink">
+            למסך הבית
           </button>
         </div>
       </div>
@@ -181,50 +183,40 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
   const ok = picked === prompt.he
   const hot = streak >= 3
   const gems = Math.min(correct, 8)
-  const runner = picked && !ok ? 'animate-shake' : picked && ok ? 'animate-hop' : hot ? 'animate-bounce' : 'animate-float'
+  const runner = picked && !ok ? '' : ok ? 'animate-hop' : hot ? 'animate-bounce' : 'animate-float'
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center gap-3">
         <button onClick={() => onQuit(score)} className="btn-ghost px-3 py-2" title="יציאה">
-          ✕
+          <Icon name="close" />
         </button>
-        <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/15">
+        <div className="h-3 flex-1 overflow-hidden rounded-full bg-white">
           <div
-            className={`h-full rounded-full transition-all duration-1000 ${timeLeft <= 10 ? 'bg-rose-400' : 'bg-gradient-to-l from-sky-300 to-amber-300'}`}
+            className={`h-full rounded-full transition-all duration-1000 ${timeLeft <= 10 ? 'bg-bad-line' : 'bg-go'}`}
             style={{ width: `${(timeLeft / WORD_SECONDS) * 100}%` }}
           />
         </div>
-        <div className="min-w-14 text-center font-bold tabular-nums">⏱ {timeLeft}</div>
-        <div className={`min-w-12 text-center font-extrabold ${hot ? 'scale-110 text-orange-300' : 'text-white/70'}`}>
-          🔥 {streak}
+        <div className="min-w-14 text-center font-bold tabular-nums">{timeLeft}</div>
+        <div className={`min-w-12 text-center font-extrabold ${hot ? 'scale-110 text-ink' : 'text-ink-soft'}`}>
+          <Icon name="flame" className={hot ? 'text-bad-line' : 'text-tile-edge'} /> {streak}
         </div>
         <GradePicker grade={grade} onPick={(g) => onGrade(g, score)} />
         <div className="hidden max-w-24 flex-wrap items-center justify-end gap-0.5 sm:flex">
-          {correct === 0 && <span className="text-white/30">☆</span>}
           {Array.from({ length: gems }, (_, i) => (
-            <span key={i} className="animate-pop text-sm">
-              ⭐
-            </span>
+            <Icon key={i} name="star" className="animate-pop text-sm text-sun" />
           ))}
-          {correct > gems && <span className="text-xs font-bold text-amber-200">+{correct - gems}</span>}
+          {correct > gems && <span className="text-xs font-bold text-ink">+{correct - gems}</span>}
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-gradient-to-b from-sky-400/25 via-indigo-950/40 to-fuchsia-950/50 px-4 py-3 sm:px-6 sm:py-5">
-        {hot && (
-          <div className="pointer-events-none absolute inset-y-0 right-0 left-0 flex items-center justify-between px-2 opacity-50">
-            <span className="animate-pulse text-3xl">💨</span>
-            <span className="animate-pulse text-3xl">💨</span>
-          </div>
-        )}
-
-        <div className="relative text-center">
-          <div className={`text-6xl sm:text-7xl ${runner}`}>{avatar}</div>
+      <div className="card relative overflow-hidden px-4 py-3 sm:px-6 sm:py-5">
+        <Scene place="garden" low className="-mx-4 -mt-3 h-32 sm:-mx-6 sm:-mt-5 sm:h-44">
+          <div className={`absolute inset-x-0 bottom-1 text-center text-6xl sm:text-7xl ${runner}`}>{avatar}</div>
           {picked && ok && (
-            <div className={`animate-pop font-extrabold text-emerald-200 ${hot ? 'text-5xl' : 'text-3xl'}`}>+{gained}</div>
+            <div className="animate-pop absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-xl font-extrabold text-good">+{gained}</div>
           )}
-        </div>
+        </Scene>
 
         <div className="relative mt-2 text-center">
           <div className="mt-1 flex items-center justify-center gap-3">
@@ -234,17 +226,17 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
             <button
               onClick={() => speak(prompt.en)}
               title="השמעה"
-              className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/10 text-xl transition hover:bg-white/20 active:scale-90"
+              className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tile text-xl transition hover:bg-tile-edge active:scale-90"
             >
-              🔊
+              <Icon name="sound" />
             </button>
           </div>
-          <p className="mt-1 text-sm text-white/55">קפיצה אל המשמעות</p>
+          <p className="mt-1 text-sm text-ink-soft">מה המשמעות?</p>
           <SaveButton words={[{ en: prompt.en, he: prompt.he }]} className="mt-1" />
         </div>
 
         {picked && !ok && (
-          <p className="animate-pop mt-3 text-center text-lg font-bold text-amber-100">
+          <p className="animate-pop mt-3 text-center text-lg font-bold text-ink">
             אופס, ממשיכים לרוץ. המשמעות: {prompt.he}
           </p>
         )}
@@ -258,19 +250,19 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
             const isCorrect = option === prompt.he
             const isPicked = picked === option
             const style = !picked
-              ? 'bg-white/15 hover:bg-white/25 hover:-translate-y-1 border-white/30'
+              ? 'tile-story'
               : isCorrect
-                ? 'bg-emerald-400 text-emerald-950 border-emerald-200 scale-105'
+                ? 'bg-good-soft border-2 border-go rounded-xl'
                 : isPicked
-                  ? 'bg-white/10 border-white/20 opacity-70'
-                  : 'bg-white/5 border-white/10 opacity-40'
+                  ? 'bg-bad-soft border-2 border-bad-line rounded-xl'
+                  : 'bg-tile border-2 border-tile-edge rounded-xl opacity-60'
             return (
               <button
                 key={option}
                 disabled={!!picked}
                 onClick={() => answer(option)}
                 style={{ animationDelay: `${index * (hot ? 25 : 55)}ms` }}
-                className={`animate-lane min-h-20 cursor-pointer rounded-3xl border-2 px-3 py-3 text-xl leading-tight font-extrabold shadow-lg transition disabled:cursor-default sm:min-h-24 sm:text-2xl ${style}`}
+                className={`animate-lane min-h-20 px-3 py-3 text-xl leading-tight font-extrabold sm:min-h-24 sm:text-2xl ${style}`}
               >
                 {option}
               </button>
@@ -278,8 +270,8 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
           })}
         </div>
 
-        <div className="mt-3 text-center text-sm text-white/60">
-          <span className="text-amber-300">{score.toLocaleString()}</span> נקודות בריצה
+        <div className="mt-3 text-center text-sm text-ink-soft">
+          <span className="text-ink">{score.toLocaleString()}</span> נקודות בריצה
         </div>
       </div>
     </div>
