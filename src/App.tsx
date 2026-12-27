@@ -15,7 +15,7 @@ import { SaveWords } from './lib/saveWords'
 import Lesson from './components/Lesson'
 import WordGame, { type WordResult } from './components/WordGame'
 import Penalty, { type PenaltyResult } from './components/Penalty'
-import { TOPICS, type Grade } from './data/topics'
+import { TOPICS, topGrade, type Grade, type Scope } from './data/topics'
 import PracticeSetup, { DEFAULT_PRACTICE } from './components/PracticeSetup'
 import Achievements from './components/Achievements'
 import Passages, { type PassageResult } from './components/Passages'
@@ -159,14 +159,14 @@ export default function App() {
   const startWords = (round = 0, base = profile) => setScreen({ name: 'words', round, prev: base })
 
   /** The grade is one for the whole app. Points earned in a round that restarts are kept. */
-  const changeGrade = (grade: Grade, score = 0) => {
+  const changeGrade = (grade: Scope, score = 0) => {
     const next = withGrade(score > 0 ? gainXp(profile, score) : profile, grade)
     storeProfile(next)
     return next
   }
 
   /** The same kind of round in another grade: chosen topics stay only if that grade has them. */
-  const roundInGrade = (round: { mode: Mode; topicId?: string; practice?: Practice }, grade: Grade, score = 0) => {
+  const roundInGrade = (round: { mode: Mode; topicId?: string; practice?: Practice }, grade: Scope, score = 0) => {
     const base = changeGrade(grade, score)
     if (round.mode === 'blitz') return start('blitz', undefined, undefined, undefined, base)
     const topics = topicsIn(grade, round.topicId ? [round.topicId] : (round.practice?.topics ?? []))
@@ -306,7 +306,7 @@ export default function App() {
           return (
             <Lesson
               topic={topic}
-              grade={profile.grade}
+              grade={topGrade(profile.grade)}
               avatar={profile.avatar}
               read={screen.read}
               onScore={(result) => {

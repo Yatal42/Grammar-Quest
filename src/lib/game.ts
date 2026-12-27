@@ -1,4 +1,4 @@
-import type { Grade, Question, Topic } from '../data/topics'
+import type { Grade, Question, Scope, Topic } from '../data/topics'
 import { TOPICS } from '../data/topics'
 import { BLITZ_COUNT, pickFresh, planRound, poolFor, remember, sameRule } from './generate'
 import type { Practice, Profile, RecentQuestions } from './storage'
@@ -81,11 +81,11 @@ export function kicksFor(items: PlayItem[], size: number) {
 }
 
 /** Bring the rule just missed back a few kicks later. */
-export function retryLater(items: PlayItem[], idx: number, last: number, grade: Grade, gap = 3): PlayItem[] {
+export function retryLater(items: PlayItem[], idx: number, last: number, grade: Scope, gap = 3): PlayItem[] {
   const missed = items[idx]
   const at = Math.min(idx + gap, last)
   if (at - idx < 2) return items
-  const again = sameRule(missed, grade, new Set(items.map((item) => item.sig)))
+  const again = sameRule(missed, grade === 'all' ? missed.topic.grade : grade, new Set(items.map((item) => item.sig)))
   return items.map((item, i) => (i === at ? toItem(again.topic, again.question, again.sig) : item))
 }
 

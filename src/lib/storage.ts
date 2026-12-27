@@ -1,4 +1,4 @@
-import type { Grade } from '../data/topics'
+import type { Grade, Scope } from '../data/topics'
 import type { Word } from '../data/vocabulary'
 
 export type RecentQuestions = {
@@ -31,7 +31,7 @@ export type WordList = { id: string; name: string; words: ListWord[] }
 export type Profile = {
   name: string
   avatar: string
-  grade: Grade
+  grade: Scope
   xp: number
   stars: Record<string, number>
   blitzBest: number

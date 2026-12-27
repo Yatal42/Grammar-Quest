@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BLITZ_SECONDS, pointsFor, starsFor, type Mode, type PlayItem } from '../lib/game'
-import type { Grade } from '../data/topics'
+import type { Scope } from '../data/topics'
 import { sfx } from '../lib/sound'
 import { useSaver } from '../lib/saveWords'
 import { wordsIn } from '../lib/wordLists'
@@ -28,9 +28,9 @@ type Props = {
   finishLabel?: string
   /** Boss rounds: the round ends when the lives run out. */
   lives?: number
-  grade?: Grade
+  grade?: Scope
   /** Restarts the round in another grade; gets the points earned so far. */
-  onGrade?: (grade: Grade, score: number) => void
+  onGrade?: (grade: Scope, score: number) => void
 }
 
 const SPEED_WINDOW_MS = 15000

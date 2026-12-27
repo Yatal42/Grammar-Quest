@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import confetti from 'canvas-confetti'
 import { BOSS_LIVES, levelFor, type Mode } from '../lib/game'
-import { GRADE_LABELS, type Grade } from '../data/topics'
+import { GRADE_LABELS, type Grade, type Scope } from '../data/topics'
 import type { Profile } from '../lib/storage'
 import { sfx } from '../lib/sound'
 import type { GameResult } from './Game'
@@ -23,7 +23,7 @@ type Props = {
   onHome: () => void
   grade?: Grade
   /** Another round in another grade. */
-  onGrade?: (grade: Grade) => void
+  onGrade?: (grade: Scope) => void
 }
 
 export default function Results({ mode, result, prev, profile, onAgain, onNext, onHome, grade, onGrade }: Props) {

@@ -1,5 +1,5 @@
 import { VOCABULARY, wordLevel, type Word } from '../data/vocabulary'
-import type { Grade } from '../data/topics'
+import { topGrade, type Scope } from '../data/topics'
 import type { PlayItem } from './game'
 import type { ListWord, Profile, WordList } from './storage'
 import { BASE_OF, SMALL_WORDS, splitContraction } from '../data/small-words'
@@ -97,10 +97,10 @@ export function suggest(typed: string, limit = 4): Word[] {
 }
 
 /** Wrong answers for lists too short to supply their own. */
-export const fillersFor = (grade: Grade): Word[] =>
+export const fillersFor = (scope: Scope): Word[] =>
   DICTIONARY.filter((word) => {
     const level = wordLevel(word)
-    return typeof level === 'number' && level <= grade
+    return typeof level === 'number' && level <= topGrade(scope)
   })
 
 const DEFAULT_LIST = 'המילים שלי'

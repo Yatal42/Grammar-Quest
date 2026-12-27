@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { passagesFor, type Passage } from '../data/passages'
-import { GRADE_LABELS, type Grade } from '../data/topics'
+import { GRADE_LABELS, type Scope } from '../data/topics'
 import type { Word } from '../data/vocabulary'
 import { pointsFor, shuffle, starsFor } from '../lib/game'
 import { sfx } from '../lib/sound'
@@ -23,7 +23,7 @@ type Props = {
   onFinish: (result: PassageResult) => void
   /** Left before the last question: the points already earned are kept. */
   onLeave: (id: string, score: number) => void
-  onGrade: (grade: Grade) => void
+  onGrade: (grade: Scope) => void
   onHome: () => void
 }
 

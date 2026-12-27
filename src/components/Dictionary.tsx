@@ -14,14 +14,14 @@ import { pickWrong } from '../data/vocab/similar'
 import { shuffle } from '../lib/game'
 import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
-import type { Grade } from '../data/topics'
+import type { Scope } from '../data/topics'
 import SaveButton from './SaveButton'
 
 type Props = {
   profile: Profile
   onUpdate: (p: Profile) => void
   onBack: () => void
-  onGrade: (grade: Grade) => void
+  onGrade: (grade: Scope) => void
 }
 
 const PRACTICE_SIZE = 10
@@ -60,9 +60,9 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
   const [practice, setPractice] = useState(0)
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState(RESULTS_PAGE)
-  // Grades follow the app's grade; only "all" and "academic" are the dictionary's own.
-  const [extra, setExtra] = useState<'all' | 'אקדמי' | null>(null)
-  const level: LevelFilter = extra ?? profile.grade
+  // The filter is the app's grade; only "academic" is the dictionary's own.
+  const [academic, setAcademic] = useState(false)
+  const level: LevelFilter = academic ? 'אקדמי' : profile.grade
   const learned = useMemo(() => new Set((profile.learned ?? []).filter((k) => ALL_KEYS.has(k))), [profile.learned])
   const category = VOCABULARY.find((c) => c.id === catId) ?? null
   const q = normalize(useDeferredValue(query))
@@ -98,11 +98,8 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
   }
 
   const pickLevel = (next: LevelFilter) => {
-    if (next === 'all' || next === 'אקדמי') setExtra(next)
-    else {
-      setExtra(null)
-      if (next !== profile.grade) onGrade(next)
-    }
+    setAcademic(next === 'אקדמי')
+    if (next !== 'אקדמי' && next !== profile.grade) onGrade(next)
     setShown(RESULTS_PAGE)
     setPractice(0)
   }
@@ -136,7 +133,7 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
 
       {!practice && !q && (
         <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="סינון לפי רמה">
-          <LevelChip active={level === 'all'} label="הכל" onClick={() => pickLevel('all')} />
+          <LevelChip active={level === 'all'} label="כל הכיתות" onClick={() => pickLevel('all')} />
           {VOCAB_LEVELS.map((id) => (
             <LevelChip
               key={id}

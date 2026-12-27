@@ -1,4 +1,4 @@
-import type { Grade } from '../data/topics'
+import type { Scope } from '../data/topics'
 import { pathFor } from './journey'
 import type { Profile, TodayCard, TodayKind } from './storage'
 
@@ -25,7 +25,7 @@ export function todayFor(profile: Profile): TodayCard {
 }
 
 /** Changing grade also redraws today's bonus, unless it is already done. */
-export function withGrade(profile: Profile, grade: Grade): Profile {
+export function withGrade(profile: Profile, grade: Scope): Profile {
   const next = { ...profile, grade }
   return todayFor(profile).done ? next : { ...next, today: rollToday(next) }
 }
