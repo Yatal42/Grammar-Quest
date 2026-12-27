@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import confetti from 'canvas-confetti'
-import { PENALTY_KICKS, pointsFor, type PlayItem } from '../lib/game'
+import { kicksFor, pointsFor, retryLater, type PlayItem } from '../lib/game'
 import {
   CROWD,
   DIVE_KEYS,
@@ -25,6 +25,7 @@ import {
   segDist,
   type Pt,
 } from '../lib/penalty'
+import { findTopic } from '../data/topics'
 import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
 import RoundProgress from './RoundProgress'
@@ -37,10 +38,14 @@ export type PenaltyResult = {
   mine: number
   theirs: number
   won: boolean
+  answers: { sig: string; topicId: string; ok: boolean }[]
 }
 
 type Props = {
   items: PlayItem[]
+  size: number
+  relaxed?: boolean
+  onChange: () => void
   avatar: string
   league: number
   onMiss: (item: PlayItem) => void
@@ -105,8 +110,11 @@ function ballAt(shot: Shot | null, t: number) {
   return { x: bx, y: by, r: 5 + 3 * q, sx: bx, sy: lerp(GOAL.bottom + 1, GOAL.bottom + 60, q), spin: 720 + q * 540, ripple: 0 }
 }
 
-export default function Penalty({ items, avatar, league: startLeague, onMiss, onFinish, onAgain, onNext, onHome, onQuit, prev, profile }: Props) {
+export default function Penalty({ items: dealt, size, relaxed, onChange, avatar, league: startLeague, onMiss, onFinish, onAgain, onNext, onHome, onQuit, prev, profile }: Props) {
   const [league] = useState(startLeague)
+  const [items, setItems] = useState(dealt)
+  const total = kicksFor(dealt, size)
+  const [answers, setAnswers] = useState<PenaltyResult['answers']>([])
   const rival = rivalFor(league, avatar)
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ask')
@@ -126,8 +134,8 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
 
   const item = items[idx]
   const kicking = idx % 2 === 0
-  const d = difficulty(league, idx)
-  const clock = clockFor(d)
+  const d = difficulty(league, (idx / total) * 10)
+  const clock = relaxed ? Infinity : clockFor(d)
   const ok = !!item && picked === item.correct
   const mine = kicks.filter((k) => k.mine && k.scored).length
   const theirs = kicks.filter((k) => !k.mine && k.scored).length
@@ -202,8 +210,9 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
       const t = performance.now()
       const secs = (t - askAt) / 1000
       setPicked(value)
+      setAnswers((all) => [...all, { sig: item.sig, topicId: item.topic.id, ok: value === item.correct }])
       if (value === item.correct) {
-        const f = secs < 6 ? 0.55 : secs < 12 ? 0.8 : 1
+        const f = relaxed || secs < 6 ? 0.55 : secs < 12 ? 0.8 : 1
         const points = pointsFor(streak) + (secs < 6 ? 50 : 0)
         sfx.correct()
         setFocus(f)
@@ -224,6 +233,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
         setStreak(0)
         setGained(0)
         onMiss(item)
+        setItems((all) => retryLater(all, idx, total - 1, profile.grade))
         if (kicking) {
           const target = { x: 200 + rand(-25, 25), y: 120 }
           shot.current = {
@@ -246,14 +256,14 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
         }
       }
     },
-    [item, picked, phase, askAt, streak, kicking, onMiss, startGoalie],
+    [item, idx, total, picked, phase, askAt, streak, kicking, onMiss, startGoalie, relaxed, profile.grade],
   )
 
   const shoot = useCallback(() => {
     if (phase !== 'aim') return
     const t = performance.now()
     const target = crosshair((t - aimAt.current) / 1000, aimSpeed)
-    const read = Math.random() < 0.2 + d * 0.45
+    const read = Math.random() < 0.1 + d * 0.35
     const hand = read
       ? { x: target.x + rand(-22, 22), y: target.y + rand(-14, 14) }
       : KEEPER_GUESSES[Math.floor(Math.random() * KEEPER_GUESSES.length)]
@@ -327,7 +337,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
   const next = useCallback(() => {
     if (phase !== 'result') return
     const played = idx + 1
-    const decided = played >= PENALTY_KICKS && played % 2 === 0 && mine !== theirs
+    const decided = played >= total && played % 2 === 0 && mine !== theirs
     if (decided || played >= items.length) {
       setPhase('done')
       return
@@ -339,7 +349,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
     setFocus(1)
     setAskAt(performance.now())
     setPhase('ask')
-  }, [phase, idx, items.length, mine, theirs])
+  }, [phase, idx, items.length, total, mine, theirs])
 
   useEffect(() => {
     if (phase !== 'result' || !ok) return
@@ -358,12 +368,13 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
       mine,
       theirs,
       won,
+      answers,
     })
     if (won) {
       sfx.win()
       confetti({ particleCount: 160, spread: 100, origin: { y: 0.6 } })
     }
-  }, [phase, onFinish, score, won, correct, kicks.length, bestStreak, mine, theirs])
+  }, [phase, onFinish, score, won, correct, kicks.length, bestStreak, mine, theirs, answers])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -428,9 +439,13 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
           <p className="text-white/80">
             {correct} תשובות נכונות מתוך {kicks.length}
           </p>
+          <TopicReport answers={answers} />
           <RoundProgress prev={prev} profile={profile} />
           <button onClick={onAgain} autoFocus className="btn-primary w-full py-5 text-2xl">
             ⚽ {won ? 'למשחק הבא' : 'עוד משחק'}
+          </button>
+          <button onClick={onChange} className="btn-ghost w-full">
+            🎯 לשנות נושא או אורך
           </button>
           <button onClick={onNext} className="btn-ghost w-full">
             ממשיכים במסלול ←
@@ -459,9 +474,9 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
   const cheering = phase === 'result' && good
   const canDive = phase === 'flight' && !kicking && !!s && !s.frozen && !s.hand
   const left = Math.max(0, clock - (now - askAt) / 1000)
-  const suddenDeath = idx >= PENALTY_KICKS
+  const suddenDeath = idx >= total
   const ending =
-    idx + 1 >= items.length || (idx + 1 >= PENALTY_KICKS && (idx + 1) % 2 === 0 && mine !== theirs)
+    idx + 1 >= items.length || (idx + 1 >= total && (idx + 1) % 2 === 0 && mine !== theirs)
   const keeperColor = kicking ? rival.color : ME_COLOR
   const kickerColor = kicking ? ME_COLOR : rival.color
 
@@ -497,7 +512,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
       <div dir="ltr" className="flex items-center justify-center gap-4 text-xs">
         <Dots kicks={kicks.filter((k) => k.mine)} />
         <span dir="rtl" className={suddenDeath ? 'font-bold text-rose-300' : 'text-white/50'}>
-          {suddenDeath ? 'מוות פתאומי!' : `בעיטה ${idx + 1}/${PENALTY_KICKS}`}
+          {suddenDeath ? 'מוות פתאומי!' : `בעיטה ${idx + 1}/${total}`}
         </span>
         <Dots kicks={kicks.filter((k) => !k.mine)} />
       </div>
@@ -690,7 +705,7 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
       </div>
 
       <div className="card p-4 sm:p-5">
-        {phase === 'ask' && (
+        {phase === 'ask' && !relaxed && (
           <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-white/15">
             <div
               className={`h-full rounded-full ${left <= 5 ? 'bg-rose-400' : 'bg-gradient-to-l from-emerald-300 to-amber-300'}`}
@@ -718,7 +733,9 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
                 ? kicking
                   ? 'נכונה עכשיו = בעיטת אש!'
                   : 'נכונה עכשיו = כפפות אש!'
-                : `מהר = ${kicking ? 'כוונת איטית' : 'יותר זמן לקפוץ'}`}
+                : relaxed
+                  ? 'בלי שעון, קחו את הזמן'
+                  : `מהר = ${kicking ? 'כוונת איטית' : 'יותר זמן לקפוץ'}`}
             </span>
           )}
           {gained > 0 && (
@@ -803,7 +820,34 @@ export default function Penalty({ items, avatar, league: startLeague, onMiss, on
   )
 }
 
-function Dots({ kicks }: { kicks: Kick[] }) {
+/** How each topic went, weakest first, so the learner knows what to go over. */
+function TopicReport({ answers }: { answers: PenaltyResult['answers'] }) {
+  const rows = [...new Set(answers.map((a) => a.topicId))]
+    .flatMap((id) => {
+      const topic = findTopic(id)
+      const mine = answers.filter((a) => a.topicId === id)
+      return topic ? [{ topic, ok: mine.filter((a) => a.ok).length, all: mine.length }] : []
+    })
+    .sort((a, b) => a.ok / a.all - b.ok / b.all)
+    .slice(0, 5)
+  return (
+    <ul className="space-y-1.5 rounded-2xl bg-white/5 p-3 text-right text-sm">
+      {rows.map(({ topic, ok, all }) => (
+        <li key={topic.id} className="flex items-center gap-2">
+          <span>{topic.emoji}</span>
+          <span className="min-w-0 flex-1 truncate">{topic.he}</span>
+          <span className={`font-bold tabular-nums ${ok / all >= 0.7 ? 'text-emerald-300' : 'text-amber-200'}`}>
+            {ok} מתוך {all} {ok / all >= 0.7 ? '✅' : '· כדאי לחזור'}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Dots({ kicks: all }: { kicks: Kick[] }) {
+  // Long matches show the latest kicks, so the row still fits a phone.
+  const kicks = all.slice(-8)
   const shown = Math.max(5, kicks.length)
   return (
     <span className="flex gap-1">

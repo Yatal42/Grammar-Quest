@@ -1,7 +1,7 @@
 import type { Grade, Question, Topic } from '../data/topics'
-import { TOPICS } from '../data/topics'
-import { pickFresh, planSession, poolFor, remember } from './generate'
-import type { FixCard, RecentQuestions } from './storage'
+import { TOPICS, findTopic } from '../data/topics'
+import { BLITZ_COUNT, pickFresh, planRound, poolFor, remember, sameRule } from './generate'
+import type { FixCard, Practice, Profile, RecentQuestions } from './storage'
 import { REVIEW_ROUND } from './today'
 
 export type SessionMode = 'topic' | 'blitz' | 'mix'
@@ -51,24 +51,18 @@ export function buildWarmup(topic: Topic): PlayItem[] {
   return topic.questions.slice(0, 3).map((question, index) => toItem(topic, question, `${topic.id}:warm:${index}`))
 }
 
-export function buildSession(
-  mode: SessionMode,
-  grade: Grade,
-  topicId?: string,
-  recent?: RecentQuestions,
-): { items: PlayItem[]; recent: RecentQuestions } {
-  const planned = planSession(mode, grade, topicId, recent)
-  return {
-    items: planned.picked.map((item) => toItem(item.topic, item.question, item.sig)),
-    recent: planned.recent,
-  }
+type Built = { items: PlayItem[]; recent: RecentQuestions }
+
+export function buildSession(mode: SessionMode, profile: Profile, topicIds: string[] = [], size = SESSION_SIZE): Built {
+  const planned = planRound(profile, topicIds, mode === 'blitz' ? BLITZ_COUNT : size)
+  return { items: planned.picked.map((item) => toItem(item.topic, item.question, item.sig)), recent: planned.recent }
 }
 
 export function buildReview(cards: FixCard[]): PlayItem[] {
   return shuffle(cards)
     .slice(0, REVIEW_ROUND)
     .flatMap((card) => {
-      const topic = TOPICS.find((t) => t.id === card.topicId)
+      const topic = findTopic(card.topicId)
       return topic ? [toItem(topic, card.question, card.sig)] : []
     })
 }
@@ -86,19 +80,26 @@ export function buildBoss(grade: Grade, recent?: RecentQuestions): { items: Play
   }
 }
 
-export const PENALTY_KICKS = 10
+/** Spare questions for sudden death. */
 export const PENALTY_EXTRA = 6
 
-export function buildPenalty(grade: Grade, recent?: RecentQuestions): { items: PlayItem[]; recent: RecentQuestions } {
-  const pool = TOPICS.filter((topic) => topic.grade <= grade)
-    .flatMap((topic) => poolFor(topic))
-    .filter((item) => item.question.t === 'c')
-  const history = recent?.global ?? []
-  const picked = pickFresh(pool, history, Math.min(PENALTY_KICKS + PENALTY_EXTRA, pool.length))
-  return {
-    items: picked.map((item) => toItem(item.topic, item.question, item.sig)),
-    recent: { ...recent, global: remember(history, picked.slice(0, PENALTY_KICKS).map((item) => item.sig)) },
-  }
+export function buildPenalty(profile: Profile, practice: Practice): Built {
+  const planned = planRound(profile, practice.topics, practice.size + PENALTY_EXTRA, true)
+  return { items: planned.picked.map((item) => toItem(item.topic, item.question, item.sig)), recent: planned.recent }
+}
+
+/** Kicks come in pairs, and a small topic may hold fewer questions than asked for. */
+export function kicksFor(items: PlayItem[], size: number) {
+  return Math.min(size, items.length - (items.length % 2))
+}
+
+/** Bring the rule just missed back a few kicks later. */
+export function retryLater(items: PlayItem[], idx: number, last: number, grade: Grade, gap = 3): PlayItem[] {
+  const missed = items[idx]
+  const at = Math.min(idx + gap, last)
+  if (at - idx < 2) return items
+  const again = sameRule(missed, grade, new Set(items.map((item) => item.sig)))
+  return items.map((item, i) => (i === at ? toItem(again.topic, again.question, again.sig) : item))
 }
 
 export function pointsFor(streak: number, msLeft?: number): number {

@@ -10,6 +10,7 @@ import {
   type VocabLevel,
   type Word,
 } from '../data/vocabulary'
+import { pickWrong } from '../data/vocab/similar'
 import { shuffle } from '../lib/game'
 import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
@@ -315,12 +316,11 @@ function WordCard({ word, tag, learned, onToggle }: WordCardProps) {
 type Question = { word: Word; options: string[] }
 
 function buildPractice(category: VocabCategory): Question[] {
-  const meanings = [...new Set(category.words.map((w) => w.he))]
   return shuffle(category.words)
     .slice(0, PRACTICE_SIZE)
     .map((word) => ({
       word,
-      options: shuffle([word.he, ...shuffle(meanings.filter((m) => m !== word.he)).slice(0, 3)]),
+      options: shuffle([word.he, ...pickWrong(word, shuffle(category.words)).map((w) => w.he)]),
     }))
 }
 

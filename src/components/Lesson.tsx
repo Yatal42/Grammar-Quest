@@ -9,6 +9,7 @@ type Props = {
   grade: Grade
   avatar: string
   onPractice: () => void
+  onPenalty: () => void
   onBack: () => void
   onOpen: (topicId: string) => void
   onMiss?: (item: PlayItem) => void
@@ -123,7 +124,7 @@ function Table({ table }: { table: LessonTable }) {
   )
 }
 
-export default function Lesson({ topic, grade, avatar, onPractice, onBack, onOpen, onMiss, onScore }: Props) {
+export default function Lesson({ topic, grade, avatar, onPractice, onPenalty, onBack, onOpen, onMiss, onScore }: Props) {
   const lesson = LESSONS[topic.id]
   const visible = TOPICS.filter((t) => t.grade <= Math.max(grade, topic.grade))
   const idx = visible.findIndex((t) => t.id === topic.id)
@@ -197,9 +198,14 @@ export default function Lesson({ topic, grade, avatar, onPractice, onBack, onOpe
         <p className="text-center font-bold text-emerald-200">שלוש נכונות. אפשר לקרוא את החוק, או ישר לתרגל.</p>
       )}
 
-      <button onClick={onPractice} className="btn-primary w-full text-lg">
-        לתרגל את הנושא 🎮
-      </button>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <button onClick={onPractice} className="btn-primary text-lg">
+          לתרגל את הנושא 🎮
+        </button>
+        <button onClick={onPenalty} className="btn-ghost text-lg">
+          ⚽ פנדלים על הנושא
+        </button>
+      </div>
 
       <header className="card p-6">
         <div className="flex items-center gap-4">
