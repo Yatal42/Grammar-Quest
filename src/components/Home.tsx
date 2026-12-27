@@ -17,6 +17,7 @@ type Props = {
   onDictionary: () => void
   onLists: () => void
   onWords: () => void
+  onPassages: (kind: 'read' | 'listen') => void
   onQuickPenalty: () => void
   onSetup: () => void
   onTopic: (topicId: string, mode: TopicMode) => void
@@ -31,7 +32,7 @@ const TOPIC_MODES: { mode: TopicMode; label: string }[] = [
 ]
 
 /** Play right away, or pick a topic: one tap each. One grade choice decides everything shown here. */
-export default function Home({ profile, onStart, onAchievements, onDictionary, onLists, onWords, onQuickPenalty, onSetup, onTopic, onUpdate, onReset }: Props) {
+export default function Home({ profile, onStart, onAchievements, onDictionary, onLists, onWords, onPassages, onQuickPenalty, onSetup, onTopic, onUpdate, onReset }: Props) {
   const [chestOpen, setChestOpen] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
   const mode = profile.topicMode ?? 'penalty'
@@ -208,13 +209,15 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         </button>
       )}
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-2">
         <SmallCard emoji="⚽" title="פנדלים" onClick={onQuickPenalty} />
         <SmallCard emoji="🏃" title="מילים" onClick={onWords} />
         <SmallCard emoji="⚡" title="בליץ" onClick={() => onStart('blitz')} />
+        <SmallCard emoji="⚙️" title="בהתאמה" onClick={onSetup} />
+        <SmallCard emoji="📰" title="קריאה" onClick={() => onPassages('read')} />
+        <SmallCard emoji="🎧" title="האזנה" onClick={() => onPassages('listen')} />
         <SmallCard emoji="📖" title="מילון" onClick={onDictionary} />
         <SmallCard emoji="🗂️" title="רשימות" onClick={onLists} />
-        <SmallCard emoji="⚙️" title="משחק מותאם" onClick={onSetup} />
       </div>
 
       <section className="space-y-3">

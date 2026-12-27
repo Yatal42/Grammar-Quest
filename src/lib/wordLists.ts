@@ -2,6 +2,7 @@ import { VOCABULARY, wordLevel, type Word } from '../data/vocabulary'
 import type { Grade } from '../data/topics'
 import type { PlayItem } from './game'
 import type { ListWord, Profile, WordList } from './storage'
+import { BASE_OF, SMALL_WORDS, splitContraction } from '../data/small-words'
 
 const HEBREW = /[\u0590-\u05FF]/
 
@@ -164,6 +165,24 @@ export function wordsIn(item: PlayItem): Word[] {
   }
   // Alphabetical, so the order says nothing about how to arrange the sentence.
   return [...found.values()].sort((a, b) => a.en.localeCompare(b.en))
+}
+
+/** What a word in a running text can mean, whatever form it is in there. */
+export function lookUp(token: string): Word[] {
+  const found = splitContraction(token.toLowerCase().replace('’', "'")).flatMap((word) => {
+    const small = SMALL_WORDS.get(word)
+    if (small) return [{ en: word, he: small }]
+    const irregular = (BASE_OF.get(word) ?? []).flatMap((base) => meanings([base]).slice(0, 2))
+    return [...irregular, ...meanings(irregular.length ? [word] : baseForms(word)).slice(0, irregular.length ? 1 : 3)]
+  })
+  return [...new Map(found.map((word) => [`${word.en}\n${word.he}`, word])).values()].slice(0, 4)
+}
+
+function meanings(forms: string[]): Word[] {
+  const [form] = forms
+  const small = SMALL_WORDS.get(form)
+  if (small) return [{ en: form, he: small }]
+  return (forms.map((f) => BY_EN.get(f) ?? BY_EN.get(`to ${f}`)).find(Boolean) ?? []).map(plain)
 }
 
 const plain = ({ en, he, example }: Word): Word => (example ? { en, he, example } : { en, he })
