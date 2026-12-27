@@ -11,13 +11,13 @@ export default function GradePicker({ grade, onPick, className = '' }: { grade: 
         const next = e.target.value === 'all' ? 'all' : GRADES.find((g) => String(g) === e.target.value)
         if (next && next !== grade) onPick(next)
       }}
-      className={`min-h-11 shrink-0 cursor-pointer rounded-xl border border-white/20 bg-white/10 px-2 text-sm font-bold hover:bg-white/20 ${className}`}
+      className={`min-h-11 shrink-0 cursor-pointer rounded-xl border-2 border-tile-edge bg-white px-2 text-sm font-bold hover:bg-tile ${className}`}
     >
-      <option value="all" className="text-black">
+      <option value="all">
         כל הכיתות
       </option>
       {GRADES.map((g) => (
-        <option key={g} value={g} className="text-black">
+        <option key={g} value={g}>
           כיתה {GRADE_LABELS[g]}
         </option>
       ))}
@@ -28,7 +28,7 @@ export default function GradePicker({ grade, onPick, className = '' }: { grade: 
 /** On end screens: play again, harder or easier. */
 export function GradeAgain({ grade, onPick }: { grade: Scope; onPick: (grade: Scope) => void }) {
   return (
-    <div className="flex items-center justify-center gap-2 text-sm text-white/75">
+    <div className="flex items-center justify-center gap-2 text-sm text-ink-soft">
       <span>קשה או קל מדי? משחקים שוב ב</span>
       <GradePicker grade={grade} onPick={onPick} />
     </div>

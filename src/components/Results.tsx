@@ -12,6 +12,9 @@ import { GradeAgain } from './GradePicker'
 import RoundProgress from './RoundProgress'
 import { DAILY_GOAL, dailyXp } from '../lib/today'
 import { PASS_STARS, newlyUnlocked } from '../lib/journey'
+import Avatar from './Avatar'
+import Icon from './Icon'
+import Boss from './Boss'
 
 type Props = {
   mode: Mode
@@ -51,33 +54,36 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
 
   const headline = boss
     ? bossWon
-      ? `ניצחת את הבוס של כיתה ${grade ? GRADE_LABELS[grade] : ''}! 🐉👑`
-      : 'הבוס ניצח הפעם 🐉'
-    : result.stars === 3 ? 'מושלם! 🏆' : result.stars === 2 ? 'עבודה מצוינת! 🌟' : result.stars === 1 ? 'יפה מאוד! 👍' : 'ממשיכים להתאמן! 💪'
+      ? `ניצחת את הבוס של כיתה ${grade ? GRADE_LABELS[grade] : ''}!`
+      : 'הבוס ניצח הפעם'
+    : result.stars === 3 ? 'מושלם!' : result.stars === 2 ? 'עבודה מצוינת!' : result.stars === 1 ? 'יפה מאוד!' : 'ממשיכים להתאמן!'
 
   return (
     <div className="animate-pop mx-auto max-w-2xl space-y-5">
       <div className="card p-8 text-center">
-        <div className="animate-float text-7xl">{profile.avatar}</div>
-        <h1 className="mt-3 text-3xl font-extrabold">{mode === 'blitz' ? 'נגמר הזמן! ⏱' : headline}</h1>
+        <div className="flex items-end justify-center gap-4">
+          {(!boss || bossWon) && <div className="animate-float text-7xl"><Avatar id={profile.avatar} /></div>}
+          {boss && <Boss size={bossWon ? 44 : 110} />}
+        </div>
+        <h1 className="mt-3 text-3xl font-extrabold">{mode === 'blitz' ? 'נגמר הזמן!' : headline}</h1>
         {mode !== 'blitz' && !boss && <Stars value={result.stars} className="mt-3 justify-center text-4xl" />}
 
         <div className="mt-6 grid grid-cols-3 gap-3">
           <Box label="נקודות" value={result.score.toLocaleString()} />
           <Box label="נכונות" value={`${result.correct}/${result.total}`} sub={`${pct}%`} />
-          <Box label="רצף שיא" value={`🔥 ${result.bestStreak}`} />
+          <Box label="רצף שיא" value={result.bestStreak} />
         </div>
 
         <div className="mt-5 space-y-2">
           {newBlitzRecord && (
-            <div className="rounded-2xl bg-amber-400/20 p-3 font-bold text-amber-200">⚡ שיא בליץ חדש!</div>
+            <div className="rounded-2xl bg-sun-soft p-3 font-bold text-ink"><Icon name="bolt" /> שיא בליץ חדש!</div>
           )}
-          <div className="text-white/70" dir="ltr">
+          <div className="text-ink-soft" dir="ltr">
             +{result.score.toLocaleString()} XP
           </div>
           {boss && (
-            <div className={`rounded-2xl p-3 font-bold ${bossWon ? 'bg-amber-400/20 text-amber-100' : 'bg-white/10 text-white/80'}`}>
-              {bossWon ? '👑 הכתר של הכיתה שלך! הוא מחכה במסך הבית' : `אפשר עד ${BOSS_LIVES - 1} טעויות. חוזרים לנושאים החלשים ומנסים שוב`}
+            <div className={`rounded-2xl p-3 font-bold ${bossWon ? 'bg-sun-soft text-ink' : 'bg-tile text-ink'}`}>
+              {bossWon ? 'הכתר של הכיתה שלך! הוא מחכה במסך הבית' : `אפשר עד ${BOSS_LIVES - 1} טעויות. חוזרים לנושאים החלשים ומנסים שוב`}
             </div>
           )}
           <RoundProgress prev={prev} profile={profile} />
@@ -87,50 +93,50 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
           {retry ? (
             <>
               <button onClick={onAgain} autoFocus className="btn-primary w-full py-4 text-xl">
-                {boss ? '🐉 עוד ניסיון מול הבוס' : `🔁 עוד ניסיון ל-${PASS_STARS} כוכבים`}
+                {boss ? 'עוד ניסיון מול הבוס' : `עוד ניסיון ל-${PASS_STARS} כוכבים`}
               </button>
               {!boss && (
                 <button onClick={onNext} className="btn-ghost w-full">
-                  לנושא הבא ←
+                  לנושא הבא
                 </button>
               )}
             </>
           ) : (
             <>
               <button onClick={onNext} autoFocus className="btn-primary w-full py-4 text-xl">
-                ממשיכים ←
+                ממשיכים
               </button>
               {!boss && (
                 <button onClick={onAgain} className="btn-ghost w-full">
-                  🔁 עוד סיבוב
+                  <Icon name="again" /> עוד סיבוב
                 </button>
               )}
             </>
           )}
           {onGrade && <GradeAgain grade={profile.grade} onPick={onGrade} />}
-          <button onClick={onHome} className="w-full py-2 text-sm text-white/60 hover:text-white">
-            🏠 למסך הבית
+          <button onClick={onHome} className="w-full py-2 text-sm text-ink-soft hover:text-ink">
+            למסך הבית
           </button>
         </div>
       </div>
 
       {result.mistakes.length > 0 && (
         <div className="card p-6">
-          <h2 className="mb-4 text-xl font-bold">📚 בואו נלמד מהטעויות</h2>
+          <h2 className="mb-4 text-xl font-bold">בואו נלמד מהטעויות</h2>
           <ul className="space-y-3">
             {result.mistakes.map(({ item, given }, i) => (
-              <li key={i} className="rounded-2xl bg-black/20 p-4">
+              <li key={i} className="rounded-2xl bg-tile p-4">
                 {item.question.t === 'c' && (
                   <p dir="ltr" className="text-left text-lg">
                     {item.question.q}
                   </p>
                 )}
                 <p dir="ltr" className="mt-1 text-left">
-                  <span className="text-rose-300 line-through">{given}</span>
-                  <span className="mx-2 text-white/40">→</span>
-                  <span className="font-bold text-emerald-300">{item.correct}</span>
+                  <span className="text-bad line-through">{given}</span>
+                  <Icon name="back" className="mx-2 text-ink-soft" />
+                  <span className="font-bold text-good">{item.correct}</span>
                 </p>
-                <p className="mt-2 text-sm text-white/70">{item.question.e}</p>
+                <p className="mt-2 text-sm text-ink-soft">{item.question.e}</p>
                 <SaveButton words={wordsIn(item)} className="mt-2" />
               </li>
             ))}
@@ -141,13 +147,13 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
   )
 }
 
-function Box({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Box({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
-    <div className="rounded-2xl bg-white/10 p-3">
+    <div className="rounded-2xl bg-tile p-3">
       <div className="text-2xl font-extrabold">{value}</div>
-      <div className="text-xs text-white/60">
+      <div className="text-xs text-ink-soft">
         {label}
-        {sub && ` · ${sub}`}
+        {sub && ` (${sub})`}
       </div>
     </div>
   )

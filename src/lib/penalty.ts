@@ -1,9 +1,6 @@
 export type Pt = { x: number; y: number }
 
 /** One keeper for every game; another face only when the learner plays as it. */
-export const keeperFor = (avatar: string) => (avatar === '🤖' ? '🐸' : '🤖')
-export const KEEPER_COLOR = '#94a3b8'
-export const ME_COLOR = '#fbbf24'
 export const SPOT: Pt = { x: 200, y: 214 }
 export const GOAL = { left: 90, right: 310, top: 62, bottom: 140 }
 export const KEEPER_REST: Pt = { x: 200, y: 90 }
@@ -85,14 +82,3 @@ export function segDist(p: Pt, a: Pt, b: Pt) {
   const t = clamp01(((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy || 1))
   return Math.hypot(p.x - (a.x + vx * t), p.y - (a.y + vy * t))
 }
-
-const CROWD_COLORS = ['#fbbf24', '#f472b6', '#60a5fa', '#f87171', '#a78bfa', '#34d399', '#fde68a', '#e5e7eb']
-
-export const CROWD = [0, 1, 2, 3].map((row) => {
-  const y = 18 + row * 10
-  const seats: { x: number; y: number; fill: string }[] = []
-  for (let x = 4 + (row % 2) * 4; x < 400; x += 8) {
-    seats.push({ x, y, fill: CROWD_COLORS[(x * 7 + row * 13) % CROWD_COLORS.length] })
-  }
-  return seats
-})

@@ -5,13 +5,15 @@ import { sfx } from '../lib/sound'
 import type { ListWord, Profile, WordList } from '../lib/storage'
 import { addWords, changeList, fillersFor, hasWord, markKnown, newList, parseWords, removeWord, suggest, withList, withoutList } from '../lib/wordLists'
 import { Practice, SpeakButton } from './Dictionary'
+import Icon from './Icon'
+import Creature from './Creature'
 
 type Props = { profile: Profile; onUpdate: (p: Profile) => void; onBack: () => void }
 
 type View = 'words' | 'quiz'
 
 const FIELD =
-  'min-h-11 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-2 text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none'
+  'min-h-11 w-full rounded-2xl border border-tile-edge bg-tile px-4 py-2 text-ink placeholder:text-ink-soft focus:border-sun-edge focus:outline-none'
 
 const wordsLabel = (n: number) => (n === 1 ? 'מילה אחת' : `${n} מילים`)
 
@@ -56,13 +58,13 @@ export default function MyLists({ profile, onUpdate, onBack }: Props) {
     <div className="animate-pop space-y-6">
       <header className="card flex flex-wrap items-center gap-3 p-4">
         <button onClick={back} className="btn-ghost px-4 py-2">
-          → חזרה
+          <Icon name="back" /> חזרה
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-extrabold break-words">🗂️ {list ? list.name : 'הרשימות שלי'}</h1>
+          <h1 className="text-2xl font-extrabold break-words">{list ? list.name : 'הרשימות שלי'}</h1>
           {list && (
-            <p className="text-sm text-white/60">
-              {wordsLabel(list.words.length)} · ידעתי {list.words.filter((w) => w.known).length}
+            <p className="text-sm text-ink-soft">
+              {wordsLabel(list.words.length)}, ידעתי {list.words.filter((w) => w.known).length}
             </p>
           )}
         </div>
@@ -90,7 +92,7 @@ export default function MyLists({ profile, onUpdate, onBack }: Props) {
             </button>
           </form>
           {lists.length === 0 ? (
-            <p className="text-center text-white/70">עוד אין רשימות. נותנים שם, מוסיפים מילים ומתחילים ללמוד.</p>
+            <p className="text-center text-ink-soft">עוד אין רשימות. נותנים שם, מוסיפים מילים ומתחילים ללמוד.</p>
           ) : (
             <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {lists.map((l) => {
@@ -99,17 +101,17 @@ export default function MyLists({ profile, onUpdate, onBack }: Props) {
                   <button
                     key={l.id}
                     onClick={() => open(l.id)}
-                    className="card cursor-pointer p-4 text-right transition hover:-translate-y-0.5 hover:bg-white/15"
+                    className="card cursor-pointer p-4 text-right transition hover:-translate-y-0.5 hover:bg-tile-edge"
                   >
                     <div className="text-lg font-bold break-words">{l.name}</div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-tile">
                       <div
-                        className="h-full rounded-full bg-gradient-to-l from-emerald-300 to-teal-500"
+                        className="h-full rounded-full bg-go"
                         style={{ width: `${l.words.length ? (known / l.words.length) * 100 : 0}%` }}
                       />
                     </div>
-                    <div className="mt-1 text-sm text-white/60">
-                      {wordsLabel(l.words.length)} · ידעתי {known}
+                    <div className="mt-1 text-sm text-ink-soft">
+                      {wordsLabel(l.words.length)}, ידעתי {known}
                     </div>
                   </button>
                 )
@@ -120,7 +122,7 @@ export default function MyLists({ profile, onUpdate, onBack }: Props) {
       ) : view === 'quiz' ? (
         <Practice
           key={round}
-          category={{ id: list.id, title: list.name, he: list.name, emoji: '🗂️', words: list.words }}
+          category={{ id: list.id, title: list.name, he: list.name, emoji: '', words: list.words }}
           fillers={fillers}
           onCorrect={(word) => change((l) => markKnown(l, word, true))}
           onAgain={() => study('quiz')}
@@ -138,7 +140,7 @@ export default function MyLists({ profile, onUpdate, onBack }: Props) {
               onAgain={() => study('words')}
             />
             <button onClick={() => study('quiz')} className="btn-ghost mx-auto block w-full max-w-xl text-lg">
-              🎯 מבחן על הרשימה
+              מבחן על הרשימה
             </button>
           </>
         )}
@@ -213,7 +215,7 @@ function ListEditor({ list, onChange, onDelete }: EditorProps) {
   return (
     <div className="space-y-5">
       <section className="card space-y-3 p-4">
-        <h2 className="text-lg font-bold">{editing ? '✏️ עריכת מילה' : '➕ הוספת מילה'}</h2>
+        <h2 className="text-lg font-bold">{editing ? 'עריכת מילה' : 'הוספת מילה'}</h2>
         <form
           className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
           onSubmit={(e) => {
@@ -249,16 +251,16 @@ function ListEditor({ list, onChange, onDelete }: EditorProps) {
         </form>
         {ideas.length > 0 && (
           <div>
-            <p className="mb-2 text-sm text-white/60">מהמילון, בלחיצה אחת:</p>
+            <p className="mb-2 text-sm text-ink-soft">מהמילון, בלחיצה אחת:</p>
             <div className="flex flex-wrap gap-2">
               {ideas.map((w) => (
                 <button
                   key={`${w.en}\n${w.he}`}
                   type="button"
                   onClick={() => add({ en: w.en, he: w.he, example: w.example })}
-                  className="min-h-11 cursor-pointer rounded-full bg-white/10 px-4 text-sm font-bold hover:bg-white/20"
+                  className="min-h-11 cursor-pointer rounded-full bg-tile px-4 text-sm font-bold hover:bg-tile-edge"
                 >
-                  <bdi>{w.en}</bdi> · <span className="text-amber-200">{w.he}</span>
+                  <bdi>{w.en}</bdi>: <span className="text-ink">{w.he}</span>
                 </button>
               ))}
             </div>
@@ -270,7 +272,7 @@ function ListEditor({ list, onChange, onDelete }: EditorProps) {
           </button>
         ) : (
           <button onClick={() => setPasting((v) => !v)} aria-expanded={pasting} className="btn-ghost">
-            📋 הדבקת רשימה שלמה
+            הדבקת רשימה שלמה
           </button>
         )}
         {pasting && !editing && (
@@ -283,7 +285,7 @@ function ListEditor({ list, onChange, onDelete }: EditorProps) {
             onNote={setNote}
           />
         )}
-        <p role="status" className="text-sm font-bold text-amber-200 empty:hidden">
+        <p role="status" className="text-sm font-bold text-ink empty:hidden">
           {note}
         </p>
       </section>
@@ -291,13 +293,13 @@ function ListEditor({ list, onChange, onDelete }: EditorProps) {
       {list.words.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {list.words.map((w) => (
-            <li key={`${w.en}\n${w.he}`} className={`card flex min-w-0 items-center gap-2 p-3 ${w.known ? 'ring-2 ring-emerald-400/50' : ''}`}>
+            <li key={`${w.en}\n${w.he}`} className={`card flex min-w-0 items-center gap-2 p-3 ${w.known ? 'ring-2 ring-go' : ''}`}>
               <SpeakButton text={w.en} className="h-11 w-11 text-xl" />
               <div className="min-w-0 flex-1">
                 <div dir="ltr" className="text-right text-lg font-extrabold break-words">
                   {w.en}
                 </div>
-                <div className="font-semibold break-words text-amber-200">{w.he}</div>
+                <div className="font-semibold break-words text-ink">{w.he}</div>
               </div>
               <button
                 onClick={() => {
@@ -308,9 +310,9 @@ function ListEditor({ list, onChange, onDelete }: EditorProps) {
                   enRef.current?.focus()
                 }}
                 aria-label={`עריכת ${w.en}`}
-                className="h-11 w-11 shrink-0 cursor-pointer rounded-full hover:bg-white/15"
+                className="h-11 w-11 shrink-0 cursor-pointer rounded-full hover:bg-tile-edge"
               >
-                ✏️
+                <Icon name="pencil" />
               </button>
               <button
                 onClick={() => {
@@ -318,9 +320,9 @@ function ListEditor({ list, onChange, onDelete }: EditorProps) {
                   if (editing === w) clear()
                 }}
                 aria-label={`הסרת ${w.en}`}
-                className="h-11 w-11 shrink-0 cursor-pointer rounded-full text-white/70 hover:bg-white/15"
+                className="h-11 w-11 shrink-0 cursor-pointer rounded-full text-ink-soft hover:bg-tile-edge"
               >
-                ✕
+                <Icon name="close" />
               </button>
             </li>
           ))}
@@ -331,7 +333,7 @@ function ListEditor({ list, onChange, onDelete }: EditorProps) {
         <button onClick={rename} className="btn-ghost flex-1">
           שינוי שם
         </button>
-        <button onClick={onDelete} className="btn-ghost flex-1 text-rose-200">
+        <button onClick={onDelete} className="btn-ghost flex-1 text-bad">
           מחיקת הרשימה
         </button>
       </div>
@@ -355,13 +357,13 @@ function PasteWords({ onAdd, onNote }: { onAdd: (words: Word[]) => number; onNot
         failed.length > 0 && `לא הובנו ונשארו בתיבה: ${failed.length} (צריך אנגלית ועברית בכל שורה)`,
       ]
         .filter(Boolean)
-        .join(' · '),
+        .join(', '),
     )
   }
 
   return (
     <div className="space-y-2">
-      <p className="text-sm text-white/70">מילה בכל שורה, אנגלית ועברית. אפשר להדביק גם ייצוא טקסט מקוויזלט.</p>
+      <p className="text-sm text-ink-soft">מילה בכל שורה, אנגלית ועברית. אפשר להדביק גם ייצוא טקסט מקוויזלט.</p>
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -431,13 +433,13 @@ function Flashcards({ words, onAnswer, onAgain }: CardsProps) {
   if (!card) {
     return (
       <div className="animate-pop card mx-auto max-w-xl space-y-3 p-6 text-center">
-        <div className="animate-float text-5xl">🎉</div>
+        <Creature body="cloud" color={2} size={96} className="mx-auto" />
         <h2 className="text-2xl font-extrabold">עברתם על כל הכרטיסיות!</h2>
-        <p className="text-white/70">
+        <p className="text-ink-soft">
           {total - missed.size} מתוך {total} כבר בפעם הראשונה
         </p>
         <button onClick={onAgain} className="btn-primary w-full">
-          שוב! ↺
+          שוב!
         </button>
       </div>
     )
@@ -450,7 +452,7 @@ function Flashcards({ words, onAnswer, onAgain }: CardsProps) {
   return (
     <section aria-label="כרטיסיות" className="mx-auto max-w-xl space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-bold tabular-nums">🃏 נשארו {pile.length}</span>
+        <span className="font-bold tabular-nums">נשארו {pile.length}</span>
         <button
           onClick={() => {
             setHebrewFirst((v) => !v)
@@ -458,7 +460,7 @@ function Flashcards({ words, onAnswer, onAgain }: CardsProps) {
           }}
           className="btn-ghost px-4 py-2 text-sm"
         >
-          🔄 {hebrewFirst ? 'מעברית לאנגלית' : 'מאנגלית לעברית'}
+          <Icon name="swap" /> {hebrewFirst ? 'מעברית לאנגלית' : 'מאנגלית לעברית'}
         </button>
       </div>
       <div className="overflow-x-clip">
@@ -500,21 +502,21 @@ function Flashcards({ words, onAnswer, onAgain }: CardsProps) {
               if (e.key === 'ArrowRight') answer(true)
               else if (e.key === 'ArrowLeft') answer(false)
             }}
-            className={`card flex min-h-60 w-full cursor-pointer flex-col items-center justify-center gap-3 p-6 pb-16 text-center ${lean === 'right' ? 'ring-4 ring-emerald-400' : lean === 'left' ? 'ring-4 ring-rose-400' : ''}`}
+            className={`card flex min-h-60 w-full cursor-pointer flex-col items-center justify-center gap-3 p-6 pb-16 text-center ${lean === 'right' ? 'ring-4 ring-go' : lean === 'left' ? 'ring-4 ring-bad-line' : ''}`}
           >
             <span
               dir={english ? 'ltr' : 'rtl'}
-              className={`max-w-full text-4xl font-extrabold break-words ${english ? '' : 'text-amber-200'}`}
+              className={`max-w-full text-4xl font-extrabold break-words ${english ? '' : 'text-ink'}`}
             >
               {english ? card.en : card.he}
             </span>
             {flipped && card.example && (
-              <span dir="ltr" className="text-white/70 italic">
+              <span dir="ltr" className="text-ink-soft italic">
                 {card.example}
               </span>
             )}
-            <span className="text-sm text-white/60">
-              {lean === 'right' ? 'מכירים ✓' : lean === 'left' ? 'עוד לא' : flipped ? '' : 'לחיצה הופכת · מחליקים ימינה או שמאלה'}
+            <span className="text-sm text-ink-soft">
+              {lean === 'right' ? 'מכירים' : lean === 'left' ? 'עוד לא' : flipped ? '' : 'לחיצה הופכת, מחליקים ימינה או שמאלה'}
             </span>
           </button>
           {english && <SpeakButton text={card.en} className="absolute bottom-3 left-1/2 h-11 w-11 -translate-x-1/2 text-xl" />}
@@ -522,11 +524,11 @@ function Flashcards({ words, onAnswer, onAgain }: CardsProps) {
       </div>
       {/* Laid out left to right, so each button sits on the side its swipe goes to. */}
       <div dir="ltr" className="grid grid-cols-2 gap-3">
-        <button dir="rtl" onClick={() => answer(false)} className="btn min-h-14 bg-rose-500/40 text-lg hover:bg-rose-500/60">
-          ✕ עוד לא
+        <button dir="rtl" onClick={() => answer(false)} className="btn min-h-14 bg-bad-soft text-lg">
+          <Icon name="close" /> עוד לא
         </button>
-        <button dir="rtl" onClick={() => answer(true)} className="btn min-h-14 bg-emerald-400 text-lg text-emerald-950 hover:brightness-110">
-          ✓ מכירים
+        <button dir="rtl" onClick={() => answer(true)} className="btn min-h-14 bg-good-soft text-lg">
+          <Icon name="check" /> מכירים
         </button>
       </div>
     </section>

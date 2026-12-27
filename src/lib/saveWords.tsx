@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Word } from '../data/vocabulary'
+import Icon from '../components/Icon'
 import SaveSheet from '../components/SaveSheet'
 import type { Profile } from './storage'
 import { hasWord, saveWord } from './wordLists'
@@ -63,8 +64,8 @@ export function SaveWords({ profile, onEdit, children }: Props) {
       {sheet && <SaveSheet words={sheet} profile={profile} onEdit={onEdit} onClose={() => setSheet(null)} />}
       {/* Doesn't name the word: that could give away the answer to the open question. */}
       {saved && !sheet && (
-        <div role="status" className="animate-pop fixed inset-x-4 top-3 z-40 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-emerald-300/60 bg-indigo-950/95 py-2 pr-4 pl-2 shadow-2xl">
-          <span className="min-w-0 flex-1 truncate font-bold">✓ נשמר: {saved.list}</span>
+        <div role="status" className="animate-pop fixed inset-x-4 top-3 z-40 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-ink py-2 pr-4 pl-2 text-white shadow-2xl">
+          <span className="min-w-0 flex-1 truncate font-bold"><Icon name="check" /> נשמר: {saved.list}</span>
           <button onClick={() => open([saved.word])} className="btn-ghost shrink-0 px-3 py-1 text-sm">
             שינוי
           </button>

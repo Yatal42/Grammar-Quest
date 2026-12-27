@@ -102,6 +102,6 @@ export function newlyUnlocked(prev: Profile, next: Profile) {
 export function ruleLabel(rule: AvatarRule) {
   if (rule.level) return `רמה ${rule.level}`
   if (rule.streak) return `רצף ${rule.streak} ימים`
-  if (rule.league) return `ליגה ${rule.league} ⚽`
+  if (rule.league) return `ליגה ${rule.league}`
   return ''
 }

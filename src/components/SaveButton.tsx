@@ -1,7 +1,8 @@
+import Icon from './Icon'
 import type { Word } from '../data/vocabulary'
 import { useSaver } from '../lib/saveWords'
 
-/** + saves in one tap; once saved, ✓ opens the lists to move or remove the word. */
+/** + saves in one tap; once saved, it opens the lists to move or remove the word. */
 export default function SaveButton({ words, className = '' }: { words: Word[]; className?: string }) {
   const { isSaved, save, open } = useSaver()
   if (words.length === 0) return null
@@ -11,9 +12,9 @@ export default function SaveButton({ words, className = '' }: { words: Word[]; c
     <button
       type="button"
       onClick={() => (one && !saved ? save(one) : open(words))}
-      className={`min-h-11 shrink-0 cursor-pointer rounded-full px-3 text-sm font-bold whitespace-nowrap ${saved ? 'bg-emerald-500/40 hover:bg-emerald-500/50' : 'bg-white/10 text-white hover:bg-white/20'} ${className}`}
+      className={`min-h-11 shrink-0 cursor-pointer rounded-full px-3 text-sm font-bold whitespace-nowrap ${saved ? 'bg-good-soft hover:bg-good-soft' : 'bg-tile text-ink hover:bg-tile-edge'} ${className}`}
     >
-      {saved ? '✓ ברשימה' : '+ לרשימה'}
+      {saved ? <><Icon name="check" /> ברשימה</> : '+ לרשימה'}
     </button>
   )
 }

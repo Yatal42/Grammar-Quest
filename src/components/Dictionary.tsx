@@ -16,6 +16,9 @@ import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
 import type { Scope } from '../data/topics'
 import SaveButton from './SaveButton'
+import Icon from './Icon'
+import Letter from './Letter'
+import Creature from './Creature'
 
 type Props = {
   profile: Profile
@@ -108,26 +111,26 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
     <div className="animate-pop space-y-6">
       <header className="card flex flex-wrap items-center gap-3 p-4">
         <button onClick={back} className="btn-ghost px-4 py-2" title="חזרה">
-          → חזרה
+          <Icon name="back" /> חזרה
         </button>
         <div className="min-w-40 flex-1">
           <h1 className="text-2xl font-extrabold">
-            📖 מילון מילים
+            מילון מילים
             {category && !q && (
-              <span className="mr-2 text-lg font-bold text-amber-300">
-                · {category.emoji} {category.he}
+              <span className="mr-2 text-lg font-bold text-ink">
+                {category.he}
               </span>
             )}
           </h1>
-          <p className="text-xs text-white/60">
+          <p className="text-xs text-ink-soft">
             נלמדו {learnedVisible} מתוך {visibleIndex.length} מילים
           </p>
         </div>
         <input
           value={query}
           onChange={(e) => changeQuery(e.target.value)}
-          placeholder="🔍 חיפוש באנגלית או בעברית…"
-          className="min-h-11 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-2 text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none sm:w-72"
+          placeholder="חיפוש באנגלית או בעברית…"
+          className="min-h-11 w-full rounded-2xl border border-tile-edge bg-tile px-4 py-2 text-ink placeholder:text-ink-soft focus:border-sun-edge focus:outline-none sm:w-72"
         />
       </header>
 
@@ -148,14 +151,14 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
       {q ? (
         <section className="space-y-3">
           <h2 className="text-lg font-bold">
-            {results.length ? `נמצאו ${results.length} מילים` : 'לא נמצאו מילים 🤔'}
+            {results.length ? `נמצאו ${results.length} מילים` : 'לא נמצאו מילים'}
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {results.slice(0, shown).map(({ c, w, key }) => (
               <WordCard
                 key={key}
                 word={w}
-                tag={`${c.emoji} ${c.he}`}
+                tag={c.he}
                 learned={learned.has(key)}
                 onToggle={(v) => setLearned(key, v)}
               />
@@ -182,18 +185,18 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
               <h2 className="text-xl font-bold" dir="ltr" style={{ textAlign: 'right' }}>
                 {category.title}
               </h2>
-              <p className="text-sm text-white/60">
-                {shownWords.length} מילים · נלמדו {shownWords.filter((w) => learned.has(wordKey(category.id, w))).length}
+              <p className="text-sm text-ink-soft">
+                {shownWords.length} מילים, נלמדו {shownWords.filter((w) => learned.has(wordKey(category.id, w))).length}
               </p>
             </div>
             {shownWords.length > 0 && (
               <button onClick={() => setPractice(1)} className="btn-primary">
-                🎯 תרגול מילים
+                תרגול מילים
               </button>
             )}
           </div>
           {shownWords.length === 0 ? (
-            <p className="text-white/70">אין מילים ברמה הזו בקטגוריה הזו.</p>
+            <p className="text-ink-soft">אין מילים ברמה הזו בקטגוריה הזו.</p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {shownWords.map((w) => (
@@ -209,7 +212,7 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
         </section>
       ) : (
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {VOCABULARY.flatMap((c) => {
+          {VOCABULARY.flatMap((c, i) => {
             const words = c.words.filter(inLevel)
             if (words.length === 0) return []
             const done = words.filter((w) => learned.has(wordKey(c.id, w))).length
@@ -217,21 +220,21 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
               <button
                 key={c.id}
                 onClick={() => open(c.id)}
-                className="card flex cursor-pointer flex-col p-4 text-right transition hover:-translate-y-1 hover:bg-white/15"
+                className="card flex cursor-pointer flex-col p-4 text-right transition hover:-translate-y-1 hover:bg-tile-edge"
               >
-                <div className="text-4xl">{c.emoji}</div>
+                <Letter text={c.title} at={i} />
                 <div className="mt-1 leading-tight font-bold break-words" dir="ltr" style={{ textAlign: 'right' }}>
                   {c.title}
                 </div>
-                <div className="text-sm leading-tight text-white/60">{c.he}</div>
+                <div className="text-sm leading-tight text-ink-soft">{c.he}</div>
                 <div className="mt-auto pt-2">
-                  <div className="h-2 overflow-hidden rounded-full bg-white/15">
+                  <div className="h-2 overflow-hidden rounded-full bg-tile">
                     <div
-                      className="h-full rounded-full bg-gradient-to-l from-emerald-300 to-teal-500 transition-all"
+                      className="h-full rounded-full bg-go transition-all"
                       style={{ width: `${(done / words.length) * 100}%` }}
                     />
                   </div>
-                  <div className="mt-1 text-xs text-white/50">
+                  <div className="mt-1 text-xs text-ink-soft">
                     {done}/{words.length} מילים
                   </div>
                 </div>
@@ -263,7 +266,7 @@ function LevelChip({
       ref={ref}
       type="button"
       onClick={onClick}
-      className={`min-h-11 shrink-0 rounded-full px-3 text-sm font-bold ${active ? 'bg-amber-300 text-indigo-950' : 'bg-white/10 text-white/80'}`}
+      className={`min-h-11 shrink-0 rounded-full px-3 text-sm font-bold ${active ? 'bg-ink text-white' : 'bg-white text-ink'}`}
     >
       {label}
     </button>
@@ -275,9 +278,9 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
     <button
       onClick={() => speak(text)}
       title="השמעה"
-      className={`flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20 active:scale-90 ${className}`}
+      className={`flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-tile transition hover:bg-tile-edge active:scale-90 ${className}`}
     >
-      🔊
+      <Icon name="sound" />
     </button>
   )
 }
@@ -291,32 +294,32 @@ type WordCardProps = {
 
 function WordCard({ word, tag, learned, onToggle }: WordCardProps) {
   return (
-    <div className={`card flex min-w-0 items-start gap-3 p-4 ${learned ? 'ring-2 ring-emerald-400/50' : ''}`}>
+    <div className={`card flex min-w-0 items-start gap-3 p-4 ${learned ? 'ring-2 ring-go' : ''}`}>
       <SpeakButton text={word.en} className="h-11 w-11 text-xl" />
       <div className="min-w-0 flex-1">
         <div dir="ltr" className="text-right text-2xl font-extrabold break-words">
           {word.en}
         </div>
-        <div className="font-semibold text-amber-200">{word.he}</div>
+        <div className="font-semibold text-ink">{word.he}</div>
         {word.example && (
-          <div dir="ltr" className="mt-1 text-right text-sm text-white/60 italic">
+          <div dir="ltr" className="mt-1 text-right text-sm text-ink-soft italic">
             {word.example}
           </div>
         )}
         <div className="mt-2 flex flex-wrap gap-1">
-          <span className="inline-block rounded-full bg-amber-300/15 px-2 py-0.5 text-xs font-bold text-amber-100">
+          <span className="inline-block rounded-full bg-sun-soft px-2 py-0.5 text-xs font-bold text-ink">
             {LEVEL_LABEL[wordLevel(word)]}
           </span>
-          {tag && <span className="inline-block rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/70">{tag}</span>}
+          {tag && <span className="inline-block rounded-full bg-tile px-2 py-0.5 text-xs text-ink-soft">{tag}</span>}
         </div>
         <SaveButton words={[{ en: word.en, he: word.he, example: word.example }]} className="mt-2" />
       </div>
       <button
         onClick={() => onToggle(!learned)}
         title={learned ? 'ביטול סימון' : 'סימון כמילה שלמדתי'}
-        className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 text-lg font-bold transition ${learned ? 'border-emerald-300 bg-emerald-400 text-emerald-950' : 'border-white/25 text-white/30 hover:border-white/50 hover:text-white/60'}`}
+        className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 text-lg font-bold transition ${learned ? 'border-go bg-go text-ink' : 'border-tile-edge text-ink-soft hover:border-tile-edge hover:text-ink-soft'}`}
       >
-        ✓
+        <Icon name="check" />
       </button>
     </div>
   )
@@ -378,19 +381,19 @@ export function Practice({ category, fillers = [], onCorrect, onAgain, onDone }:
     const ratio = score / questions.length
     return (
       <div className="animate-pop card mx-auto max-w-xl space-y-4 p-8 text-center">
-        <div className="animate-float text-6xl">{ratio >= 0.9 ? '🏆' : ratio >= 0.7 ? '🎉' : ratio >= 0.5 ? '👍' : '💪'}</div>
+        <Creature body="cloud" color={ratio >= 0.5 ? 2 : 4} size={96} className="mx-auto" />
         <h2 className="text-3xl font-extrabold">
           {score}/{questions.length}
         </h2>
-        <p className="text-white/70">
-          {ratio >= 0.9 ? 'מושלם! המילים האלה כבר בכיס 😎' : ratio >= 0.5 ? 'יפה מאוד! עוד קצת תרגול ומגיעים לשלמות' : 'לא נורא, ככה לומדים! נסו שוב'}
+        <p className="text-ink-soft">
+          {ratio >= 0.9 ? 'מושלם! המילים האלה כבר בכיס' : ratio >= 0.5 ? 'יפה מאוד! עוד קצת תרגול ומגיעים לשלמות' : 'לא נורא, ככה לומדים! נסו שוב'}
         </p>
         <div className="flex gap-3">
           <button onClick={onDone} className="btn-ghost flex-1">
             לרשימת המילים
           </button>
           <button onClick={onAgain} className="btn-primary flex-1">
-            שוב! ↺
+            שוב!
           </button>
         </div>
       </div>
@@ -402,9 +405,9 @@ export function Practice({ category, fillers = [], onCorrect, onAgain, onDone }:
   return (
     <div className={`mx-auto max-w-2xl space-y-5 ${picked ? 'pb-[calc(5rem+env(safe-area-inset-bottom))]' : ''}`}>
       <div className="flex items-center gap-3">
-        <div className="h-4 flex-1 overflow-hidden rounded-full bg-white/15">
+        <div className="h-4 flex-1 overflow-hidden rounded-full bg-white">
           <div
-            className="h-full rounded-full bg-gradient-to-l from-emerald-300 to-teal-500 transition-all"
+            className="h-full rounded-full bg-go transition-all"
             style={{ width: `${((idx + (picked ? 1 : 0)) / questions.length) * 100}%` }}
           />
         </div>
@@ -415,9 +418,9 @@ export function Practice({ category, fillers = [], onCorrect, onAgain, onDone }:
 
       <div
         key={idx}
-        className={`card space-y-6 p-6 sm:p-8 ${picked ? (ok ? 'ring-4 ring-emerald-400/70' : 'animate-shake ring-4 ring-rose-400/70') : 'animate-pop'}`}
+        className={`card space-y-6 p-6 sm:p-8 ${picked ? (ok ? 'ring-4 ring-go' : 'ring-4 ring-bad-line') : 'animate-pop'}`}
       >
-        <p className="text-sm text-white/60">מה הפירוש בעברית?</p>
+        <p className="text-sm text-ink-soft">מה הפירוש בעברית?</p>
         <div className="flex items-center justify-center gap-4">
           <div dir="ltr" className="text-4xl font-extrabold sm:text-5xl">
             {item.word.en}
@@ -428,18 +431,18 @@ export function Practice({ category, fillers = [], onCorrect, onAgain, onDone }:
           {item.options.map((o) => {
             const isCorrect = o === item.word.he
             const style = !picked
-              ? 'bg-white/10 hover:bg-white/20 hover:-translate-y-0.5 border-white/20'
+              ? 'tile-story'
               : isCorrect
-                ? 'bg-emerald-500/80 border-emerald-300'
+                ? 'bg-good-soft border-2 border-go rounded-xl'
                 : picked === o
-                  ? 'bg-rose-500/80 border-rose-300'
-                  : 'bg-white/5 border-white/10 opacity-50'
+                  ? 'bg-bad-soft border-2 border-bad-line rounded-xl'
+                  : 'bg-tile border-2 border-tile-edge rounded-xl opacity-60'
             return (
               <button
                 key={o}
                 disabled={!!picked}
                 onClick={() => answer(o)}
-                className={`min-h-11 cursor-pointer rounded-2xl border-2 px-4 font-semibold transition disabled:cursor-default ${picked ? 'py-2 text-base' : 'py-4 text-xl'} ${style}`}
+                className={`min-h-11 px-4 font-semibold ${picked ? 'py-2 text-base' : 'py-4 text-xl'} ${style}`}
               >
                 {o}
               </button>
@@ -450,12 +453,12 @@ export function Practice({ category, fillers = [], onCorrect, onAgain, onDone }:
 
       {picked && (
         <div className="animate-pop card space-y-3 p-5">
-          <div className={`text-lg font-bold ${ok ? 'text-emerald-300' : 'text-rose-300'}`}>
-            {ok ? 'בול! 🎉' : 'לא נורא, ככה לומדים! 💡'}
+          <div className={`text-lg font-bold ${ok ? 'text-good' : 'text-bad'}`}>
+            {ok ? 'בול!' : 'לא נורא, ככה לומדים!'}
           </div>
-          {!ok && <div className="font-bold text-emerald-300">{item.word.he}</div>}
+          {!ok && <div className="font-bold text-good">{item.word.he}</div>}
           {item.word.example && (
-            <div dir="ltr" className="text-right text-white/80 italic">
+            <div dir="ltr" className="text-right text-ink italic">
               {item.word.example}
             </div>
           )}
@@ -463,10 +466,10 @@ export function Practice({ category, fillers = [], onCorrect, onAgain, onDone }:
       )}
       {picked &&
         createPortal(
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-indigo-950/90 px-4 pt-3 backdrop-blur-md pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-tile-edge bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="mx-auto max-w-2xl">
               <button autoFocus onClick={next} className="btn-primary min-h-12 w-full text-lg">
-                {idx + 1 >= questions.length ? 'לתוצאות 🏁' : 'הבא ←'}
+                {idx + 1 >= questions.length ? 'לתוצאות' : 'הבא'}
               </button>
             </div>
           </div>,
