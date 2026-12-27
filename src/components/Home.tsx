@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import confetti from 'canvas-confetti'
-import { CURRICULUM_NOTE, GRADE_LABELS, TOPICS, materialFor, type Grade } from '../data/topics'
+import { CURRICULUM_NOTE, TOPICS, materialFor, type Grade } from '../data/topics'
 import { BLITZ_SECONDS, BOSS_LIVES, BOSS_SIZE, levelFor, titleFor, type Mode } from '../lib/game'
 import type { Profile, TopicMode } from '../lib/storage'
 import { DAILY_GOAL, MAX_FREEZES, dailyXp, openChest, streakNow, todayFor, weekDots, withGrade } from '../lib/today'
@@ -9,7 +9,6 @@ import { AVATAR_RULES, PASS_STARS, bossBeaten, bossReady, isUnlocked, nextStep, 
 import { sfx } from '../lib/sound'
 import Stars from './Stars'
 import GradePicker from './GradePicker'
-import { DEFAULT_PRACTICE } from './PracticeSetup'
 
 type Props = {
   profile: Profile
@@ -36,7 +35,6 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
   const [chestOpen, setChestOpen] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
   const mode = profile.topicMode ?? 'penalty'
-  const { size, relaxed } = profile.practice ?? DEFAULT_PRACTICE
   const { level, progress, toNext } = levelFor(profile.xp)
   const totalStars = Object.values(profile.stars).reduce((a, b) => a + b, 0)
   const streak = streakNow(profile)
@@ -200,27 +198,6 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         )}
       </header>
 
-        <div className="card relative bg-gradient-to-l from-green-500/45 to-emerald-700/40 ring-2 ring-emerald-300/40 transition hover:-translate-y-1">
-          <button onClick={onQuickPenalty} className="flex h-full w-full cursor-pointer items-center gap-4 p-5 pl-20 text-right">
-            <span className="text-5xl">⚽</span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-emerald-200">משחקים עכשיו · ליגה {profile.penaltyLeague ?? 1}</span>
-              <span className="block text-2xl font-extrabold">פנדלים</span>
-              <span className="block text-sm text-white/70">
-                כיתה {GRADE_LABELS[profile.grade]} · {size} בעיטות · {relaxed ? 'בלי שעון' : 'עם שעון'}
-              </span>
-            </span>
-          </button>
-          <button
-            onClick={onSetup}
-            title="אורך, שעון וכמה נושאים"
-            aria-label="הגדרות פנדלים: אורך, שעון וכמה נושאים"
-            className="absolute top-1/2 left-4 flex h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/20 text-xl hover:bg-black/40"
-          >
-            ⚙️
-          </button>
-        </div>
-
       {!today.done && (
         <button onClick={openToday} className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-2xl bg-white/5 px-4 py-2 text-right text-sm hover:bg-white/15">
           <span className="font-bold text-amber-200">🎁 בונוס להיום:</span>
@@ -231,11 +208,13 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         </button>
       )}
 
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-3 gap-2">
+        <SmallCard emoji="⚽" title="פנדלים" onClick={onQuickPenalty} />
         <SmallCard emoji="🏃" title="מילים" onClick={onWords} />
         <SmallCard emoji="⚡" title="בליץ" onClick={() => onStart('blitz')} />
         <SmallCard emoji="📖" title="מילון" onClick={onDictionary} />
         <SmallCard emoji="🗂️" title="רשימות" onClick={onLists} />
+        <SmallCard emoji="⚙️" title="משחק מותאם" onClick={onSetup} />
       </div>
 
       <section className="space-y-3">

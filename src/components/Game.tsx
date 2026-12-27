@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BLITZ_SECONDS, pointsFor, starsFor, type Mode, type PlayItem } from '../lib/game'
 import type { Grade } from '../data/topics'
 import { sfx } from '../lib/sound'
+import { useSaver } from '../lib/saveWords'
+import { wordsIn } from '../lib/wordLists'
 import GradePicker from './GradePicker'
+import SaveButton from './SaveButton'
 
 export type Mistake = { item: PlayItem; given: string }
 
@@ -52,6 +55,8 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
   const finished = useRef(false)
 
   const item = items[idx]
+  const { paused } = useSaver()
+  const words = useMemo(() => (item ? wordsIn(item) : []), [item])
   const answeredCount = idx + (answered ? 1 : 0)
 
   useEffect(() => {
@@ -62,7 +67,7 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
   }, [done, blitz, answeredCount, items.length, score, correct, bestStreak, mistakes, onFinish])
 
   useEffect(() => {
-    if (!blitz || done) return
+    if (!blitz || done || paused) return
     const id = setInterval(() => {
       setTimeLeft((t) => {
         if (t <= 1) {
@@ -74,7 +79,7 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
       })
     }, 1000)
     return () => clearInterval(id)
-  }, [blitz, done])
+  }, [blitz, done, paused])
 
   const next = useCallback(() => {
     if (idx + 1 >= items.length || outOfLives) {
@@ -112,13 +117,14 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
   )
 
   useEffect(() => {
-    if (!answered || (!blitz && !answered.ok)) return
+    if (paused || !answered || (!blitz && !answered.ok)) return
     const id = setTimeout(next, !blitz ? AUTO_NEXT_MS : answered.ok ? 650 : 1400)
     return () => clearTimeout(id)
-  }, [blitz, answered, next])
+  }, [blitz, answered, next, paused])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (paused) return
       if (answered && !blitz && e.key === 'Enter') next()
       if (!answered && item.question.t === 'c') {
         const n = Number(e.key)
@@ -127,7 +133,7 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [answered, blitz, next, item, answer])
+  }, [answered, blitz, next, item, answer, paused])
 
   if (!item) return null
 
@@ -219,6 +225,7 @@ export default function Game({ mode, items, onFinish, onQuit, avatar, finishLabe
         ) : (
           <OrderView item={item} answered={answered} onAnswer={answer} auto={blitz} />
         )}
+        <SaveButton words={words} className="mt-4" />
       </div>
 
       {dock && (

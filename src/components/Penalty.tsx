@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import confetti from 'canvas-confetti'
 import { kicksFor, pointsFor, retryLater, type PlayItem } from '../lib/game'
 import {
@@ -32,6 +32,9 @@ import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
 import type { Grade } from '../data/topics'
 import RoundProgress from './RoundProgress'
+import SaveButton from './SaveButton'
+import { useSaver } from '../lib/saveWords'
+import { wordsIn } from '../lib/wordLists'
 import GradePicker, { GradeAgain } from './GradePicker'
 
 export type PenaltyResult = {
@@ -137,8 +140,22 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
   const shot = useRef<Shot | null>(null)
   const aimAt = useRef(0)
   const reported = useRef(false)
+  const pausedRef = useRef(false)
+
+  const shiftClocks = (away: number) => {
+    setAskAt((at) => at + away)
+    aimAt.current += away
+    const s = shot.current
+    if (s && !s.outcome) {
+      s.start += away
+      if (s.hand) s.handAt += away
+    }
+  }
 
   const item = items[idx]
+  const { paused } = useSaver()
+  pausedRef.current = paused
+  const words = useMemo(() => (item ? wordsIn(item) : []), [item])
   const kicking = idx % 2 === 0
   const d = difficulty(league, (idx / total) * 10)
   const clock = relaxed ? Infinity : clockFor(d)
@@ -151,8 +168,15 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
   const charge = fire ? FIRE_EVERY : streak % FIRE_EVERY
   const walkSpeed = (1.3 + d * 1.5) * focus
 
+  // Declared before the frame loop, so the clocks are moved before the next frame reads them.
   useEffect(() => {
-    if (phase === 'done') return
+    if (!paused) return
+    const from = performance.now()
+    return () => shiftClocks(performance.now() - from)
+  }, [paused])
+
+  useEffect(() => {
+    if (phase === 'done' || paused) return
     let id = 0
     const frame = (t: number) => {
       setNow(t)
@@ -160,7 +184,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
     }
     id = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(id)
-  }, [phase])
+  }, [phase, paused])
 
   // Pause the clocks while the phone is on another app.
   useEffect(() => {
@@ -173,13 +197,8 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
       if (!hiddenAt) return
       const away = performance.now() - hiddenAt
       hiddenAt = 0
-      setAskAt((at) => at + away)
-      aimAt.current += away
-      const s = shot.current
-      if (s && !s.outcome) {
-        s.start += away
-        if (s.hand) s.handAt += away
-      }
+      // With the word sheet open the clocks already stand still.
+      if (!pausedRef.current) shiftClocks(away)
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
@@ -226,8 +245,8 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
       setPicked(value)
       setAnswers((all) => [...all, { topicId: item.topic.id, ok: value === item.correct }])
       if (value === item.correct) {
-        const f = relaxed || secs < 6 ? 0.55 : secs < 12 ? 0.8 : 1
-        const points = pointsFor(streak) + (secs < 6 ? 50 : 0)
+        const f = relaxed || secs < 9 ? 0.55 : secs < 18 ? 0.8 : 1
+        const points = pointsFor(streak) + (secs < 9 ? 50 : 0)
         sfx.correct()
         setFocus(f)
         setScore((s) => s + points)
@@ -341,10 +360,10 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
   }, [phase, idx, items.length, total, mine, theirs])
 
   useEffect(() => {
-    if (phase !== 'result' || !ok) return
+    if (phase !== 'result' || !ok || paused) return
     const id = setTimeout(next, 1900)
     return () => clearTimeout(id)
-  }, [phase, ok, next])
+  }, [phase, ok, next, paused])
 
   useEffect(() => {
     if (phase !== 'done' || reported.current) return
@@ -367,6 +386,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (paused) return
       if (phase === 'ask' && item) {
         const n = Number(e.key)
         if (n >= 1 && n <= item.options.length) answer(item.options[n - 1])
@@ -382,7 +402,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [phase, item, answer, shoot, dive, next])
+  }, [phase, item, answer, shoot, dive, next, paused])
 
   const onScene = (e: ReactPointerEvent<SVGSVGElement>) => {
     const svg = e.currentTarget
@@ -763,6 +783,8 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
             </span>
           ))}
         </p>
+
+        {(phase === 'ask' || phase === 'result') && <SaveButton words={words} className="mt-2" />}
 
         {phase === 'ask' && (
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3" dir="ltr">

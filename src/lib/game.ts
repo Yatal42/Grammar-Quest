@@ -15,7 +15,7 @@ export type PlayItem = {
 }
 
 export const SESSION_SIZE = 10
-export const BLITZ_SECONDS = 60
+export const BLITZ_SECONDS = 90
 
 export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]

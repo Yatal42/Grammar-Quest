@@ -1,5 +1,6 @@
 import { VOCABULARY, wordLevel, type Word } from '../data/vocabulary'
 import type { Grade } from '../data/topics'
+import type { PlayItem } from './game'
 import type { ListWord, Profile, WordList } from './storage'
 
 const HEBREW = /[\u0590-\u05FF]/
@@ -12,7 +13,11 @@ export function newList(name: string, words: ListWord[] = []): WordList {
   return { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, name: name.trim(), words }
 }
 
-export const withList = (p: Profile, list: WordList): Profile => ({ ...p, lists: [list, ...(p.lists ?? [])] })
+export const withList = (p: Profile, list: WordList): Profile => ({
+  ...p,
+  lists: [list, ...(p.lists ?? [])],
+  lastList: list.id,
+})
 
 export const withoutList = (p: Profile, id: string): Profile => ({
   ...p,
@@ -96,3 +101,69 @@ export const fillersFor = (grade: Grade): Word[] =>
     const level = wordLevel(word)
     return typeof level === 'number' && level <= grade
   })
+
+const DEFAULT_LIST = 'המילים שלי'
+
+export const addTo = (p: Profile, id: string, word: Word): Profile => ({
+  ...changeList(p, id, (l) => addWords(l, [word])),
+  lastList: id,
+})
+
+/** Saves to the list used last; the first word ever saved starts a list of its own. */
+export function saveWord(p: Profile, word: Word): { profile: Profile; name: string } {
+  const list = p.lists?.find((l) => l.id === p.lastList) ?? p.lists?.[0]
+  if (list) return { profile: addTo(p, list.id, word), name: list.name }
+  return { profile: withList(p, newList(DEFAULT_LIST, [word])), name: DEFAULT_LIST }
+}
+
+const BY_EN = new Map<string, Word[]>()
+for (const word of DICTIONARY) {
+  const key = word.en.toLowerCase()
+  const senses = BY_EN.get(key) ?? []
+  if (!senses.some((w) => w.he === word.he)) BY_EN.set(key, [...senses, word])
+}
+
+/** Words nobody needs a card for. */
+const COMMON = new Set(
+  'a an the i you he she it we they me him her us them my your his its our their is are am was were be been do does did have has had will would can could and or but not to of in on at for with from by as if so than that this these those there here yes no'.split(' '),
+)
+
+/** The dictionary form of a word as it appears in a sentence: tries, stopped, making. */
+function baseForms(token: string): string[] {
+  const forms = [token]
+  const add = (suffix: RegExp, ...ends: string[]) => {
+    if (suffix.test(token)) forms.push(...ends.map((end) => token.replace(suffix, end)))
+  }
+  add(/ies$/, 'y')
+  add(/ied$/, 'y')
+  add(/es$/, '')
+  add(/s$/, '')
+  add(/ed$/, '', 'e')
+  add(/ing$/, '', 'e')
+  add(/er$/, '', 'e')
+  add(/est$/, '', 'e')
+  add(/([bdglmnprt])\1(ed|ing|er|est)$/, '$1')
+  return forms
+}
+
+/** The word a vocabulary question asks about, or the dictionary words found in a sentence. */
+export function wordsIn(item: PlayItem): Word[] {
+  const { question } = item
+  if (question.t === 'c' && item.topic.id.startsWith('words-')) {
+    const asked = question.q.replace(/\s*=\s*___$/, '')
+    const [en, he] = HEBREW.test(asked) ? [item.correct, asked] : [asked, item.correct]
+    return [BY_EN.get(en.toLowerCase())?.find((w) => w.he === he) ?? { en, he }].map(plain)
+  }
+  const text = question.t === 'c' ? question.q : question.a
+  const found = new Map<string, Word>()
+  for (const token of text.toLowerCase().match(/[a-z]+(?:['’][a-z]+)?/g) ?? []) {
+    if (COMMON.has(token) || token.length < 3) continue
+    const senses = baseForms(token).map((form) => BY_EN.get(form)).find(Boolean)
+    // A word can mean more than one thing; the learner picks the one that fits.
+    for (const word of senses?.slice(0, 2) ?? []) found.set(`${word.en}\n${word.he}`, plain(word))
+  }
+  // Alphabetical, so the order says nothing about how to arrange the sentence.
+  return [...found.values()].sort((a, b) => a.en.localeCompare(b.en))
+}
+
+const plain = ({ en, he, example }: Word): Word => (example ? { en, he, example } : { en, he })

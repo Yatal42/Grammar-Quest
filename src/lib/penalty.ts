@@ -50,7 +50,7 @@ export function difficulty(league: number, kick: number) {
 }
 
 export function clockFor(d: number) {
-  return Math.round(22 - d * 8)
+  return Math.round(33 - d * 9)
 }
 
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
