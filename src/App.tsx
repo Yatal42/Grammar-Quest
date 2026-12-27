@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { BOSS_LIVES, buildBoss, buildPenalty, buildSession, starsFor, type Mode, type PlayItem } from './lib/game'
 import { loadProfile, saveProfile, type Practice, type Profile, type TopicMode } from './lib/storage'
 import { DAILY_GOAL, dayKey, gainXp, markToday, matchesToday, settleStreak, todayFor, withGrade } from './lib/today'
@@ -11,6 +11,7 @@ import Game, { type GameResult } from './components/Game'
 import Results from './components/Results'
 import Dictionary from './components/Dictionary'
 import MyLists from './components/MyLists'
+import { SaveWords } from './lib/saveWords'
 import Lesson from './components/Lesson'
 import WordGame, { type WordResult } from './components/WordGame'
 import Penalty, { type PenaltyResult } from './components/Penalty'
@@ -47,6 +48,15 @@ export default function App() {
     saveProfile(next)
     setProfile(next)
   }
+
+  const editProfile = useCallback((change: (p: Profile) => Profile) => {
+    setProfile((current) => {
+      if (!current) return current
+      const next = change(current)
+      saveProfile(next)
+      return next
+    })
+  }, [])
 
   useEffect(() => {
     setSoundEnabled(profile?.sound ?? true)
@@ -238,6 +248,7 @@ export default function App() {
   }
 
   return (
+    <SaveWords profile={profile} onEdit={editProfile}>
     <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
       {screen.name === 'home' && (
         <Home
@@ -369,5 +380,6 @@ export default function App() {
         </div>
       )}
     </div>
+    </SaveWords>
   )
 }

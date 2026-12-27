@@ -6,6 +6,8 @@ import type { Profile } from '../lib/storage'
 import { sfx } from '../lib/sound'
 import type { GameResult } from './Game'
 import Stars from './Stars'
+import SaveButton from './SaveButton'
+import { wordsIn } from '../lib/wordLists'
 import { GradeAgain } from './GradePicker'
 import RoundProgress from './RoundProgress'
 import { DAILY_GOAL, dailyXp } from '../lib/today'
@@ -129,6 +131,7 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
                   <span className="font-bold text-emerald-300">{item.correct}</span>
                 </p>
                 <p className="mt-2 text-sm text-white/70">{item.question.e}</p>
+                <SaveButton words={wordsIn(item)} className="mt-2" />
               </li>
             ))}
           </ul>

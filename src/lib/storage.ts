@@ -39,6 +39,8 @@ export type Profile = {
   sound: boolean
   learned?: string[]
   lists?: WordList[]
+  /** Where one-tap saving puts words. */
+  lastList?: string
   recent?: RecentQuestions
   today?: TodayCard
   playedDays?: string[]

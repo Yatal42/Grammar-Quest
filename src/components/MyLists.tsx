@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Word } from '../data/vocabulary'
 import { shuffle } from '../lib/game'
 import { sfx } from '../lib/sound'
@@ -8,7 +8,7 @@ import { Practice, SpeakButton } from './Dictionary'
 
 type Props = { profile: Profile; onUpdate: (p: Profile) => void; onBack: () => void }
 
-type View = 'words' | 'cards' | 'quiz'
+type View = 'words' | 'quiz'
 
 const FIELD =
   'min-h-11 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-2 text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none'
@@ -117,14 +117,6 @@ export default function MyLists({ profile, onUpdate, onBack }: Props) {
             </section>
           )}
         </>
-      ) : view === 'cards' ? (
-        <Flashcards
-          key={round}
-          words={list.words}
-          onAnswer={(word, known) => change((l) => markKnown(l, word, known))}
-          onAgain={() => study('cards')}
-          onDone={() => setView('words')}
-        />
       ) : view === 'quiz' ? (
         <Practice
           key={round}
@@ -135,17 +127,32 @@ export default function MyLists({ profile, onUpdate, onBack }: Props) {
           onDone={() => setView('words')}
         />
       ) : (
+        <>
+        {list.words.length > 0 && (
+          <>
+            <Flashcards
+              // A new deck when words are added, edited or removed, but not when one is marked.
+              key={`${list.id}-${round}-${list.words.map((w) => `${w.en}=${w.he}`).join('|')}`}
+              words={list.words}
+              onAnswer={(word, known) => change((l) => markKnown(l, word, known))}
+              onAgain={() => study('words')}
+            />
+            <button onClick={() => study('quiz')} className="btn-ghost mx-auto block w-full max-w-xl text-lg">
+              🎯 מבחן על הרשימה
+            </button>
+          </>
+        )}
         <ListEditor
           key={list.id}
           list={list}
           onChange={change}
-          onStudy={study}
           onDelete={() => {
             if (!window.confirm(`למחוק את הרשימה "${list.name}"? אי אפשר לשחזר אותה.`)) return
             onUpdate(withoutList(profile, list.id))
             setListId(null)
           }}
         />
+        </>
       )}
     </div>
   )
@@ -154,11 +161,10 @@ export default function MyLists({ profile, onUpdate, onBack }: Props) {
 type EditorProps = {
   list: WordList
   onChange: (edit: (l: WordList) => WordList) => void
-  onStudy: (view: View) => void
   onDelete: () => void
 }
 
-function ListEditor({ list, onChange, onStudy, onDelete }: EditorProps) {
+function ListEditor({ list, onChange, onDelete }: EditorProps) {
   const [en, setEn] = useState('')
   const [he, setHe] = useState('')
   const [editing, setEditing] = useState<ListWord | null>(null)
@@ -206,17 +212,6 @@ function ListEditor({ list, onChange, onStudy, onDelete }: EditorProps) {
 
   return (
     <div className="space-y-5">
-      {list.words.length > 0 && (
-        <div className="grid grid-cols-2 gap-3">
-          <button onClick={() => onStudy('cards')} className="btn-primary text-lg">
-            🃏 כרטיסיות
-          </button>
-          <button onClick={() => onStudy('quiz')} className="btn-ghost text-lg">
-            🎯 מבחן
-          </button>
-        </div>
-      )}
-
       <section className="card space-y-3 p-4">
         <h2 className="text-lg font-bold">{editing ? '✏️ עריכת מילה' : '➕ הוספת מילה'}</h2>
         <form
@@ -387,55 +382,75 @@ type CardsProps = {
   words: ListWord[]
   onAnswer: (word: Word, known: boolean) => void
   onAgain: () => void
-  onDone: () => void
 }
 
-/** Missed cards go to the back of the pile until every one is known. */
-function Flashcards({ words, onAnswer, onAgain, onDone }: CardsProps) {
+/** How far a card has to be dragged to count as an answer. */
+const SWIPE = 80
+const FLY_MS = 180
+
+/** Swipe right for a word you know, left for one you don't. Missed cards go to the back until every one is known. */
+function Flashcards({ words, onAnswer, onAgain }: CardsProps) {
   // Words not known yet come first.
   const [pile, setPile] = useState(() => [...shuffle(words.filter((w) => !w.known)), ...shuffle(words.filter((w) => w.known))])
   const [total] = useState(pile.length)
   const [missed, setMissed] = useState(() => new Set<ListWord>())
   const [flipped, setFlipped] = useState(false)
   const [hebrewFirst, setHebrewFirst] = useState(false)
+  const [drag, setDrag] = useState(0)
+  const [flying, setFlying] = useState<'right' | 'left' | null>(null)
+  const from = useRef<number | null>(null)
+  const swiped = useRef(false)
+  const timer = useRef(0)
   const card = pile[0]
 
+  useEffect(() => () => clearTimeout(timer.current), [])
+
   const answer = (known: boolean) => {
-    if (known) sfx.correct()
-    else setMissed((m) => new Set(m).add(card))
-    // A word missed in this round isn't known yet, even once it comes back right.
-    onAnswer(card, known && !missed.has(card))
-    if (known && pile.length === 1) sfx.win()
-    setPile(known ? pile.slice(1) : [...pile.slice(1), card])
-    setFlipped(false)
+    if (flying) return
+    setFlying(known ? 'right' : 'left')
+    timer.current = window.setTimeout(() => {
+      if (known) sfx.correct()
+      else setMissed((m) => new Set(m).add(card))
+      // A word missed in this round isn't known yet, even once it comes back right.
+      onAnswer(card, known && !missed.has(card))
+      if (known && pile.length === 1) sfx.win()
+      setPile(known ? pile.slice(1) : [...pile.slice(1), card])
+      setFlipped(false)
+      setDrag(0)
+      setFlying(null)
+    }, FLY_MS)
+  }
+
+  const release = () => {
+    if (from.current === null) return
+    from.current = null
+    if (Math.abs(drag) >= SWIPE) answer(drag > 0)
+    else setDrag(0)
   }
 
   if (!card) {
     return (
-      <div className="animate-pop card mx-auto max-w-xl space-y-4 p-8 text-center">
-        <div className="animate-float text-6xl">🎉</div>
+      <div className="animate-pop card mx-auto max-w-xl space-y-3 p-6 text-center">
+        <div className="animate-float text-5xl">🎉</div>
         <h2 className="text-2xl font-extrabold">עברתם על כל הכרטיסיות!</h2>
         <p className="text-white/70">
           {total - missed.size} מתוך {total} כבר בפעם הראשונה
         </p>
-        <div className="flex gap-3">
-          <button onClick={onDone} className="btn-ghost flex-1">
-            לרשימת המילים
-          </button>
-          <button onClick={onAgain} className="btn-primary flex-1">
-            שוב! ↺
-          </button>
-        </div>
+        <button onClick={onAgain} className="btn-primary w-full">
+          שוב! ↺
+        </button>
       </div>
     )
   }
 
   const english = hebrewFirst === flipped
+  const x = flying === 'right' ? 500 : flying === 'left' ? -500 : drag
+  const lean = flying ?? (drag > 25 ? 'right' : drag < -25 ? 'left' : null)
 
   return (
-    <div className="mx-auto max-w-xl space-y-4">
+    <section aria-label="כרטיסיות" className="mx-auto max-w-xl space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-bold tabular-nums">נשארו {pile.length}</span>
+        <span className="font-bold tabular-nums">🃏 נשארו {pile.length}</span>
         <button
           onClick={() => {
             setHebrewFirst((v) => !v)
@@ -446,37 +461,74 @@ function Flashcards({ words, onAnswer, onAgain, onDone }: CardsProps) {
           🔄 {hebrewFirst ? 'מעברית לאנגלית' : 'מאנגלית לעברית'}
         </button>
       </div>
-      <div className="relative">
-        <button
-          onClick={() => setFlipped((v) => !v)}
-          className="card flex min-h-64 w-full cursor-pointer flex-col items-center justify-center gap-3 p-6 pb-16 text-center"
+      <div className="overflow-x-clip">
+        <div
+          key={`${card.en}\n${card.he}\n${pile.length}\n${missed.size}`}
+          className="relative touch-pan-y select-none"
+          style={{
+            transform: `translateX(${x}px) rotate(${x / 25}deg)`,
+            transition: from.current === null ? `transform ${FLY_MS}ms ease-out` : 'none',
+          }}
+          onPointerDown={(e) => {
+            if (flying || (e.pointerType === 'mouse' && e.button !== 0)) return
+            from.current = e.clientX
+            swiped.current = false
+          }}
+          onPointerMove={(e) => {
+            if (from.current === null) return
+            const moved = e.clientX - from.current
+            if (!swiped.current && Math.abs(moved) < 8) return
+            if (!swiped.current) {
+              swiped.current = true
+              e.currentTarget.setPointerCapture(e.pointerId)
+            }
+            setDrag(moved)
+          }}
+          onPointerUp={release}
+          onPointerCancel={() => {
+            from.current = null
+            setDrag(0)
+          }}
         >
-          <span
-            key={`${card.en}-${pile.length}-${flipped}`}
-            dir={english ? 'ltr' : 'rtl'}
-            className={`animate-pop max-w-full text-4xl font-extrabold break-words ${english ? '' : 'text-amber-200'}`}
+          <button
+            onClick={() => {
+              // The end of a swipe is not a tap.
+              if (swiped.current) swiped.current = false
+              else setFlipped((v) => !v)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') answer(true)
+              else if (e.key === 'ArrowLeft') answer(false)
+            }}
+            className={`card flex min-h-60 w-full cursor-pointer flex-col items-center justify-center gap-3 p-6 pb-16 text-center ${lean === 'right' ? 'ring-4 ring-emerald-400' : lean === 'left' ? 'ring-4 ring-rose-400' : ''}`}
           >
-            {english ? card.en : card.he}
-          </span>
-          {flipped && card.example && (
-            <span dir="ltr" className="text-white/70 italic">
-              {card.example}
+            <span
+              dir={english ? 'ltr' : 'rtl'}
+              className={`max-w-full text-4xl font-extrabold break-words ${english ? '' : 'text-amber-200'}`}
+            >
+              {english ? card.en : card.he}
             </span>
-          )}
-          {!flipped && <span className="text-sm text-white/60">לחיצה הופכת את הכרטיסייה</span>}
-        </button>
-        {english && <SpeakButton text={card.en} className="absolute bottom-3 left-1/2 h-11 w-11 -translate-x-1/2 text-xl" />}
-      </div>
-      {flipped && (
-        <div className="grid grid-cols-2 gap-3">
-          <button onClick={() => answer(false)} className="btn-ghost min-h-14 text-lg">
-            עוד לא
+            {flipped && card.example && (
+              <span dir="ltr" className="text-white/70 italic">
+                {card.example}
+              </span>
+            )}
+            <span className="text-sm text-white/60">
+              {lean === 'right' ? 'מכירים ✓' : lean === 'left' ? 'עוד לא' : flipped ? '' : 'לחיצה הופכת · מחליקים ימינה או שמאלה'}
+            </span>
           </button>
-          <button onClick={() => answer(true)} className="btn min-h-14 bg-emerald-400 text-lg text-emerald-950 hover:brightness-110">
-            ידעתי ✓
-          </button>
+          {english && <SpeakButton text={card.en} className="absolute bottom-3 left-1/2 h-11 w-11 -translate-x-1/2 text-xl" />}
         </div>
-      )}
-    </div>
+      </div>
+      {/* Laid out left to right, so each button sits on the side its swipe goes to. */}
+      <div dir="ltr" className="grid grid-cols-2 gap-3">
+        <button dir="rtl" onClick={() => answer(false)} className="btn min-h-14 bg-rose-500/40 text-lg hover:bg-rose-500/60">
+          ✕ עוד לא
+        </button>
+        <button dir="rtl" onClick={() => answer(true)} className="btn min-h-14 bg-emerald-400 text-lg text-emerald-950 hover:brightness-110">
+          ✓ מכירים
+        </button>
+      </div>
+    </section>
   )
 }

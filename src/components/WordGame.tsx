@@ -5,6 +5,8 @@ import { pointsFor } from '../lib/game'
 import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
 import RoundProgress from './RoundProgress'
+import SaveButton from './SaveButton'
+import { useSaver } from '../lib/saveWords'
 import GradePicker, { GradeAgain } from './GradePicker'
 import { WORD_SECONDS, drawPrompt, wordsForGrade, type VocabPrompt } from '../lib/vocabRound'
 
@@ -48,6 +50,7 @@ function beatFor(ok: boolean, streak: number) {
 }
 
 export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onHome, onQuit, onGrade, prev, profile }: Props) {
+  const { paused } = useSaver()
   const pool = useMemo(() => wordsForGrade(grade), [grade])
   const used = useRef(new Set<string>())
   const [prompt, setPrompt] = useState<VocabPrompt | null>(() => drawPrompt(pool, used.current, grade))
@@ -79,7 +82,7 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
   }, [])
 
   useEffect(() => {
-    if (phase !== 'play') return
+    if (phase !== 'play' || paused) return
     const id = setInterval(() => {
       setTimeLeft((current) => {
         const next = current <= 1 ? 0 : current - 1
@@ -89,14 +92,14 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
       })
     }, 1000)
     return () => clearInterval(id)
-  }, [phase])
+  }, [phase, paused])
 
   useEffect(() => {
     if (phase === 'play' && timeLeft === 0 && !picked) setPhase('done')
   }, [phase, timeLeft, picked])
 
   useEffect(() => {
-    if (!picked || phase !== 'play' || !prompt) return
+    if (!picked || phase !== 'play' || !prompt || paused) return
     const ok = picked === prompt.he
     const id = setTimeout(() => {
       if (timeRef.current <= 0) {
@@ -113,7 +116,7 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
       setGained(0)
     }, beatFor(ok, streak))
     return () => clearTimeout(id)
-  }, [picked, phase, prompt, pool, streak, grade])
+  }, [picked, phase, prompt, pool, streak, grade, paused])
 
   useEffect(() => {
     if (phase !== 'done' || reported.current) return
@@ -237,6 +240,7 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
             </button>
           </div>
           <p className="mt-1 text-sm text-white/55">קפיצה אל המשמעות</p>
+          <SaveButton words={[{ en: prompt.en, he: prompt.he }]} className="mt-1" />
         </div>
 
         {picked && !ok && (

@@ -15,7 +15,7 @@ import { shuffle } from '../lib/game'
 import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
 import type { Grade } from '../data/topics'
-import AddToList from './AddToList'
+import SaveButton from './SaveButton'
 
 type Props = {
   profile: Profile
@@ -159,8 +159,6 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
                 key={key}
                 word={w}
                 tag={`${c.emoji} ${c.he}`}
-                profile={profile}
-                onUpdate={onUpdate}
                 learned={learned.has(key)}
                 onToggle={(v) => setLearned(key, v)}
               />
@@ -205,8 +203,6 @@ export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props
                 <WordCard
                   key={w.en}
                   word={w}
-                  profile={profile}
-                  onUpdate={onUpdate}
                   learned={learned.has(wordKey(category.id, w))}
                   onToggle={(v) => setLearned(wordKey(category.id, w), v)}
                 />
@@ -292,13 +288,11 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
 type WordCardProps = {
   word: Word
   tag?: string
-  profile: Profile
-  onUpdate: (p: Profile) => void
   learned: boolean
   onToggle: (v: boolean) => void
 }
 
-function WordCard({ word, tag, profile, onUpdate, learned, onToggle }: WordCardProps) {
+function WordCard({ word, tag, learned, onToggle }: WordCardProps) {
   return (
     <div className={`card flex min-w-0 items-start gap-3 p-4 ${learned ? 'ring-2 ring-emerald-400/50' : ''}`}>
       <SpeakButton text={word.en} className="h-11 w-11 text-xl" />
@@ -318,7 +312,7 @@ function WordCard({ word, tag, profile, onUpdate, learned, onToggle }: WordCardP
           </span>
           {tag && <span className="inline-block rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/70">{tag}</span>}
         </div>
-        <AddToList word={word} profile={profile} onUpdate={onUpdate} />
+        <SaveButton words={[{ en: word.en, he: word.he, example: word.example }]} className="mt-2" />
       </div>
       <button
         onClick={() => onToggle(!learned)}

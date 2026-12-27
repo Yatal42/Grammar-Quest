@@ -3,7 +3,7 @@ import { VOCABULARY, type VocabCategory, type Word } from '../data/vocabulary'
 import { pickWrong } from '../data/vocab/similar'
 import { shuffle } from './game'
 
-export const WORD_SECONDS = 50
+export const WORD_SECONDS = 75
 
 export type VocabPrompt = { en: string; he: string; options: string[] }
 

@@ -5,7 +5,7 @@ import { TOPICS, findTopic, materialFor, type Grade, type Question, type Topic }
 import type { Profile, RecentQuestions } from './storage'
 
 export const RECENT_CAP = 80
-export const BLITZ_COUNT = 40
+export const BLITZ_COUNT = 60
 
 export type Signed = {
   sig: string
