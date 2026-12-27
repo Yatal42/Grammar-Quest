@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { findTopic, materialFor, type Grade } from '../data/topics'
+import { GRADE_LABELS, findTopic, materialFor, type Scope } from '../data/topics'
 import type { Practice, Profile } from '../lib/storage'
 import { topicsIn } from '../lib/journey'
 import GradePicker from './GradePicker'
@@ -13,7 +13,7 @@ type Props = {
   profile: Profile
   onStart: (practice: Practice, game: 'penalty' | 'quiz') => void
   onBack: () => void
-  onGrade: (grade: Grade) => void
+  onGrade: (grade: Scope) => void
 }
 
 /** One tap plays right away; or tap a topic, then play. */
@@ -94,7 +94,8 @@ export default function PracticeSetup({ profile, onStart, onBack, onGrade }: Pro
                   </span>
                   <span className="block text-xs leading-tight text-white/60">
                     {topic.he}
-                    {topic.grade < grade && ' · חזרה'}
+                    {grade !== 'all' && topic.grade < grade && ' · חזרה'}
+                    {grade === 'all' && ` · כיתה ${GRADE_LABELS[topic.grade]}`}
                   </span>
                   {topic.id in profile.stars && <Stars value={profile.stars[topic.id]} className="text-xs" />}
                 </span>

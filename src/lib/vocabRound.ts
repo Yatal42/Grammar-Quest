@@ -1,4 +1,4 @@
-import type { Grade } from '../data/topics'
+import { topGrade, type Grade, type Scope } from '../data/topics'
 import { VOCABULARY, type VocabCategory, type Word } from '../data/vocabulary'
 import { pickWrong } from '../data/vocab/similar'
 import { shuffle } from './game'
@@ -71,7 +71,8 @@ function fits(entry: VocabEntry, grade: Grade) {
   return true
 }
 
-export function wordsForGrade(grade: Grade): VocabEntry[] {
+export function wordsForGrade(scope: Scope): VocabEntry[] {
+  const grade = topGrade(scope)
   const all = flatten()
   const matched = all.filter((entry) => fits(entry, grade))
   if (uniqueMeanings(matched) >= 4) return matched
@@ -80,7 +81,7 @@ export function wordsForGrade(grade: Grade): VocabEntry[] {
   return all
 }
 
-export function drawPrompt(pool: VocabEntry[], used: Set<string>, grade: Grade): VocabPrompt | null {
+export function drawPrompt(pool: VocabEntry[], used: Set<string>, grade: Scope): VocabPrompt | null {
   if (pool.length === 0) return null
   let fresh = pool.filter((entry) => !used.has(`${entry.en}\n${entry.he}`))
   if (fresh.length === 0) {

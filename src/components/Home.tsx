@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import confetti from 'canvas-confetti'
-import { CURRICULUM_NOTE, TOPICS, materialFor, type Grade } from '../data/topics'
+import { CURRICULUM_NOTE, GRADE_LABELS, TOPICS, materialGroups, type Grade } from '../data/topics'
 import { BLITZ_SECONDS, BOSS_LIVES, BOSS_SIZE, levelFor, titleFor, type Mode } from '../lib/game'
 import type { Profile, TopicMode } from '../lib/storage'
 import { DAILY_GOAL, MAX_FREEZES, dailyXp, openChest, streakNow, todayFor, weekDots, withGrade } from '../lib/today'
@@ -44,7 +44,6 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
   const step = nextStep(profile)
   const current = step.kind === 'lesson' || step.kind === 'topic' ? step.topic : undefined
   const today = todayFor(profile)
-  const gradeTopics = TOPICS.filter((t) => t.grade === profile.grade)
   const todayTopic = today.kind === 'topic' ? TOPICS.find((topic) => topic.id === today.topicId) : undefined
   const badges = earned(profile).length
   const chest = profile.daily?.date === todayFor(profile).date ? profile.daily?.chest : undefined
@@ -234,38 +233,46 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-          {materialFor(profile.grade).map((t) => (
-            <button
-              key={t.id}
-              onClick={() => onTopic(t.id, mode)}
-              className={`card flex min-h-16 cursor-pointer items-center gap-2 p-3 text-right transition hover:-translate-y-0.5 hover:bg-white/20 ${t.id === current?.id ? 'ring-2 ring-amber-300' : (profile.stars[t.id] ?? 0) >= PASS_STARS ? 'bg-emerald-500/15' : ''}`}
-            >
-              <span className="text-2xl">{t.emoji}</span>
-              <span className="min-w-0 flex-1">
-                <span dir="ltr" className="block text-right text-sm leading-tight font-bold break-words">
-                  {t.title}
-                </span>
-                <span className="block text-xs leading-tight text-white/60">
-                  {t.he}
-                  {t.grade < profile.grade && ' · חזרה'}
-                  {t.id === current?.id && <span className="font-bold text-amber-200"> · הבא בתור</span>}
-                </span>
-                {t.id in profile.stars && <Stars value={profile.stars[t.id]} className="text-xs" />}
-              </span>
-            </button>
-          ))}
-          {gradeTopics.length > 0 && (
-            <BossCard
-              grade={profile.grade}
-              ready={bossReady(profile, profile.grade)}
-              beaten={bossBeaten(profile, profile.grade)}
-              starred={gradeTopics.filter((t) => (profile.stars[t.id] ?? 0) >= 1).length}
-              total={gradeTopics.length}
-              onFight={() => onStart('boss', undefined, profile.grade)}
-            />
-          )}
-        </div>
+        {materialGroups(profile.grade).map(({ grade, topics }) => {
+          const own = TOPICS.filter((t) => t.grade === grade)
+          return (
+            <div key={grade} className="space-y-2">
+              {profile.grade === 'all' && <h3 className="pt-2 font-bold text-amber-200">כיתה {GRADE_LABELS[grade]}</h3>}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              {topics.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => onTopic(t.id, mode)}
+                  className={`card flex min-h-16 cursor-pointer items-center gap-2 p-3 text-right transition hover:-translate-y-0.5 hover:bg-white/20 ${t.id === current?.id ? 'ring-2 ring-amber-300' : (profile.stars[t.id] ?? 0) >= PASS_STARS ? 'bg-emerald-500/15' : ''}`}
+                >
+                  <span className="text-2xl">{t.emoji}</span>
+                  <span className="min-w-0 flex-1">
+                    <span dir="ltr" className="block text-right text-sm leading-tight font-bold break-words">
+                      {t.title}
+                    </span>
+                    <span className="block text-xs leading-tight text-white/60">
+                      {t.he}
+                      {t.grade < grade && ' · חזרה'}
+                      {t.id === current?.id && <span className="font-bold text-amber-200"> · הבא בתור</span>}
+                    </span>
+                    {t.id in profile.stars && <Stars value={profile.stars[t.id]} className="text-xs" />}
+                  </span>
+                </button>
+              ))}
+              {own.length > 0 && (
+                <BossCard
+                  grade={grade}
+                  ready={bossReady(profile, grade)}
+                  beaten={bossBeaten(profile, grade)}
+                  starred={own.filter((t) => (profile.stars[t.id] ?? 0) >= 1).length}
+                  total={own.length}
+                  onFight={() => onStart('boss', undefined, grade)}
+                />
+              )}
+            </div>
+            </div>
+          )
+        })}
       </section>
     </div>
   )

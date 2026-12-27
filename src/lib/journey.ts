@@ -1,5 +1,5 @@
 import { LESSONS } from '../data/lessons'
-import { TOPICS, materialFor, type Grade, type Topic } from '../data/topics'
+import { GRADES, TOPICS, materialFor, type Grade, type Scope, type Topic } from '../data/topics'
 import { levelFor } from './game'
 import type { Profile } from './storage'
 
@@ -12,9 +12,9 @@ export function pathFor(profile: Profile): Topic[] {
 }
 
 /** Chosen topics carried over to a grade: its own word list, and whatever is also taught there. */
-export function topicsIn(grade: Grade, topicIds: string[]): string[] {
+export function topicsIn(grade: Scope, topicIds: string[]): string[] {
   const material = new Set(materialFor(grade).map((t) => t.id))
-  return [...new Set(topicIds.map((id) => (id.startsWith('words-') ? `words-${grade}` : id)))].filter((id) => material.has(id))
+  return [...new Set(topicIds.map((id) => (grade !== 'all' && id.startsWith('words-') ? `words-${grade}` : id)))].filter((id) => material.has(id))
 }
 
 /** The next topic: the first one in the grade not yet passed, else the weakest one. */
@@ -55,7 +55,8 @@ export function nextStep(profile: Profile): NextStep {
   const { grade } = profile
   const open = pathFor(profile).find((t) => (profile.stars[t.id] ?? 0) < PASS_STARS)
   if (open) return topicStep(profile, open)
-  if (bossReady(profile, grade) && !bossBeaten(profile, grade)) return { kind: 'boss', grade }
+  const boss = (grade === 'all' ? GRADES : [grade]).find((g) => bossReady(profile, g) && !bossBeaten(profile, g))
+  if (boss) return { kind: 'boss', grade: boss }
   const topic = nextTopic(profile)
   return topic ? topicStep(profile, topic) : { kind: 'mix' }
 }

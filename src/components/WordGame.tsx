@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
-import type { Grade } from '../data/topics'
+import type { Scope } from '../data/topics'
 import { pointsFor } from '../lib/game'
 import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
@@ -18,7 +18,7 @@ export type WordResult = {
 }
 
 type Props = {
-  grade: Grade
+  grade: Scope
   avatar: string
   onFinish: (result: WordResult) => void
   onAgain: () => void
@@ -26,7 +26,7 @@ type Props = {
   onHome: () => void
   onQuit: (score: number) => void
   /** Starts a new run in another grade; gets the points not yet saved. */
-  onGrade: (grade: Grade, score: number) => void
+  onGrade: (grade: Scope, score: number) => void
   prev: Profile
   profile: Profile
 }

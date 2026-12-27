@@ -1,4 +1,6 @@
 export type Grade = 6 | 7 | 8 | 9 | 10 | 11 | 12
+/** What the learner chose to see: one grade, or all of them together. */
+export type Scope = Grade | 'all'
 
 export type ChoiceQuestion = { t: 'c'; q: string; o: string[]; e: string }
 export type OrderQuestion = { t: 'o'; a: string; e: string }
@@ -1004,10 +1006,21 @@ export function findTopic(id: string | undefined): Topic | undefined {
 }
 
 /** Everything learned in a grade: words first, then what is revisited, then what is new. */
-export function materialFor(grade: Grade): Topic[] {
-  return [
-    ...EXTRAS.filter((topic) => topic.grade === grade),
-    ...(REVISITED[grade] ?? []).flatMap((id) => findTopic(id) ?? []),
-    ...TOPICS.filter((topic) => topic.grade === grade),
-  ]
+export function materialFor(scope: Scope): Topic[] {
+  return materialGroups(scope).flatMap((group) => group.topics)
 }
+
+/** The same, split by grade. With all grades every topic shows once, where it is first taught. */
+export function materialGroups(scope: Scope): { grade: Grade; topics: Topic[] }[] {
+  return (scope === 'all' ? GRADES : [scope]).map((grade) => ({
+    grade,
+    topics: [
+      ...EXTRAS.filter((topic) => topic.grade === grade),
+      ...(scope === 'all' ? [] : (REVISITED[grade] ?? []).flatMap((id) => findTopic(id) ?? [])),
+      ...TOPICS.filter((topic) => topic.grade === grade),
+    ],
+  }))
+}
+
+/** The highest grade in the choice, for limits such as word level. */
+export const topGrade = (scope: Scope): Grade => (scope === 'all' ? 12 : scope)

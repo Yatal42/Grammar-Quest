@@ -30,7 +30,7 @@ import {
 import { findTopic } from '../data/topics'
 import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
-import type { Grade } from '../data/topics'
+import type { Scope } from '../data/topics'
 import RoundProgress from './RoundProgress'
 import SaveButton from './SaveButton'
 import { useSaver } from '../lib/saveWords'
@@ -60,7 +60,7 @@ type Props = {
   onHome: () => void
   onQuit: (score: number) => void
   /** Starts a new match in another grade; gets the points not yet saved. */
-  onGrade: (grade: Grade, score: number) => void
+  onGrade: (grade: Scope, score: number) => void
   prev: Profile
   profile: Profile
 }

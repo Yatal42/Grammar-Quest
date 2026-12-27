@@ -1,7 +1,7 @@
 import { GENERATORS } from '../data/generators'
 import { buildQuestion, canBuild } from '../data/generators/builder'
 import { schoolQuestions } from '../data/generators/packs'
-import { TOPICS, findTopic, materialFor, type Grade, type Question, type Topic } from '../data/topics'
+import { TOPICS, findTopic, materialFor, topGrade, type Grade, type Question, type Topic } from '../data/topics'
 import type { Profile, RecentQuestions } from './storage'
 
 export const RECENT_CAP = 80
@@ -151,7 +151,7 @@ type Learner = Pick<Profile, 'grade' | 'stars' | 'recent' | 'lessonsSeen'>
 function need(topic: Topic, learner: Learner, current: Set<string>) {
   const stars = learner.stars[topic.id]
   const met = stars !== undefined || learner.lessonsSeen?.includes(topic.id)
-  let weight = current.has(topic.id) ? (met ? 4 : 1.5) : topic.grade === learner.grade - 1 ? 0.75 : 0.4
+  let weight = current.has(topic.id) ? (met || learner.grade === 'all' ? 4 : 1.5) : topic.grade === topGrade(learner.grade) - 1 ? 0.75 : 0.4
   if (met && (stars ?? 0) < 2) weight *= 1.5
   if (stars === 3) weight *= 0.6
   return weight
@@ -167,7 +167,7 @@ export function planRound(
   choiceOnly = false,
 ): { picked: Signed[]; recent: RecentQuestions } {
   const chosen = topicIds.flatMap((id) => findTopic(id) ?? [])
-  const topics = chosen.length ? chosen : TOPICS.filter((topic) => topic.grade <= learner.grade)
+  const topics = chosen.length ? chosen : TOPICS.filter((topic) => topic.grade <= topGrade(learner.grade))
   const pools = shuffle(topics).map((topic) => ({
     topic,
     pool: poolFor(topic).filter((item) => !choiceOnly || item.question.t === 'c'),
@@ -189,7 +189,7 @@ export function planRound(
   for (const { topic, pool, share } of pools) {
     if (!share) continue
     const history = recents[topic.id] ?? []
-    const built = canBuild(topic.id) ? freshSentences(topic, learner.grade, Math.ceil(share / 2)) : []
+    const built = canBuild(topic.id) ? freshSentences(topic, learner.grade === 'all' ? topic.grade : learner.grade, Math.ceil(share / 2)) : []
     // Half the words come from the schools' test lists, so the bigger pool doesn't bury them.
     const school = pool.slice(0, schoolQuestions(topic.id))
     const start = school.length ? pickVaried(school, history, Math.ceil(share / 2)) : []
