@@ -1,18 +1,8 @@
 export type Pt = { x: number; y: number }
 
-export type Rival = { emoji: string; name: string; color: string }
-
-export const RIVALS: Rival[] = [
-  { emoji: '🐸', name: 'הצפרדעים', color: '#22c55e' },
-  { emoji: '🦊', name: 'השועלים', color: '#ef4444' },
-  { emoji: '🐼', name: 'הפנדות', color: '#e5e7eb' },
-  { emoji: '🦈', name: 'הכרישים', color: '#38bdf8' },
-  { emoji: '🐯', name: 'הנמרים', color: '#f43f5e' },
-  { emoji: '🦁', name: 'האריות', color: '#a855f7' },
-  { emoji: '🐲', name: 'הדרקונים', color: '#10b981' },
-  { emoji: '🤖', name: 'הרובוטים', color: '#94a3b8' },
-]
-
+/** One keeper for every game; another face only when the learner plays as it. */
+export const keeperFor = (avatar: string) => (avatar === '🤖' ? '🐸' : '🤖')
+export const KEEPER_COLOR = '#94a3b8'
 export const ME_COLOR = '#fbbf24'
 export const SPOT: Pt = { x: 200, y: 214 }
 export const GOAL = { left: 90, right: 310, top: 62, bottom: 140 }
@@ -39,11 +29,8 @@ export const DIVE_KEYS: Record<string, Pt> = {
   ArrowDown: { x: 200, y: 132 },
 }
 
-export function rivalFor(league: number, avatar: string): Rival {
-  let i = (Math.max(1, league) - 1) % RIVALS.length
-  if (RIVALS[i].emoji === avatar) i = (i + 1) % RIVALS.length
-  return RIVALS[i]
-}
+/** Goals that move the learner up a league. */
+export const goalsNeeded = (kicks: number) => Math.ceil(kicks * 0.6)
 
 export function difficulty(league: number, kick: number) {
   return Math.min(1, (Math.max(1, league) - 1) * 0.18 + kick * 0.025)
@@ -97,10 +84,6 @@ export function segDist(p: Pt, a: Pt, b: Pt) {
   const vy = b.y - a.y
   const t = clamp01(((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy || 1))
   return Math.hypot(p.x - (a.x + vx * t), p.y - (a.y + vy * t))
-}
-
-export function clampToGoal(p: Pt): Pt {
-  return { x: Math.min(330, Math.max(70, p.x)), y: Math.min(146, Math.max(56, p.y)) }
 }
 
 const CROWD_COLORS = ['#fbbf24', '#f472b6', '#60a5fa', '#f87171', '#a78bfa', '#34d399', '#fde68a', '#e5e7eb']

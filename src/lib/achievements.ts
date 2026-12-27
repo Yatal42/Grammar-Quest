@@ -29,7 +29,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'blitz-3000', emoji: '⚡', title: 'ברק', desc: '3,000 נקודות בבליץ', target: 3000, value: (p) => p.blitzBest },
   { id: 'boss-1', emoji: '🐉', title: 'קוטל בוסים', desc: 'לנצח בוס של כיתה', target: 1, value: (p) => p.bosses?.length ?? 0 },
   { id: 'words-50', emoji: '📖', title: 'אספן מילים', desc: 'לסמן 50 מילים כנלמדו במילון', target: 50, value: (p) => p.learned?.length ?? 0 },
-  { id: 'league-2', emoji: '🥅', title: 'ניצחון ראשון', desc: 'לנצח משחק פנדלים', target: 2, value: (p) => p.penaltyLeague ?? 1 },
+  { id: 'league-2', emoji: '🥅', title: 'עולים ליגה', desc: 'לעלות לליגה 2 בפנדלים', target: 2, value: (p) => p.penaltyLeague ?? 1 },
   { id: 'league-5', emoji: '⚽', title: 'כוכב פנדלים', desc: 'להגיע לליגה 5 בפנדלים', target: 5, value: (p) => p.penaltyLeague ?? 1 },
 ]
 
