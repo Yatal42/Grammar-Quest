@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import confetti from 'canvas-confetti'
-import { CURRICULUM_NOTE, GRADE_LABELS, GRADES, TOPICS, materialFor, type Grade } from '../data/topics'
+import { CURRICULUM_NOTE, GRADE_LABELS, TOPICS, materialFor, type Grade } from '../data/topics'
 import { BLITZ_SECONDS, BOSS_LIVES, BOSS_SIZE, levelFor, titleFor, type Mode } from '../lib/game'
 import type { Profile, TopicMode } from '../lib/storage'
-import { DAILY_GOAL, MAX_FREEZES, dailyXp, dueFixes, openChest, streakNow, todayFor, weekDots, withGrade } from '../lib/today'
+import { DAILY_GOAL, MAX_FREEZES, dailyXp, openChest, streakNow, todayFor, weekDots, withGrade } from '../lib/today'
 import { ACHIEVEMENTS, earned } from '../lib/achievements'
 import { AVATAR_RULES, PASS_STARS, bossBeaten, bossReady, isUnlocked, nextStep, ruleLabel } from '../lib/journey'
 import { sfx } from '../lib/sound'
 import Stars from './Stars'
+import GradePicker from './GradePicker'
 import { DEFAULT_PRACTICE } from './PracticeSetup'
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
   onStart: (mode: Mode, topicId?: string, grade?: Grade) => void
   onAchievements: () => void
   onDictionary: () => void
+  onLists: () => void
   onWords: () => void
   onQuickPenalty: () => void
   onSetup: () => void
@@ -30,7 +32,7 @@ const TOPIC_MODES: { mode: TopicMode; label: string }[] = [
 ]
 
 /** Play right away, or pick a topic: one tap each. One grade choice decides everything shown here. */
-export default function Home({ profile, onStart, onAchievements, onDictionary, onWords, onQuickPenalty, onSetup, onTopic, onUpdate, onReset }: Props) {
+export default function Home({ profile, onStart, onAchievements, onDictionary, onLists, onWords, onQuickPenalty, onSetup, onTopic, onUpdate, onReset }: Props) {
   const [chestOpen, setChestOpen] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
   const mode = profile.topicMode ?? 'penalty'
@@ -45,7 +47,6 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
   const today = todayFor(profile)
   const gradeTopics = TOPICS.filter((t) => t.grade === profile.grade)
   const todayTopic = today.kind === 'topic' ? TOPICS.find((topic) => topic.id === today.topicId) : undefined
-  const due = dueFixes(profile).length
   const badges = earned(profile).length
   const chest = profile.daily?.date === todayFor(profile).date ? profile.daily?.chest : undefined
 
@@ -84,24 +85,27 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
   return (
     <div className="animate-pop space-y-4">
       <header className={`card p-4 ${goalDone ? 'bg-emerald-500/20' : ''}`}>
-        <button
-          onClick={() => setShowProfile((v) => !v)}
-          aria-expanded={showProfile}
-          title="הפרופיל שלי"
-          className="flex w-full cursor-pointer items-center gap-3 text-right"
-        >
-          <span className="text-5xl">{profile.avatar}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-xl font-extrabold">היי {profile.name}!</span>
-            <span className="block text-sm text-amber-300">
-              רמה {level} · {titleFor(level)}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowProfile((v) => !v)}
+            aria-expanded={showProfile}
+            title="הפרופיל שלי"
+            className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-right sm:gap-3"
+          >
+            <span className="text-4xl sm:text-5xl">{profile.avatar}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-lg font-extrabold sm:text-xl">היי {profile.name}!</span>
+              <span className="block text-sm text-amber-300">
+                רמה {level} · {titleFor(level)}
+              </span>
             </span>
-          </span>
-          <span className={`rounded-2xl px-3 py-2 font-bold whitespace-nowrap ${streak > 0 ? 'bg-orange-500/30' : 'bg-white/10'}`} title="ימים ברצף">
-            🔥 {streak}
-          </span>
-          <span className="text-white/60">{showProfile ? '▲' : '▼'}</span>
-        </button>
+            <span className={`rounded-2xl px-2 py-2 font-bold whitespace-nowrap sm:px-3 ${streak > 0 ? 'bg-orange-500/30' : 'bg-white/10'}`} title="ימים ברצף">
+              🔥 {streak}
+            </span>
+            <span className="text-white/60">{showProfile ? '▲' : '▼'}</span>
+          </button>
+          <GradePicker grade={profile.grade} onPick={(grade) => onUpdate(withGrade(profile, grade))} />
+        </div>
 
         <div className="mt-3 flex items-center gap-3 text-sm font-bold">
           <span className="whitespace-nowrap">{goalDone ? '🎉 היעד הושג' : '🎯 היעד היומי'}</span>
@@ -185,7 +189,7 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
                 {profile.sound ? '🔊 צלילים' : '🔇 צלילים'}
               </button>
               <button
-                onClick={() => confirm('למחוק את כל ההתקדמות ולהתחיל מחדש?') && onReset()}
+                onClick={() => confirm('למחוק את כל ההתקדמות ורשימות המילים ולהתחיל מחדש?') && onReset()}
                 className="btn-ghost py-2 text-white/60"
               >
                 איפוס
@@ -227,32 +231,15 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         </button>
       )}
 
-      <div className={`grid gap-2 ${due > 0 ? 'grid-cols-4' : 'grid-cols-3'}`}>
-        {due > 0 && <SmallCard emoji="🔁" title={`${due} טעויות`} onClick={() => onStart('review')} />}
+      <div className="grid grid-cols-4 gap-2">
         <SmallCard emoji="🏃" title="מילים" onClick={onWords} />
         <SmallCard emoji="⚡" title="בליץ" onClick={() => onStart('blitz')} />
         <SmallCard emoji="📖" title="מילון" onClick={onDictionary} />
+        <SmallCard emoji="🗂️" title="רשימות" onClick={onLists} />
       </div>
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold">🎯 בוחרים נושא</h2>
-          <select
-            aria-label="הכיתה שלי"
-            value={profile.grade}
-            onChange={(e) => {
-              const grade = GRADES.find((g) => String(g) === e.target.value)
-              if (grade) onUpdate(withGrade(profile, grade))
-            }}
-            className="btn-ghost py-2 text-sm"
-          >
-            {GRADES.map((g) => (
-              <option key={g} value={g} className="text-black">
-                כיתה {GRADE_LABELS[g]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <h2 className="text-lg font-bold">🎯 בוחרים נושא</h2>
         <div role="group" aria-label="מה עושים בנושא" className="grid grid-cols-3 gap-1 rounded-2xl bg-black/20 p-1">
           {TOPIC_MODES.map((option) => (
             <button

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { GRADE_LABELS, GRADES, findTopic, materialFor, type Grade } from '../data/topics'
+import { findTopic, materialFor, type Grade } from '../data/topics'
 import type { Practice, Profile } from '../lib/storage'
+import { topicsIn } from '../lib/journey'
+import GradePicker from './GradePicker'
 import Stars from './Stars'
 
 export const DEFAULT_PRACTICE: Practice = { topics: [], size: 10 }
@@ -11,12 +13,16 @@ type Props = {
   profile: Profile
   onStart: (practice: Practice, game: 'penalty' | 'quiz') => void
   onBack: () => void
+  onGrade: (grade: Grade) => void
 }
 
 /** One tap plays right away; or tap a topic, then play. */
-export default function PracticeSetup({ profile, onStart, onBack }: Props) {
-  const [practice, setPractice] = useState<Practice>(profile.practice ?? DEFAULT_PRACTICE)
-  const [grade, setGrade] = useState<Grade>(profile.grade)
+export default function PracticeSetup({ profile, onStart, onBack, onGrade }: Props) {
+  const [practice, setPractice] = useState<Practice>(() => {
+    const saved = profile.practice ?? DEFAULT_PRACTICE
+    return { ...saved, topics: topicsIn(profile.grade, saved.topics) }
+  })
+  const { grade } = profile
   const { topics, size, relaxed } = practice
   const names = topics.flatMap((id) => findTopic(id)?.he ?? [])
 
@@ -36,7 +42,14 @@ export default function PracticeSetup({ profile, onStart, onBack }: Props) {
         <button onClick={onBack} className="btn-ghost py-2 text-sm">
           → חזרה
         </button>
-        <h1 className="text-2xl font-extrabold">⚽ פנדלים</h1>
+        <h1 className="flex-1 text-2xl font-extrabold">⚽ פנדלים</h1>
+        <GradePicker
+          grade={grade}
+          onPick={(g) => {
+            onGrade(g)
+            setPractice((p) => ({ ...p, topics: topicsIn(g, p.topics) }))
+          }}
+        />
       </div>
 
       <button
@@ -64,13 +77,6 @@ export default function PracticeSetup({ profile, onStart, onBack }: Props) {
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold">🎯 או בוחרים נושא</h2>
-        <div className="flex gap-1.5 overflow-x-auto pb-1">
-          {GRADES.map((g) => (
-            <button key={g} aria-pressed={g === grade} onClick={() => setGrade(g)} className={pill(g === grade)}>
-              כיתה {GRADE_LABELS[g]}
-            </button>
-          ))}
-        </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {materialFor(grade).map((topic) => {
             const on = topics.includes(topic.id)

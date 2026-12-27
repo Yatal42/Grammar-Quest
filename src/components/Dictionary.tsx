@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   LEVEL_LABEL,
@@ -14,11 +14,14 @@ import { pickWrong } from '../data/vocab/similar'
 import { shuffle } from '../lib/game'
 import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
+import type { Grade } from '../data/topics'
+import AddToList from './AddToList'
 
 type Props = {
   profile: Profile
   onUpdate: (p: Profile) => void
   onBack: () => void
+  onGrade: (grade: Grade) => void
 }
 
 const PRACTICE_SIZE = 10
@@ -52,12 +55,14 @@ function speak(text: string) {
   synth.speak(u)
 }
 
-export default function Dictionary({ profile, onUpdate, onBack }: Props) {
+export default function Dictionary({ profile, onUpdate, onBack, onGrade }: Props) {
   const [catId, setCatId] = useState<string | null>(null)
   const [practice, setPractice] = useState(0)
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState(RESULTS_PAGE)
-  const [level, setLevel] = useState<LevelFilter>('all')
+  // Grades follow the app's grade; only "all" and "academic" are the dictionary's own.
+  const [extra, setExtra] = useState<'all' | 'אקדמי' | null>(null)
+  const level: LevelFilter = extra ?? profile.grade
   const learned = useMemo(() => new Set((profile.learned ?? []).filter((k) => ALL_KEYS.has(k))), [profile.learned])
   const category = VOCABULARY.find((c) => c.id === catId) ?? null
   const q = normalize(useDeferredValue(query))
@@ -66,7 +71,7 @@ export default function Dictionary({ profile, onUpdate, onBack }: Props) {
   const learnedVisible = useMemo(() => visibleIndex.filter((e) => learned.has(e.key)).length, [visibleIndex, learned])
   const shownWords = category ? category.words.filter(inLevel) : []
 
-  const results = useMemo(() => (q ? searchWords(q).filter((e) => inLevel(e.w)) : []), [q, level])
+  const results = useMemo(() => (q ? searchWords(q) : []), [q])
 
   const changeQuery = (value: string) => {
     setQuery(value)
@@ -93,7 +98,11 @@ export default function Dictionary({ profile, onUpdate, onBack }: Props) {
   }
 
   const pickLevel = (next: LevelFilter) => {
-    setLevel(next)
+    if (next === 'all' || next === 'אקדמי') setExtra(next)
+    else {
+      setExtra(null)
+      if (next !== profile.grade) onGrade(next)
+    }
     setShown(RESULTS_PAGE)
     setPractice(0)
   }
@@ -125,15 +134,14 @@ export default function Dictionary({ profile, onUpdate, onBack }: Props) {
         />
       </header>
 
-      {!practice && (
+      {!practice && !q && (
         <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="סינון לפי רמה">
           <LevelChip active={level === 'all'} label="הכל" onClick={() => pickLevel('all')} />
           {VOCAB_LEVELS.map((id) => (
             <LevelChip
               key={id}
               active={level === id}
-              label={id === profile.grade ? `${LEVEL_LABEL[id]} · שלך` : LEVEL_LABEL[id]}
-              title={id === profile.grade ? 'הכיתה שלך' : undefined}
+              label={id === 'אקדמי' ? LEVEL_LABEL[id] : `כיתה ${LEVEL_LABEL[id]}`}
               onClick={() => pickLevel(id)}
             />
           ))}
@@ -151,6 +159,8 @@ export default function Dictionary({ profile, onUpdate, onBack }: Props) {
                 key={key}
                 word={w}
                 tag={`${c.emoji} ${c.he}`}
+                profile={profile}
+                onUpdate={onUpdate}
                 learned={learned.has(key)}
                 onToggle={(v) => setLearned(key, v)}
               />
@@ -195,6 +205,8 @@ export default function Dictionary({ profile, onUpdate, onBack }: Props) {
                 <WordCard
                   key={w.en}
                   word={w}
+                  profile={profile}
+                  onUpdate={onUpdate}
                   learned={learned.has(wordKey(category.id, w))}
                   onToggle={(v) => setLearned(wordKey(category.id, w), v)}
                 />
@@ -242,19 +254,22 @@ export default function Dictionary({ profile, onUpdate, onBack }: Props) {
 function LevelChip({
   active,
   label,
-  title,
   onClick,
 }: {
   active: boolean
   label: string
-  title?: string
   onClick: () => void
 }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  // On a phone the higher grades sit off-screen; keep the chosen one in view.
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView({ inline: 'center', block: 'nearest' })
+  }, [active])
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
-      title={title}
       className={`min-h-11 shrink-0 rounded-full px-3 text-sm font-bold ${active ? 'bg-amber-300 text-indigo-950' : 'bg-white/10 text-white/80'}`}
     >
       {label}
@@ -262,7 +277,7 @@ function LevelChip({
   )
 }
 
-function SpeakButton({ text, className = '' }: { text: string; className?: string }) {
+export function SpeakButton({ text, className = '' }: { text: string; className?: string }) {
   return (
     <button
       onClick={() => speak(text)}
@@ -277,13 +292,15 @@ function SpeakButton({ text, className = '' }: { text: string; className?: strin
 type WordCardProps = {
   word: Word
   tag?: string
+  profile: Profile
+  onUpdate: (p: Profile) => void
   learned: boolean
   onToggle: (v: boolean) => void
 }
 
-function WordCard({ word, tag, learned, onToggle }: WordCardProps) {
+function WordCard({ word, tag, profile, onUpdate, learned, onToggle }: WordCardProps) {
   return (
-    <div className={`card flex items-start gap-3 p-4 ${learned ? 'ring-2 ring-emerald-400/50' : ''}`}>
+    <div className={`card flex min-w-0 items-start gap-3 p-4 ${learned ? 'ring-2 ring-emerald-400/50' : ''}`}>
       <SpeakButton text={word.en} className="h-11 w-11 text-xl" />
       <div className="min-w-0 flex-1">
         <div dir="ltr" className="text-right text-2xl font-extrabold break-words">
@@ -301,6 +318,7 @@ function WordCard({ word, tag, learned, onToggle }: WordCardProps) {
           </span>
           {tag && <span className="inline-block rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/70">{tag}</span>}
         </div>
+        <AddToList word={word} profile={profile} onUpdate={onUpdate} />
       </div>
       <button
         onClick={() => onToggle(!learned)}
@@ -315,24 +333,28 @@ function WordCard({ word, tag, learned, onToggle }: WordCardProps) {
 
 type Question = { word: Word; options: string[] }
 
-function buildPractice(category: VocabCategory): Question[] {
+function buildPractice(category: VocabCategory, fillers: Word[]): Question[] {
+  const others = (word: Word) =>
+    [...shuffle(category.words), ...shuffle(fillers)].filter((w) => w.en.toLowerCase() !== word.en.toLowerCase())
   return shuffle(category.words)
     .slice(0, PRACTICE_SIZE)
     .map((word) => ({
       word,
-      options: shuffle([word.he, ...pickWrong(word, shuffle(category.words)).map((w) => w.he)]),
+      options: shuffle([word.he, ...pickWrong(word, others(word)).map((w) => w.he)]),
     }))
 }
 
 type PracticeProps = {
   category: VocabCategory
+  /** Wrong answers to fall back on when the words themselves are too few. */
+  fillers?: Word[]
   onCorrect: (w: Word) => void
   onAgain: () => void
   onDone: () => void
 }
 
-function Practice({ category, onCorrect, onAgain, onDone }: PracticeProps) {
-  const [questions] = useState(() => buildPractice(category))
+export function Practice({ category, fillers = [], onCorrect, onAgain, onDone }: PracticeProps) {
+  const [questions] = useState(() => buildPractice(category, fillers))
   const [idx, setIdx] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
   const [score, setScore] = useState(0)

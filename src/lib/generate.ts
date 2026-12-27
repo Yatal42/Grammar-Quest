@@ -145,7 +145,7 @@ function freshSentences(topic: Topic, grade: Grade, count: number): Signed[] {
   return [...out.values()]
 }
 
-type Learner = Pick<Profile, 'grade' | 'stars' | 'fixes' | 'recent' | 'lessonsSeen'>
+type Learner = Pick<Profile, 'grade' | 'stars' | 'recent' | 'lessonsSeen'>
 
 /** How much a topic should show up when nobody chose topics: this grade's material and weak spots first. */
 function need(topic: Topic, learner: Learner, current: Set<string>) {
@@ -154,13 +154,11 @@ function need(topic: Topic, learner: Learner, current: Set<string>) {
   let weight = current.has(topic.id) ? (met ? 4 : 1.5) : topic.grade === learner.grade - 1 ? 0.75 : 0.4
   if (met && (stars ?? 0) < 2) weight *= 1.5
   if (stars === 3) weight *= 0.6
-  if (learner.fixes?.some((card) => card.topicId === topic.id)) weight *= 2
   return weight
 }
 
 /**
  * Pick a round. With chosen topics every one gets an equal share; without, topics are drawn by need.
- * Mistakes waiting for review come back first, up to a third of the round.
  */
 export function planRound(
   learner: Learner,
@@ -186,23 +184,15 @@ export function planRound(
     next.share++
   }
 
-  // The cards hold the questions themselves, since a random sentence isn't in any pool.
-  const missed = (learner.fixes ?? []).filter((card) => !choiceOnly || card.question.t === 'c')
-  let slots = Math.floor(count / 3)
   const recents = { ...(learner.recent?.topics ?? {}) }
   const picked: Signed[] = []
   for (const { topic, pool, share } of pools) {
     if (!share) continue
     const history = recents[topic.id] ?? []
-    const pinned = shuffle(missed.filter((card) => card.topicId === topic.id))
-      .slice(0, Math.min(slots, share))
-      .map((card) => ({ sig: card.sig, topic, question: card.question }))
-    slots -= pinned.length
-    const left = share - pinned.length
-    const built = canBuild(topic.id) ? freshSentences(topic, learner.grade, Math.ceil(left / 2)) : []
+    const built = canBuild(topic.id) ? freshSentences(topic, learner.grade, Math.ceil(share / 2)) : []
     // Half the words come from the schools' test lists, so the bigger pool doesn't bury them.
     const school = pool.slice(0, schoolQuestions(topic.id))
-    const start = school.length ? pickVaried(school, history, pinned.length + Math.ceil(left / 2), pinned) : pinned
+    const start = school.length ? pickVaried(school, history, Math.ceil(share / 2)) : []
     const items = pickVaried(pool, history, share - built.length, start)
     picked.push(...items, ...built)
     // Forget early enough that part of the pool is always new again.

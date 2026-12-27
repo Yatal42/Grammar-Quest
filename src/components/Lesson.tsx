@@ -14,7 +14,6 @@ type Props = {
   onPenalty: () => void
   onBack: () => void
   onOpen: (topicId: string) => void
-  onMiss?: (item: PlayItem) => void
   onScore?: (result: GameResult) => void
 }
 
@@ -126,7 +125,7 @@ function Table({ table }: { table: LessonTable }) {
   )
 }
 
-export default function Lesson({ topic, grade, avatar, read, onPractice, onPenalty, onBack, onOpen, onMiss, onScore }: Props) {
+export default function Lesson({ topic, grade, avatar, read, onPractice, onPenalty, onBack, onOpen, onScore }: Props) {
   const lesson = LESSONS[topic.id]
   const visible = TOPICS.filter((t) => t.grade <= Math.max(grade, topic.grade))
   const idx = visible.findIndex((t) => t.id === topic.id)
@@ -157,7 +156,6 @@ export default function Lesson({ topic, grade, avatar, read, onPractice, onPenal
         items={round}
         avatar={avatar}
         finishLabel="אל החוק ←"
-        onMiss={onMiss}
         onQuit={onBack}
         onFinish={(result) => {
           setMisses(result.mistakes.map((miss) => miss.item))

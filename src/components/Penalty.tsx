@@ -30,7 +30,9 @@ import {
 import { findTopic } from '../data/topics'
 import { sfx } from '../lib/sound'
 import type { Profile } from '../lib/storage'
+import type { Grade } from '../data/topics'
 import RoundProgress from './RoundProgress'
+import GradePicker, { GradeAgain } from './GradePicker'
 
 export type PenaltyResult = {
   score: number
@@ -40,7 +42,7 @@ export type PenaltyResult = {
   mine: number
   theirs: number
   won: boolean
-  answers: { sig: string; topicId: string; ok: boolean }[]
+  answers: { topicId: string; ok: boolean }[]
 }
 
 type Props = {
@@ -49,12 +51,13 @@ type Props = {
   relaxed?: boolean
   avatar: string
   league: number
-  onMiss: (item: PlayItem) => void
   onFinish: (result: PenaltyResult) => void
   onAgain: () => void
   onNext: () => void
   onHome: () => void
   onQuit: (score: number) => void
+  /** Starts a new match in another grade; gets the points not yet saved. */
+  onGrade: (grade: Grade, score: number) => void
   prev: Profile
   profile: Profile
 }
@@ -113,7 +116,7 @@ function ballAt(shot: Shot | null, t: number) {
   return { x: bx, y: by, r: 5 + 3 * q, sx: bx, sy: lerp(GOAL.bottom + 1, GOAL.bottom + 60, q), spin: 720 + q * 540, ripple: 0 }
 }
 
-export default function Penalty({ items: dealt, size, relaxed, avatar, league: startLeague, onMiss, onFinish, onAgain, onNext, onHome, onQuit, prev, profile }: Props) {
+export default function Penalty({ items: dealt, size, relaxed, avatar, league: startLeague, onFinish, onAgain, onNext, onHome, onQuit, onGrade, prev, profile }: Props) {
   const [league] = useState(startLeague)
   const [items, setItems] = useState(dealt)
   const total = kicksFor(dealt, size)
@@ -221,7 +224,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
       if (idx > 0 && t - askAt < 300) return
       const secs = (t - askAt) / 1000
       setPicked(value)
-      setAnswers((all) => [...all, { sig: item.sig, topicId: item.topic.id, ok: value === item.correct }])
+      setAnswers((all) => [...all, { topicId: item.topic.id, ok: value === item.correct }])
       if (value === item.correct) {
         const f = relaxed || secs < 6 ? 0.55 : secs < 12 ? 0.8 : 1
         const points = pointsFor(streak) + (secs < 6 ? 50 : 0)
@@ -238,13 +241,12 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
         sfx.wrong()
         setStreak(0)
         setGained(0)
-        onMiss(item)
         setItems((all) => retryLater(all, idx, total - 1, profile.grade))
         if (kicking) startAim(t)
         else startGoalie(t, 1, false)
       }
     },
-    [item, idx, total, picked, phase, askAt, streak, kicking, onMiss, startGoalie, startAim, relaxed, profile.grade],
+    [item, idx, total, picked, phase, askAt, streak, kicking, startGoalie, startAim, relaxed, profile.grade],
   )
 
   const shoot = useCallback(
@@ -432,6 +434,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
           <button onClick={onAgain} autoFocus className="btn-primary w-full py-5 text-2xl">
             ⚽ {won ? 'למשחק הבא' : 'עוד משחק'}
           </button>
+          <GradeAgain grade={profile.grade} onPick={(g) => onGrade(g, 0)} />
           <div className="grid grid-cols-2 gap-3">
             <button onClick={onNext} className="btn-ghost !px-2">
               לנושא הבא ←
@@ -511,6 +514,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
           ליגה
           <div className="text-base">{league}</div>
         </div>
+        <GradePicker grade={profile.grade} onPick={(g) => onGrade(g, score)} />
       </div>
 
       <div dir="ltr" className="flex items-center justify-center gap-4 text-xs">

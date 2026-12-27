@@ -26,7 +26,6 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'streak-7', emoji: '📅', title: 'שבוע שלם', desc: 'רצף של 7 ימים', target: 7, value: (p) => p.streak?.best ?? 0 },
   { id: 'streak-30', emoji: '🌋', title: 'בלתי ניתן לעצירה', desc: 'רצף של 30 ימים', target: 30, value: (p) => p.streak?.best ?? 0 },
   { id: 'level-5', emoji: '🎖️', title: 'אלוף הדקדוק', desc: 'להגיע לרמה 5', target: 5, value: (p) => levelFor(p.xp).level },
-  { id: 'fixer-10', emoji: '🧹', title: 'מתקן מקצועי', desc: '10 טעויות שתוקנו עד הסוף בחזרות', target: 10, value: (p) => p.stats?.mastered ?? 0 },
   { id: 'blitz-3000', emoji: '⚡', title: 'ברק', desc: '3,000 נקודות בבליץ', target: 3000, value: (p) => p.blitzBest },
   { id: 'boss-1', emoji: '🐉', title: 'קוטל בוסים', desc: 'לנצח בוס של כיתה', target: 1, value: (p) => p.bosses?.length ?? 0 },
   { id: 'words-50', emoji: '📖', title: 'אספן מילים', desc: 'לסמן 50 מילים כנלמדו במילון', target: 50, value: (p) => p.learned?.length ?? 0 },

@@ -6,6 +6,7 @@ import type { Profile } from '../lib/storage'
 import { sfx } from '../lib/sound'
 import type { GameResult } from './Game'
 import Stars from './Stars'
+import { GradeAgain } from './GradePicker'
 import RoundProgress from './RoundProgress'
 import { DAILY_GOAL, dailyXp } from '../lib/today'
 import { PASS_STARS, newlyUnlocked } from '../lib/journey'
@@ -19,10 +20,11 @@ type Props = {
   onNext: () => void
   onHome: () => void
   grade?: Grade
-  canReview?: boolean
+  /** Another round in another grade. */
+  onGrade?: (grade: Grade) => void
 }
 
-export default function Results({ mode, result, prev, profile, onAgain, onNext, onHome, grade, canReview }: Props) {
+export default function Results({ mode, result, prev, profile, onAgain, onNext, onHome, grade, onGrade }: Props) {
   const boss = mode === 'boss'
   const bossWon = boss && result.mistakes.length < BOSS_LIVES
   const unlocked = newlyUnlocked(prev, profile)
@@ -49,18 +51,14 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
     ? bossWon
       ? `ניצחת את הבוס של כיתה ${grade ? GRADE_LABELS[grade] : ''}! 🐉👑`
       : 'הבוס ניצח הפעם 🐉'
-    : mode === 'review'
-      ? result.mistakes.length === 0
-        ? 'כל הטעויות תוקנו! 🧹'
-        : 'חזרה טובה! 🔁'
-      : result.stars === 3 ? 'מושלם! 🏆' : result.stars === 2 ? 'עבודה מצוינת! 🌟' : result.stars === 1 ? 'יפה מאוד! 👍' : 'ממשיכים להתאמן! 💪'
+    : result.stars === 3 ? 'מושלם! 🏆' : result.stars === 2 ? 'עבודה מצוינת! 🌟' : result.stars === 1 ? 'יפה מאוד! 👍' : 'ממשיכים להתאמן! 💪'
 
   return (
     <div className="animate-pop mx-auto max-w-2xl space-y-5">
       <div className="card p-8 text-center">
         <div className="animate-float text-7xl">{profile.avatar}</div>
         <h1 className="mt-3 text-3xl font-extrabold">{mode === 'blitz' ? 'נגמר הזמן! ⏱' : headline}</h1>
-        {mode !== 'blitz' && !boss && mode !== 'review' && <Stars value={result.stars} className="mt-3 justify-center text-4xl" />}
+        {mode !== 'blitz' && !boss && <Stars value={result.stars} className="mt-3 justify-center text-4xl" />}
 
         <div className="mt-6 grid grid-cols-3 gap-3">
           <Box label="נקודות" value={result.score.toLocaleString()} />
@@ -100,13 +98,14 @@ export default function Results({ mode, result, prev, profile, onAgain, onNext, 
               <button onClick={onNext} autoFocus className="btn-primary w-full py-4 text-xl">
                 ממשיכים ←
               </button>
-              {(mode === 'review' ? canReview : !boss) && (
+              {!boss && (
                 <button onClick={onAgain} className="btn-ghost w-full">
-                  {mode === 'review' ? '🔁 עוד חזרה' : '🔁 עוד סיבוב'}
+                  🔁 עוד סיבוב
                 </button>
               )}
             </>
           )}
+          {onGrade && <GradeAgain grade={profile.grade} onPick={onGrade} />}
           <button onClick={onHome} className="w-full py-2 text-sm text-white/60 hover:text-white">
             🏠 למסך הבית
           </button>

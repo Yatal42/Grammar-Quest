@@ -1,4 +1,5 @@
-import type { Grade, Question } from '../data/topics'
+import type { Grade } from '../data/topics'
+import type { Word } from '../data/vocabulary'
 
 export type RecentQuestions = {
   topics?: Record<string, string[]>
@@ -14,22 +15,18 @@ export type TodayCard = {
   done?: boolean
 }
 
-export type FixCard = {
-  sig: string
-  topicId: string
-  question: Question
-  /** Spaced review: box 0 = just missed; each right answer moves it up a box and further out. */
-  box?: number
-  due?: string
-}
-
-export type Stats = { rounds?: number; perfect?: number; mastered?: number }
+export type Stats = { rounds?: number; perfect?: number }
 
 /** What to practice: chosen topics (none = matched to the learner), how long, and whether answers are timed. */
 export type Practice = { topics: string[]; size: number; relaxed?: boolean }
 
 /** What a tap on a topic does on the home screen. */
 export type TopicMode = 'penalty' | 'quiz' | 'read'
+
+export type ListWord = Word & { known?: boolean }
+
+/** A word list the learner made. */
+export type WordList = { id: string; name: string; words: ListWord[] }
 
 export type Profile = {
   name: string
@@ -41,10 +38,10 @@ export type Profile = {
   bestStreak: number
   sound: boolean
   learned?: string[]
+  lists?: WordList[]
   recent?: RecentQuestions
   today?: TodayCard
   playedDays?: string[]
-  fixes?: FixCard[]
   daily?: { date: string; xp: number; celebrated?: boolean; chest?: string }
   streak?: { count: number; last: string; best: number }
   freezes?: number
@@ -66,7 +63,10 @@ const KEY = 'grammar-quest-profile'
 export function loadProfile(): Profile | null {
   try {
     const raw = localStorage.getItem(KEY)
-    return raw ? (JSON.parse(raw) as Profile) : null
+    if (!raw) return null
+    // Mistakes used to be saved here for later review; drop what older versions left.
+    const { fixes: _dropped, ...profile } = JSON.parse(raw) as Profile & { fixes?: unknown }
+    return profile
   } catch {
     return null
   }
