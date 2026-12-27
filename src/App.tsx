@@ -3,7 +3,7 @@ import { BOSS_LIVES, buildBoss, buildPenalty, buildSession, starsFor, type Mode,
 import { loadProfile, saveProfile, type Practice, type Profile, type TopicMode } from './lib/storage'
 import { DAILY_GOAL, dayKey, gainXp, markToday, matchesToday, settleStreak, todayFor, withGrade } from './lib/today'
 import { countRound, newBadges, type Achievement } from './lib/achievements'
-import { nextStep, topicsIn } from './lib/journey'
+import { nextStep, nextTopic, topicsIn } from './lib/journey'
 import { setSoundEnabled } from './lib/sound'
 import Onboarding from './components/Onboarding'
 import Home from './components/Home'
@@ -18,6 +18,9 @@ import Penalty, { type PenaltyResult } from './components/Penalty'
 import { TOPICS, topGrade, type Grade, type Scope } from './data/topics'
 import PracticeSetup, { DEFAULT_PRACTICE } from './components/PracticeSetup'
 import Achievements from './components/Achievements'
+import Case from './components/Case'
+import Album from './components/Album'
+import { buildCase, type CaseResult, type Hunt } from './lib/case'
 import Passages, { type PassageResult } from './components/Passages'
 
 type Screen =
@@ -27,6 +30,8 @@ type Screen =
   | { name: 'lesson'; topicId: string; read?: boolean }
   | { name: 'game'; mode: Mode; topicId?: string; grade?: Grade; practice?: Practice; items: PlayItem[] }
   | { name: 'setup' }
+  | { name: 'case'; topicId: string; hunts: Hunt[]; round: number }
+  | { name: 'album' }
   | { name: 'results'; mode: Mode; topicId?: string; grade?: Grade; practice?: Practice; result: GameResult; prev: Profile }
   | { name: 'achievements' }
   | { name: 'passages'; kind: 'read' | 'listen' }
@@ -146,8 +151,34 @@ export default function App() {
     }
   }
 
+  const startCase = (topicId: string, round = 0) => {
+    const topic = TOPICS.find((t) => t.id === topicId)
+    if (!topic) return
+    const built = buildCase(profile, topic)
+    setProfile({ ...profile, recent: built.recent })
+    setScreen({ name: 'case', topicId, hunts: built.hunts, round })
+  }
+
+  const nextCase = (round: number) => {
+    const topic = nextTopic(profile)
+    if (topic) startCase(topic.id, round)
+    else setScreen({ name: 'album' })
+  }
+
+  const finishCase = (topicId: string, result: CaseResult) => {
+    editProfile((current) => {
+      const next: Profile = {
+        ...countRound(gainXp(current, result.score), result.firstTry === result.caught),
+        bestStreak: Math.max(current.bestStreak, result.bestStreak),
+        stars: { ...current.stars, [topicId]: Math.max(current.stars[topicId] ?? 0, result.stars) },
+      }
+      return matchesToday(current, 'topic', topicId) ? markToday(next) : next
+    })
+  }
+
   const openTopic = (topicId: string, mode: TopicMode) => {
     const grammar = TOPICS.some((t) => t.id === topicId)
+    if (mode === 'case') return grammar ? startCase(topicId) : startWords()
     if (mode === 'penalty') penaltyOn(topicId)
     else if (mode === 'read') {
       if (grammar) openLesson(topicId, true)
@@ -274,9 +305,34 @@ export default function App() {
           onSetup={() => setScreen({ name: 'setup' })}
           onAchievements={() => setScreen({ name: 'achievements' })}
           onTopic={openTopic}
+          onAlbum={() => setScreen({ name: 'album' })}
           onUpdate={storeProfile}
           onReset={() => storeProfile(null)}
         />
+      )}
+      {screen.name === 'case' &&
+        (() => {
+          const topic = TOPICS.find((t) => t.id === screen.topicId)
+          if (!topic) return null
+          return (
+            <Case
+              key={`${screen.topicId}:${screen.round}`}
+              topic={topic}
+              hunts={screen.hunts}
+              profile={profile}
+              onFinish={(result) => finishCase(topic.id, result)}
+              onQuit={quit}
+              onSound={() => editProfile((p) => ({ ...p, sound: !p.sound }))}
+              onRule={() => openLesson(topic.id, true)}
+              onAlbum={() => setScreen({ name: 'album' })}
+              onNext={() => nextCase(screen.round + 1)}
+              onAgain={() => startCase(topic.id, screen.round + 1)}
+              onHome={() => setScreen({ name: 'home' })}
+            />
+          )
+        })()}
+      {screen.name === 'album' && (
+        <Album profile={profile} onGrade={changeGrade} onOpen={(topicId) => startCase(topicId)} onBack={() => setScreen({ name: 'home' })} />
       )}
       {screen.name === 'setup' && (
         <PracticeSetup onGrade={changeGrade} profile={profile} onStart={startPractice} onBack={() => setScreen({ name: 'home' })} />

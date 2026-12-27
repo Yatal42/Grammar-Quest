@@ -2,6 +2,13 @@
 
 @theme {
   --font-sans: "Rubik", system-ui, sans-serif;
+  --font-story: "Secular One", "Rubik", system-ui, sans-serif;
+  --color-ink: #1b2257;
+  --color-ink-soft: #535d8c;
+  --color-tile: #e6eafb;
+  --color-tile-edge: #c5cdee;
+  --color-sun: #ffc21a;
+  --color-sun-edge: #c98500;
 }
 
 body {
@@ -74,3 +81,38 @@ body {
 }
 
 .animate-goal { animation: goal-text 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+
+@utility btn-story {
+  @apply min-h-14 w-full cursor-pointer rounded-xl border-b-[6px] border-sun-edge bg-sun px-5 py-2 text-lg font-extrabold text-ink active:translate-y-0.5 active:border-b-[4px];
+}
+
+@utility tile-story {
+  @apply cursor-pointer rounded-xl border-b-[5px] border-tile-edge bg-tile font-bold text-ink hover:brightness-97 active:translate-y-0.5 active:border-b-[3px] disabled:pointer-events-none;
+}
+
+@keyframes peek {
+  0% { transform: translateY(40%) scale(0.7); opacity: 0; }
+  60% { transform: translateY(-6%) scale(1.05); opacity: 1; }
+  100% { transform: none; }
+}
+
+@keyframes caught {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(-18%) rotate(-8deg); }
+  65% { transform: translateY(0) rotate(6deg); }
+}
+
+@keyframes flee {
+  0% { transform: none; }
+  25% { transform: translateX(-6%) rotate(-5deg); }
+  100% { transform: translateX(170%) rotate(14deg); }
+}
+
+.animate-peek { animation: peek 0.4s ease-out both; }
+.animate-caught { animation: caught 0.55s ease-in-out both; }
+.animate-flee { animation: flee 0.8s ease-in 0.5s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-peek, .animate-caught { animation: none; }
+  .animate-flee { animation: none; opacity: 0.35; }
+}

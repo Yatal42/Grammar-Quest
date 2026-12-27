@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import confetti from 'canvas-confetti'
-import { CURRICULUM_NOTE, GRADE_LABELS, TOPICS, materialGroups, type Grade } from '../data/topics'
+import { CURRICULUM_NOTE, GRADE_LABELS, TOPICS, materialGroups, type Grade, type Topic } from '../data/topics'
 import { BLITZ_SECONDS, BOSS_LIVES, BOSS_SIZE, levelFor, titleFor, type Mode } from '../lib/game'
 import type { Profile, TopicMode } from '../lib/storage'
 import { DAILY_GOAL, MAX_FREEZES, dailyXp, openChest, streakNow, todayFor, weekDots, withGrade } from '../lib/today'
 import { ACHIEVEMENTS, earned } from '../lib/achievements'
-import { AVATAR_RULES, PASS_STARS, bossBeaten, bossReady, isUnlocked, nextStep, ruleLabel } from '../lib/journey'
+import { AVATAR_RULES, PASS_STARS, bossBeaten, bossReady, isUnlocked, nextStep, nextTopic, pathFor, ruleLabel } from '../lib/journey'
 import { sfx } from '../lib/sound'
 import Stars from './Stars'
 import GradePicker from './GradePicker'
+import Creature from './Creature'
+import Scene from './Scene'
+import { mysteryOf } from '../data/mysteries'
 
 type Props = {
   profile: Profile
@@ -22,20 +25,22 @@ type Props = {
   onSetup: () => void
   onTopic: (topicId: string, mode: TopicMode) => void
   onUpdate: (p: Profile) => void
+  onAlbum: () => void
   onReset: () => void
 }
 
 const TOPIC_MODES: { mode: TopicMode; label: string }[] = [
-  { mode: 'penalty', label: '⚽ פנדלים' },
-  { mode: 'quiz', label: '📝 תרגול' },
-  { mode: 'read', label: '📖 הסבר' },
+  { mode: 'case', label: 'תעלומה' },
+  { mode: 'penalty', label: 'פנדלים' },
+  { mode: 'quiz', label: 'תרגול' },
+  { mode: 'read', label: 'הסבר' },
 ]
 
 /** Play right away, or pick a topic: one tap each. One grade choice decides everything shown here. */
-export default function Home({ profile, onStart, onAchievements, onDictionary, onLists, onWords, onPassages, onQuickPenalty, onSetup, onTopic, onUpdate, onReset }: Props) {
+export default function Home({ profile, onStart, onAchievements, onDictionary, onLists, onWords, onPassages, onQuickPenalty, onSetup, onTopic, onUpdate, onAlbum, onReset }: Props) {
   const [chestOpen, setChestOpen] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
-  const mode = profile.topicMode ?? 'penalty'
+  const mode = profile.topicMode ?? 'case'
   const { level, progress, toNext } = levelFor(profile.xp)
   const totalStars = Object.values(profile.stars).reduce((a, b) => a + b, 0)
   const streak = streakNow(profile)
@@ -44,6 +49,8 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
   const step = nextStep(profile)
   const current = step.kind === 'lesson' || step.kind === 'topic' ? step.topic : undefined
   const today = todayFor(profile)
+  const path = pathFor(profile)
+  const caseTopic = current ?? nextTopic(profile) ?? path[new Date().getDate() % path.length]
   const todayTopic = today.kind === 'topic' ? TOPICS.find((topic) => topic.id === today.topicId) : undefined
   const badges = earned(profile).length
   const chest = profile.daily?.date === todayFor(profile).date ? profile.daily?.chest : undefined
@@ -198,6 +205,8 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         )}
       </header>
 
+      {caseTopic && <NextCase topic={caseTopic} onOpen={() => onTopic(caseTopic.id, 'case')} onAlbum={onAlbum} />}
+
       {!today.done && (
         <button onClick={openToday} className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-2xl bg-white/5 px-4 py-2 text-right text-sm hover:bg-white/15">
           <span className="font-bold text-amber-200">🎁 בונוס להיום:</span>
@@ -221,7 +230,7 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold">🎯 בוחרים נושא</h2>
-        <div role="group" aria-label="מה עושים בנושא" className="grid grid-cols-3 gap-1 rounded-2xl bg-black/20 p-1">
+        <div role="group" aria-label="מה עושים בנושא" className="grid grid-cols-4 gap-1 rounded-2xl bg-black/20 p-1">
           {TOPIC_MODES.map((option) => (
             <button
               key={option.mode}
@@ -275,6 +284,31 @@ export default function Home({ profile, onStart, onAchievements, onDictionary, o
         })}
       </section>
     </div>
+  )
+}
+
+function NextCase({ topic, onOpen, onAlbum }: { topic: Topic; onOpen: () => void; onAlbum: () => void }) {
+  const mystery = mysteryOf(topic)
+  return (
+    <section className="overflow-hidden rounded-3xl bg-white text-ink">
+      <Scene place={mystery.place} low className="h-36 sm:h-52">
+        <Creature body={mystery.body} color={mystery.color} size={116} className="animate-peek absolute inset-x-0 bottom-1 mx-auto" />
+      </Scene>
+      <div className="space-y-2 p-4">
+        <h2 className="font-story text-2xl leading-tight">{mystery.title}</h2>
+        <p className="leading-snug text-ink-soft">
+          הטעויות של <bdi className="font-bold text-ink">{topic.title}</bdi> ברחו מהספר.
+        </p>
+        <div className="flex gap-2 pt-1">
+          <button onClick={onOpen} className="btn-story flex-1">
+            לצאת לחפש
+          </button>
+          <button onClick={onAlbum} className="min-h-14 cursor-pointer rounded-xl border-2 border-tile-edge px-4 font-bold">
+            האלבום
+          </button>
+        </div>
+      </div>
+    </section>
   )
 }
 

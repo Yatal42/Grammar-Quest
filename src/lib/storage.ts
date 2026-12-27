@@ -21,7 +21,7 @@ export type Stats = { rounds?: number; perfect?: number }
 export type Practice = { topics: string[]; size: number; relaxed?: boolean }
 
 /** What a tap on a topic does on the home screen. */
-export type TopicMode = 'penalty' | 'quiz' | 'read'
+export type TopicMode = 'case' | 'penalty' | 'quiz' | 'read'
 
 export type ListWord = Word & { known?: boolean }
 

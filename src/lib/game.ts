@@ -26,7 +26,7 @@ export function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-function toItem(topic: PlayItem['topic'], question: PlayItem['question'], sig: string): PlayItem {
+export function toItem(topic: PlayItem['topic'], question: PlayItem['question'], sig: string): PlayItem {
   if (question.t === 'c') {
     return { topic, question, options: shuffle(question.o), correct: question.o[0], sig }
   }
