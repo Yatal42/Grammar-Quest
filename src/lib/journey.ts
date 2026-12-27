@@ -1,16 +1,17 @@
 import { LESSONS } from '../data/lessons'
-import { GRADES, TOPICS, type Grade, type Topic } from '../data/topics'
+import { TOPICS, materialFor, type Grade, type Topic } from '../data/topics'
 import { levelFor } from './game'
 import type { Profile } from './storage'
 
 /** A topic counts as passed at 2 stars. */
 export const PASS_STARS = 2
 
+/** The grammar of the learner's own grade: what is revisited, then what is new. */
 export function pathFor(profile: Profile): Topic[] {
-  return GRADES.filter((g) => g <= profile.grade).flatMap((g) => TOPICS.filter((t) => t.grade === g))
+  return materialFor(profile.grade).filter((t) => TOPICS.includes(t))
 }
 
-/** The topic "Continue" leads to: the first one on the path not yet passed, else the weakest one. */
+/** The next topic: the first one in the grade not yet passed, else the weakest one. */
 export function nextTopic(profile: Profile): Topic | undefined {
   const path = pathFor(profile)
   const stars = (t: Topic) => profile.stars[t.id] ?? 0
@@ -43,13 +44,12 @@ function topicStep(profile: Profile, topic: Topic): NextStep {
   return { kind: 'topic', topic }
 }
 
-/** Walk the grades in order: pass each topic, then beat the grade's boss, then move on. */
+/** Pass each topic of the grade, then beat its boss, then polish the weakest. */
 export function nextStep(profile: Profile): NextStep {
-  for (const grade of GRADES.filter((g) => g <= profile.grade)) {
-    const open = TOPICS.find((t) => t.grade === grade && (profile.stars[t.id] ?? 0) < PASS_STARS)
-    if (open) return topicStep(profile, open)
-    if (bossReady(profile, grade) && !bossBeaten(profile, grade)) return { kind: 'boss', grade }
-  }
+  const { grade } = profile
+  const open = pathFor(profile).find((t) => (profile.stars[t.id] ?? 0) < PASS_STARS)
+  if (open) return topicStep(profile, open)
+  if (bossReady(profile, grade) && !bossBeaten(profile, grade)) return { kind: 'boss', grade }
   const topic = nextTopic(profile)
   return topic ? topicStep(profile, topic) : { kind: 'mix' }
 }

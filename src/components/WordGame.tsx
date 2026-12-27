@@ -159,7 +159,7 @@ export default function WordGame({ grade, avatar, onFinish, onAgain, onNext, onH
             🔁 עוד סיבוב
           </button>
           <button onClick={onNext} className="btn-ghost w-full">
-            ממשיכים במסלול ←
+            לנושא הבא ←
           </button>
           <button onClick={onHome} className="min-h-11 w-full text-sm text-white/60 hover:text-white">
             🏠 למסך הבית

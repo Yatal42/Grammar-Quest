@@ -2,23 +2,25 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import confetti from 'canvas-confetti'
 import { kicksFor, pointsFor, retryLater, type PlayItem } from '../lib/game'
 import {
+  CORNERS,
   CROWD,
   DIVE_KEYS,
   DIVE_MS,
   FIRE_EVERY,
   GOAL,
-  KEEPER_GUESSES,
   KEEPER_REST,
   ME_COLOR,
   SHOT_BONUS,
   SPOT,
   WIN_BONUS,
   clamp01,
+  clampShot,
   clampToGoal,
   clockFor,
-  crosshair,
   difficulty,
+  keeperDive,
   keeperPose,
+  keeperWalk,
   lerp,
   rand,
   rivalFor,
@@ -67,8 +69,8 @@ type Shot = {
   hand: Pt | null
   handAt: number
   reach: number
-  frozen: boolean
-  weak: boolean
+  /** Where the keeper stood on the line when the ball was kicked. */
+  from: number
   hint: Pt | null
   kicked: boolean
   outcome: 'goal' | 'save' | null
@@ -82,10 +84,12 @@ const KICKER_REST: Pt = { x: 168, y: 240 }
 const KICKER_HIT: Pt = { x: 188, y: 236 }
 
 function handAt(shot: Shot | null, t: number): Pt {
-  if (!shot || !shot.hand || t < shot.handAt) return KEEPER_REST
+  if (!shot) return KEEPER_REST
+  const rest = { x: shot.from, y: KEEPER_REST.y }
+  if (!shot.hand || t < shot.handAt) return rest
   const k = clamp01((t - shot.handAt) / DIVE_MS)
   const e = 1 - (1 - k) * (1 - k)
-  return { x: lerp(KEEPER_REST.x, shot.hand.x, e), y: lerp(KEEPER_REST.y, shot.hand.y, e) }
+  return { x: lerp(rest.x, shot.hand.x, e), y: lerp(rest.y, shot.hand.y, e) }
 }
 
 function ballAt(shot: Shot | null, t: number) {
@@ -142,7 +146,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
   // Every third right answer in a row charges a fire shot, or fire gloves when keeping.
   const fire = ok && streak > 0 && streak % FIRE_EVERY === 0
   const charge = fire ? FIRE_EVERY : streak % FIRE_EVERY
-  const aimSpeed = (0.9 + d * 1.3) * focus
+  const walkSpeed = (1.3 + d * 1.5) * focus
 
   useEffect(() => {
     if (phase === 'done') return
@@ -178,30 +182,36 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
+  /** A right answer shows where the ball is going; after a miss the learner dives without the hint. */
   const startGoalie = useCallback(
-    (t: number, f: number, frozen: boolean, fireGloves = false) => {
+    (t: number, f: number, hinted: boolean, fireGloves = false) => {
       const side = Math.random() < 0.5 ? -1 : 1
       const target = { x: 200 + side * rand(d > 0.4 ? 55 : 30, 96), y: rand(72, 132) }
       const hintScale = f < 0.6 ? 1.25 : f < 0.9 ? 1 : 0.8
       shot.current = {
         target,
-        start: t + 350,
-        runup: frozen ? 380 : (650 - d * 280) * hintScale,
+        start: t + (idx === 1 ? 1000 : hinted ? 450 : 700),
+        runup: (650 - d * 280) * hintScale,
         flight: 760 - d * 260,
         hand: null,
         handAt: 0,
         reach: 21 - d * 5 + (fireGloves ? 14 : 0),
-        frozen,
-        weak: false,
-        hint: frozen ? null : { x: target.x + rand(-1, 1) * d * 18, y: target.y + rand(-1, 1) * d * 12 },
+        from: 200,
+        hint: hinted ? { x: target.x + rand(-1, 1) * d * 18, y: target.y + rand(-1, 1) * d * 12 } : null,
         kicked: false,
         outcome: null,
       }
       sfx.whistle()
       setPhase('flight')
     },
-    [d],
+    [d, idx],
   )
+
+  const startAim = useCallback((t: number) => {
+    aimAt.current = t
+    sfx.whistle()
+    setPhase('aim')
+  }, [])
 
   const answer = useCallback(
     (value: string) => {
@@ -222,73 +232,49 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
         setCorrect((c) => c + 1)
         setStreak((s) => s + 1)
         setBestStreak((b) => Math.max(b, streak + 1))
-        if (kicking) {
-          aimAt.current = t
-          sfx.whistle()
-          setPhase('aim')
-        } else {
-          startGoalie(t, f, false, (streak + 1) % FIRE_EVERY === 0)
-        }
+        if (kicking) startAim(t)
+        else startGoalie(t, f, true, (streak + 1) % FIRE_EVERY === 0)
       } else {
         sfx.wrong()
         setStreak(0)
         setGained(0)
         onMiss(item)
         setItems((all) => retryLater(all, idx, total - 1, profile.grade))
-        if (kicking) {
-          const target = { x: 200 + rand(-25, 25), y: 120 }
-          shot.current = {
-            target,
-            start: t + 500,
-            runup: 280,
-            flight: 650,
-            hand: target,
-            handAt: t + 780,
-            reach: 99,
-            frozen: false,
-            weak: true,
-            hint: null,
-            kicked: false,
-            outcome: null,
-          }
-          setPhase('flight')
-        } else {
-          startGoalie(t, 1, true)
-        }
+        if (kicking) startAim(t)
+        else startGoalie(t, 1, false)
       }
     },
-    [item, idx, total, picked, phase, askAt, streak, kicking, onMiss, startGoalie, relaxed, profile.grade],
+    [item, idx, total, picked, phase, askAt, streak, kicking, onMiss, startGoalie, startAim, relaxed, profile.grade],
   )
 
-  const shoot = useCallback(() => {
-    if (phase !== 'aim') return
-    const t = performance.now()
-    const target = crosshair((t - aimAt.current) / 1000, aimSpeed)
-    const read = Math.random() < 0.1 + d * 0.35
-    const hand = read
-      ? { x: target.x + rand(-22, 22), y: target.y + rand(-14, 14) }
-      : KEEPER_GUESSES[Math.floor(Math.random() * KEEPER_GUESSES.length)]
-    shot.current = {
-      target,
-      start: t,
-      runup: 260,
-      flight: 560,
-      hand,
-      handAt: t + 260,
-      reach: (12 + d * 6) * (fire ? 0.35 : 1),
-      frozen: false,
-      weak: false,
-      hint: null,
-      kicked: false,
-      outcome: null,
-    }
-    setPhase('flight')
-  }, [phase, aimSpeed, d, fire])
+  const shoot = useCallback(
+    (p: Pt) => {
+      if (phase !== 'aim') return
+      const t = performance.now()
+      const target = clampShot(p)
+      const from = keeperWalk((t - aimAt.current) / 1000, walkSpeed)
+      shot.current = {
+        target,
+        start: t,
+        runup: 260,
+        flight: 560,
+        hand: keeperDive(from, target, d, { fire, ready: !ok }),
+        handAt: t + 260,
+        reach: 13,
+        from,
+        hint: null,
+        kicked: false,
+        outcome: null,
+      }
+      setPhase('flight')
+    },
+    [phase, walkSpeed, d, fire, ok],
+  )
 
   const dive = useCallback(
     (p: Pt) => {
       const s = shot.current
-      if (phase !== 'flight' || kicking || !s || s.frozen || s.hand) return
+      if (phase !== 'flight' || kicking || !s || s.hand) return
       const t = performance.now()
       if (t >= s.start + s.runup + s.flight) return
       s.hand = clampToGoal(p)
@@ -312,8 +298,8 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
       buzz(25)
     }
     if (s.outcome || now < kickAt + s.flight) return
-    const pose = keeperPose(handAt(s, kickAt + s.flight))
-    const blocked = !s.frozen && (s.weak || segDist(s.target, pose.feet, pose.top) < s.reach)
+    const pose = keeperPose(handAt(s, kickAt + s.flight), s.from)
+    const blocked = segDist(s.target, pose.feet, pose.top) < s.reach
     s.outcome = blocked ? 'save' : 'goal'
     const good = kicking ? !blocked : blocked
     setKicks((current) => [...current, { mine: kicking, scored: !blocked }])
@@ -382,9 +368,9 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
       if (phase === 'ask' && item) {
         const n = Number(e.key)
         if (n >= 1 && n <= item.options.length) answer(item.options[n - 1])
-      } else if (phase === 'aim' && (e.key === ' ' || e.key === 'Enter')) {
+      } else if (phase === 'aim' && e.key in DIVE_KEYS) {
         e.preventDefault()
-        shoot()
+        shoot(DIVE_KEYS[e.key])
       } else if (phase === 'flight' && e.key in DIVE_KEYS) {
         e.preventDefault()
         dive(DIVE_KEYS[e.key])
@@ -397,10 +383,6 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
   }, [phase, item, answer, shoot, dive, next])
 
   const onScene = (e: ReactPointerEvent<SVGSVGElement>) => {
-    if (phase === 'aim') {
-      shoot()
-      return
-    }
     const svg = e.currentTarget
     const m = svg.getScreenCTM()
     if (!m) return
@@ -408,6 +390,11 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
     pt.x = e.clientX
     pt.y = e.clientY
     const p = pt.matrixTransform(m.inverse())
+    if (phase === 'aim') {
+      // A tap on the grass is not a shot; the goal itself is the target.
+      if (p.y < 165) shoot({ x: p.x, y: p.y })
+      return
+    }
     dive({ x: p.x, y: p.y })
   }
 
@@ -447,7 +434,7 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
           </button>
           <div className="grid grid-cols-2 gap-3">
             <button onClick={onNext} className="btn-ghost !px-2">
-              ממשיכים במסלול ←
+              לנושא הבא ←
             </button>
             <button onClick={onHome} className="btn-ghost !px-2">
               🏠 נושא אחר
@@ -463,16 +450,16 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
   const s = shot.current
   const kickAt = s ? s.start + s.runup : Infinity
   const ball = ballAt(s, now)
-  const pose = keeperPose(handAt(s, now))
+  const walking = phase === 'aim' ? keeperWalk((now - aimAt.current) / 1000, walkSpeed) : 200
+  const pose = s ? keeperPose(handAt(s, now), s.from) : keeperPose({ x: walking, y: KEEPER_REST.y }, walking)
   const runK = s ? clamp01((now - s.start) / s.runup) : 0
   const kicker = { x: lerp(KICKER_REST.x, KICKER_HIT.x, runK), y: lerp(KICKER_REST.y, KICKER_HIT.y, runK) }
   const swing = now >= kickAt ? -70 * (1 - clamp01((now - kickAt) / 380)) : 0
-  const aimPt = phase === 'aim' ? crosshair((now - aimAt.current) / 1000, aimSpeed) : null
-  const hintOn = !!s?.hint && now >= s.start && now < kickAt
+  const hintOn = !!s?.hint && !s.hand && now < kickAt + 250
   const outcome = s?.outcome
   const good = outcome ? (kicking ? outcome === 'goal' : outcome === 'save') : false
   const cheering = phase === 'result' && good
-  const canDive = phase === 'flight' && !kicking && !!s && !s.frozen && !s.hand
+  const canDive = phase === 'flight' && !kicking && !!s && !s.hand
   const left = Math.max(0, clock - (now - askAt) / 1000)
   const suddenDeath = idx >= total
   const ending =
@@ -480,15 +467,32 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
   const keeperColor = kicking ? rival.color : ME_COLOR
   const kickerColor = kicking ? ME_COLOR : rival.color
 
+  const tip =
+    phase === 'ask' && idx < 2
+      ? kicking
+        ? 'קודם עונים על השאלה, ואז בוחרים לאן לבעוט'
+        : 'עכשיו היריב בועט! עונים, ואז קופצים לכדור'
+      : phase === 'aim'
+        ? fire
+          ? '🔥 בעיטת אש! 👆 הקישו בשער לאן לבעוט'
+          : '👆 הקישו בשער לאן לבעוט, רחוק מהשוער!'
+        : phase === 'flight' && !kicking
+          ? s?.hand
+            ? '🧤 קפצת!'
+            : s?.hint
+              ? '👆 הקישו על העיגול כדי לעצור!'
+              : '👆 הקישו לאן שהכדור טס!'
+          : null
+
   const bigText = !outcome
     ? null
     : kicking
       ? outcome === 'goal'
         ? { en: 'GOAL!', he: fire ? '🔥 בעיטת אש!' : 'בעיטה מושלמת' }
-        : { en: 'SAVED', he: s?.weak ? 'תשובה שגויה = בעיטה חלשה' : 'השוער ניחש נכון' }
+        : { en: 'SAVED', he: ok ? 'השוער הגיע. כוונו רחוק ממנו!' : 'אחרי טעות השוער מהיר יותר' }
       : outcome === 'save'
         ? { en: 'SAVE!', he: fire ? '🔥 כפפות אש!' : 'איזו הצלה!' }
-        : { en: 'GOAL', he: s?.frozen ? 'תשובה שגויה = השוער קפא' : 'ליריב, הפעם' }
+        : { en: 'GOAL', he: s?.hand ? 'כמעט! הקפיצה לא הגיעה לכדור' : 'הקישו על המקום שאליו הכדור טס' }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-2 sm:gap-3">
@@ -614,12 +618,6 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
               {kicking ? rival.emoji : avatar}
             </text>
           </g>
-          {s?.frozen && now >= s.start && (
-            <text x={pose.top.x} y={pose.top.y - 12} textAnchor="middle" fontSize="12">
-              💫
-            </text>
-          )}
-
           <rect x={GOAL.left - 2} y={GOAL.top - 2} width="4" height={GOAL.bottom - GOAL.top + 2} fill="white" />
           <rect x={GOAL.right - 2} y={GOAL.top - 2} width="4" height={GOAL.bottom - GOAL.top + 2} fill="white" />
           <rect x={GOAL.left - 2} y={GOAL.top - 2} width={GOAL.right - GOAL.left + 4} height="4" fill="white" />
@@ -631,13 +629,14 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
             </g>
           )}
 
-          {aimPt && (
-            <g transform={`translate(${aimPt.x} ${aimPt.y})`}>
-              <circle r="11" fill="#fde68a" fillOpacity="0.2" stroke="#fde68a" strokeWidth="2.2" />
-              <line x1="-16" y1="0" x2="-6" y2="0" stroke="#fde68a" strokeWidth="2" />
-              <line x1="6" y1="0" x2="16" y2="0" stroke="#fde68a" strokeWidth="2" />
-              <line x1="0" y1="-16" x2="0" y2="-6" stroke="#fde68a" strokeWidth="2" />
-              <line x1="0" y1="6" x2="0" y2="16" stroke="#fde68a" strokeWidth="2" />
+          {phase === 'aim' && (
+            <g className="animate-pulse">
+              {CORNERS.map((c) => (
+                <g key={`${c.x}-${c.y}`} transform={`translate(${c.x} ${c.y})`}>
+                  <circle r="11" fill="#fde68a" fillOpacity="0.25" stroke="#fde68a" strokeWidth="2" strokeDasharray="4 3" />
+                  <circle r="2.5" fill="#fde68a" />
+                </g>
+              ))}
             </g>
           )}
 
@@ -695,10 +694,10 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
             <div className="animate-pop mx-auto mt-1 w-fit rounded-full bg-black/45 px-3 py-0.5 text-sm font-bold">{bigText.he}</div>
           </div>
         )}
-        {phase === 'flight' && !kicking && s && !s.frozen && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-2 text-center">
-            <span className="rounded-full bg-black/50 px-3 py-1 text-sm font-bold text-rose-100">
-              {s.hand ? '🧤 קפצת!' : 'הקישו על המקום שאליו הכדור טס!'}
+        {tip && (
+          <div className="pointer-events-none absolute inset-x-2 bottom-2 text-center">
+            <span className={`inline-block rounded-2xl px-3 py-1.5 font-bold ${phase === 'ask' ? 'bg-black/60 text-sm text-white' : 'bg-amber-300 text-base text-indigo-950 shadow-lg'}`}>
+              {tip}
             </span>
           </div>
         )}
@@ -733,9 +732,9 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
                 ? kicking
                   ? 'נכונה עכשיו = בעיטת אש!'
                   : 'נכונה עכשיו = כפפות אש!'
-                : relaxed
-                  ? 'בלי שעון, קחו את הזמן'
-                  : `מהר = ${kicking ? 'כוונת איטית' : 'יותר זמן לקפוץ'}`}
+                : kicking
+                  ? 'נכונה = השוער איטי'
+                  : 'נכונה = רואים לאן הכדור'}
             </span>
           )}
           {gained > 0 && (
@@ -799,15 +798,6 @@ export default function Penalty({ items: dealt, size, relaxed, avatar, league: s
           </div>
         )}
       </div>
-
-      {phase === 'aim' && (
-        <div className="sticky bottom-0 -mx-4 border-t border-white/15 bg-indigo-950/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
-          <p className="mb-2 text-center text-sm font-bold text-amber-200">{fire ? '🔥 בעיטת אש! כמעט בלתי ניתנת לעצירה' : 'נכון! עצרו את הכוונת בפינה, רחוק מהשוער'}</p>
-          <button autoFocus onClick={shoot} className="btn-primary min-h-14 w-full text-2xl">
-            ⚽ בעיטה!
-          </button>
-        </div>
-      )}
 
       {phase === 'result' && (
         <div className="sticky bottom-0 -mx-4 border-t border-white/15 bg-indigo-950/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
